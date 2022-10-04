@@ -1,3 +1,3 @@
 #!/bin/bash
 
-sed -i "s|HGDB_USER_PASSWORD|${HGDB_USER_PASSWORD}|g" 01-init-mercury-databases.sql
+echo "ALTER USER mercury WITH PASSWORD '${HGDB_USER_PASSWORD}';" >> /docker-entrypoint-initdb.d/01-init-mercury-databases.sql

@@ -7,10 +7,11 @@ ENV HGDB_USER_PASSWORD mercury01
 
 
 # And any .sql file found in this path will be executed
-COPY docker-entrypoint-initdb.d/01-init-mercury-databases.sql /docker-entrypoint-initdb.d/
-COPY docker-entrypoint-initdb.d/02-init-ldap-tables.sql /docker-entrypoint-initdb.d/
-COPY docker-entrypoint-initdb.d/03-init-activemq-tables.sql /docker-entrypoint-initdb.d/
-COPY docker-entrypoint-initdb.d/04-init-igo_adm_tables.sql /docker-entrypoint-initdb.d/
+COPY docker-entrypoint-initdb.d/01-init-mercury-databases.sql /docker-entrypoint-initdb.d/01-init-mercury-databases.sql
+COPY docker-entrypoint-initdb.d/02-init-ldap-tables.sql /docker-entrypoint-initdb.d/02-init-ldap-tables.sql
+COPY docker-entrypoint-initdb.d/03-init-activemq-tables.sql /docker-entrypoint-initdb.d/03-init-activemq-tables.sql
+COPY docker-entrypoint-initdb.d/04-init-igo_adm_tables.sql /docker-entrypoint-initdb.d//04-init-igo_adm_tables.sql
 
 # If you want to execute .sh scripts, you can also provide them in the /docker-entrypoint-initdb.d/ directory.
-COPY docker-entrypoint-initdb.d/00_setEnv.sh /docker-entrypoint-initdb.d/
+COPY docker-entrypoint-initdb.d/00_setEnv.sh /docker-entrypoint-initdb.d/00_setEnv.sh
+RUN chmod a+w /docker-entrypoint-initdb.d/01-init-mercury-databases.sql
