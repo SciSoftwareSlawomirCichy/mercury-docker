@@ -1,0 +1,309 @@
+<!--
+    Licensed to the Apache Software Foundation (ASF) under one or more
+    contributor license agreements.  See the NOTICE file distributed with
+    this work for additional information regarding copyright ownership.
+    The ASF licenses this file to You under the Apache License, Version 2.0
+    (the "License"); you may not use this file except in compliance with
+    the License.  You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+-->
+<!-- START SNIPPET: example -->
+<beans
+  xmlns="http://www.springframework.org/schema/beans"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+  http://activemq.apache.org/schema/core http://activemq.apache.org/schema/core/activemq-core.xsd">
+
+    <!-- Allows us to use system properties as variables in this configuration file -->
+    <bean class="org.springframework.beans.factory.config.PropertyPlaceholderConfigurer">
+        <property name="locations">
+            <value>file:${activemq.conf}/credentials.properties</value>
+        </property>
+    </bean>
+
+   <!-- Allows accessing the server log -->
+    <bean id="logQuery" class="io.fabric8.insight.log.log4j.Log4jLogQuery"
+          lazy-init="false" scope="singleton"
+          init-method="start" destroy-method="stop">
+    </bean>
+
+    <!--
+        The <broker> element is used to configure the ActiveMQ broker.
+    -->
+    <broker xmlns="http://activemq.apache.org/schema/core" brokerName="localhost" dataDirectory="${activemq.data}">
+
+	<destinationPolicy>
+		<policyMap>
+			<policyEntries>
+				<policyEntry topic=">">
+					<!-- The constantPendingMessageLimitStrategy is used to prevent slow 
+						topic consumers to block producers and affect other consumers by limiting 
+						the number of messages that are retained For more information, see: http://activemq.apache.org/slow-consumer-handling.html -->
+					<pendingMessageLimitStrategy>
+						<constantPendingMessageLimitStrategy
+							limit="1000" />
+					</pendingMessageLimitStrategy>
+				</policyEntry>
+				<!-- Set the following policy on all queues using the '>' wildcard -->
+				<policyEntry queue=">">
+					<!-- Tell the dead letter strategy not to process expired messages so 
+						that they will just be discarded instead of being sent to the DLQ -->
+					<deadLetterStrategy>
+						<sharedDeadLetterStrategy
+							processExpired="false" />
+					</deadLetterStrategy>
+				</policyEntry>
+			</policyEntries>
+		</policyMap>
+	</destinationPolicy>
+
+
+	<!-- The managementContext is used to configure how ActiveMQ is exposed 
+		in JMX. By default, ActiveMQ uses the MBean server that is started by the 
+		JVM. For more information, see: http://activemq.apache.org/jmx.html -->
+	<managementContext>
+		<managementContext createConnector="false" />
+	</managementContext>
+
+	<!-- Configure message persistence for the broker. The default persistence 
+		mechanism is the KahaDB store (identified by the kahaDB tag). For more information, 
+		see: http://activemq.apache.org/persistence.html -->
+	<persistenceAdapter>
+		<!-- <kahaDB directory="${activemq.data}/kahadb"/> -->
+		<jdbcPersistenceAdapter
+			dataDirectory="${activemq.data}" createTablesOnStartup="false"
+			dataSource="#postgresql-ds" lockKeepAlivePeriod="10000">
+			<locker>
+				<lease-database-locker
+					lockAcquireSleepInterval="10000" dataSource="#postgresql-ds">
+					<statements>
+						<!-- Default locker attributes and SQL statements may be overridden 
+							here using one or more <statements attribute_or_statement="value"/> entries: -->
+						<statements lockTableName="activemq_lock" />
+					</statements>
+				</lease-database-locker>
+			</locker>
+		</jdbcPersistenceAdapter>
+	</persistenceAdapter>
+
+
+	<!--
+	 The systemUsage controls the maximum amount of space the broker will
+	 use before disabling caching and/or slowing down producers. For more information, see:
+	 http://activemq.apache.org/producer-flow-control.html
+	-->
+	<systemUsage>
+	    <systemUsage>
+	        <memoryUsage>
+	            <memoryUsage percentOfJvmHeap="70" />
+	        </memoryUsage>
+	        <storeUsage>
+	            <storeUsage limit="100 gb"/>
+	        </storeUsage>
+	        <tempUsage>
+	            <tempUsage limit="50 gb"/>
+	        </tempUsage>
+	    </systemUsage>
+	</systemUsage>
+	
+	<!--
+	 The transport connectors expose ActiveMQ over a given protocol to
+	 clients and other brokers. For more information, see:
+	
+	 http://activemq.apache.org/configuring-transports.html
+	-->
+	<transportConnectors>
+	    <!-- DOS protection, limit concurrent connections to 1000 and frame size to 100MB -->
+	    <transportConnector name="openwire" uri="tcp://0.0.0.0:61616?maximumConnections=1000&amp;wireFormat.maxFrameSize=104857600"/>
+	    <transportConnector name="amqp" uri="amqp://0.0.0.0:5672?maximumConnections=1000&amp;wireFormat.maxFrameSize=104857600"/>
+	    <transportConnector name="stomp" uri="stomp://0.0.0.0:61613?maximumConnections=1000&amp;wireFormat.maxFrameSize=104857600"/>
+	    <transportConnector name="mqtt" uri="mqtt://0.0.0.0:1883?maximumConnections=1000&amp;wireFormat.maxFrameSize=104857600"/>
+	    <transportConnector name="ws" uri="ws://0.0.0.0:61614?maximumConnections=1000&amp;wireFormat.maxFrameSize=104857600"/>
+	</transportConnectors>
+	
+	<!-- destroy the spring context on shutdown to stop jetty -->
+	<shutdownHooks>
+	    <bean xmlns="http://www.springframework.org/schema/beans" class="org.apache.activemq.hooks.SpringContextHook" />
+	</shutdownHooks>
+
+	<destinationInterceptors>
+		<virtualDestinationInterceptor>
+			<virtualDestinations>
+				<!-- kolejka zmian definicji parametrów (ParameterDefiniction) -->
+				<compositeQueue name="mrc-pram-definition-registry-changes">
+					<forwardTo>
+						<queue physicalName="mrc-pram-definition-registry-changes-node1" />
+						<!-- Konfiguracja kolejnych węzłów - START  -->
+						<!-- 
+						<queue physicalName="mrc-pram-definition-registry-changes-node2" />
+						<queue physicalName="mrc-pram-definition-registry-changes-node3" />
+						 -->
+						<!-- Konfiguracja kolejnych węzłów - KONIEC  -->
+					</forwardTo>
+				</compositeQueue>
+				<!-- kolejka zmian typów (TypeCase) -->
+				<compositeQueue name="mrc-type-case-registry-changes">
+					<forwardTo>
+						<queue physicalName="mrc-type-case-registry-changes-node1" />
+						<!-- Konfiguracja kolejnych węzłów - START  -->
+						<!-- 
+						<queue physicalName="mrc-type-case-registry-changes-node2" />
+						<queue physicalName="mrc-type-case-registry-changes-node3" />
+						 -->
+						<!-- Konfiguracja kolejnych węzłów - KONIEC  -->
+					</forwardTo>
+				</compositeQueue>
+				<!-- kolejka zmian parametrów typów (TypeParam) -->
+				<compositeQueue name="mrc-type-param-registry-changes">
+					<forwardTo>
+						<queue physicalName="mrc-type-param-registry-changes-node1" />
+						<!-- Konfiguracja kolejnych węzłów - START  -->
+						<!-- 
+						<queue physicalName="mrc-type-param-registry-changes-node2" />
+						<queue physicalName="mrc-type-param-registry-changes-node3" />
+						 -->
+						<!-- Konfiguracja kolejnych węzłów - KONIEC  -->
+					</forwardTo>
+				</compositeQueue>
+				<!-- kolejka zmian parametrów sprawy (CaseAttribute) -->
+				<compositeQueue name="mrc-case-attribute-registry-changes">
+					<forwardTo>
+						<queue physicalName="mrc-case-attribute-registry-changes-node1" />
+						<!-- Konfiguracja kolejnych węzłów - START  -->
+						<!-- 
+						<queue physicalName="mrc-case-attribute-registry-changes-node2" />
+						<queue physicalName="mrc-case-attribute-registry-changes-node3" />
+						 -->
+						<!-- Konfiguracja kolejnych węzłów - KONIEC  -->
+					</forwardTo>
+				</compositeQueue>
+				<!-- kolejka zmian związanych z zaindeksowanymi dokumentami Lucene -->
+				<compositeQueue name="mrc-lucene-document-registry-changes">
+					<forwardTo>
+						<filteredDestination selector="sender &lt;&gt; 'node1'" queue="mrc-lucene-document-registry-changes-node1" />
+						<!-- Konfiguracja kolejnych węzłów - START  -->
+						<!-- 
+						<filteredDestination selector="sender &lt;&gt; 'node2'" queue="mrc-lucene-document-registry-changes-node2" />
+						<filteredDestination selector="sender &lt;&gt; 'node3'" queue="mrc-lucene-document-registry-changes-node3" />
+						 -->
+						<!-- Konfiguracja kolejnych węzłów - KONIEC  -->
+					</forwardTo>
+				</compositeQueue>
+				<!-- kolejka budząca sekretarza indeksu Lucene -->
+				<compositeQueue name="mrc-lucene-wakeup-registry-changes">
+					<forwardTo>
+						<filteredDestination selector="sender &lt;&gt; 'node1'" queue="mrc-lucene-wakeup-registry-changes-node1" />
+						<!-- Konfiguracja kolejnych węzłów - START  -->
+						<!-- 
+						<filteredDestination selector="sender &lt;&gt; 'node2'" queue="mrc-lucene-wakeup-registry-changes-node2" />
+						<filteredDestination selector="sender &lt;&gt; 'node3'" queue="mrc-lucene-wakeup-registry-changes-node3" />
+						 -->
+						<!-- Konfiguracja kolejnych węzłów - KONIEC  -->
+					</forwardTo>
+				</compositeQueue>					
+				<!-- kolejka monitorująca życie poszczególnych node'serwerów -->
+				<compositeQueue name="mrc-heartbeat-registry-changes">
+					<forwardTo>
+						<filteredDestination selector="sender &lt;&gt; 'node1'" queue="mrc-heartbeat-registry-changes-node1" />
+						<!-- Konfiguracja kolejnych węzłów - START  -->
+						<!-- 
+						<filteredDestination selector="sender &lt;&gt; 'node2'" queue="mrc-heartbeat-registry-changes-node2" />
+						<filteredDestination selector="sender &lt;&gt; 'node3'" queue="mrc-heartbeat-registry-changes-node3" />
+						 -->
+						<!-- Konfiguracja kolejnych węzłów - KONIEC  -->
+					</forwardTo>
+				</compositeQueue>
+			</virtualDestinations>
+		</virtualDestinationInterceptor>
+	</destinationInterceptors>
+
+    </broker>
+    
+	<!-- źródło danych dostarczone od "producenta" PostgreSQL -->
+    <bean id="postgresql-ds" class="org.postgresql.ds.PGPoolingDataSource" destroy-method="close">
+		<property name="serverName" value="postgres-db"/>
+		<property name="databaseName" value="mercury-activemq"/>
+		<property name="portNumber" value="5432"/>
+		<property name="user" value="mercury"/>
+		<property name="password" value="mercury01"/>
+		<property name="dataSourceName" value="postgres"/>
+		<property name="initialConnections" value="1"/>
+		<property name="maxConnections" value="10"/>
+    </bean>
+
+	<!-- źródło danych dostarczone z Apache Tomcat - START -->
+	<!-- Aby uruchomić tę definicje w katalogu lib muszą się znaleźć
+	 biblioteki pozwalające na obsługę źródła danych:
+	 1. tomcat-juli-8.5.31.jar
+	 2. tomcat-jdbc-8.5.31.jar
+	  -->
+	<!-- 
+	<bean id="poolProperties" 
+		class="org.apache.tomcat.jdbc.pool.PoolProperties">
+		<property name="driverClassName" value="org.postgresql.Driver" />
+		<property name="url" value="jdbc:postgresql://10.240.9.12:5432/mercury" />
+		<property name="testOnConnect" value="true" />
+		<property name="validationQuery" value="SELECT 1" />
+		<property name="username" value="mercury" />
+		<property name="password" value="secret" />
+		<property name="maxActive" value="20" />
+		<property name="maxIdle" value="10" />
+		<property name="minIdle" value="5" />
+		<property name="maxWait" value="1200000" />
+		<property name="logAbandoned" value="true" />
+		<property name="removeAbandoned" value="true" />
+		<property name="removeAbandonedTimeout" value="60" />
+	</bean>
+	
+	<bean id="postgresql-ds" 
+		class="org.apache.tomcat.jdbc.pool.DataSource"
+		init-method="createPool" 
+		destroy-method="close"
+		lazy-init="false">
+		<constructor-arg index="0" ref="poolProperties"/>
+	</bean>
+	 -->
+	<!-- źródło danych dostarczone z Apache Tomcat - KONIEC -->
+			
+	<!-- źródło danych c3p0 - START -->
+	<!-- Aby uruchomić tę definicje w katalogu lib muszą się znaleźć
+	 biblioteki pozwalające na obsługę źródła danych:
+	 1. c3p0-0.9.0.4.jar
+	  -->
+	<!--
+	<bean id="postgresql-ds" class="com.mchange.v2.c3p0.ComboPooledDataSource" destroy-method="close">
+			<property name="driverClass" value="org.postgresql.Driver" />
+			<property name="jdbcUrl" value="jdbc:postgresql://10.240.9.12:5432/mercury-activemq" />
+			<property name="user" value="mercury" />
+			<property name="password" value="secret" />
+			<property name="maxStatementsPerConnection" value="20"/>
+			<property name="initialPoolSize" value="3" />
+			<property name="minPoolSize" value="3" />
+			<property name="maxPoolSize" value="40" />
+			<property name="maxIdleTime" value="1800" />
+			<property name="numHelperThreads" value="10" />
+			<property name="testConnectionOnCheckout" value="true"/>
+			<property name="idleConnectionTestPeriod" value="60" />
+			<property name="preferredTestQuery" value="SELECT 1" />
+	</bean>
+	-->    
+	<!-- źródło danych c3p0 - KONIEC -->
+    
+    
+    <!--
+        Enable web consoles, REST and Ajax APIs and demos
+        The web consoles requires by default login, you can disable this in the jetty.xml file
+
+        Take a look at ${ACTIVEMQ_HOME}/conf/jetty.xml for more details
+    -->
+    <import resource="jetty.xml"/>
+
+</beans>
+<!-- END SNIPPET: example -->

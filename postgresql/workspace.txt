@@ -1,5 +1,0 @@
-# Budowanie kontenera
-docker build -f Dockerfile -t ibpm/postgres:mercury-hgdb-3.0 .
-
-# testowe uruchomienie
-docker run -d --name mercury-postgres -p 15432:5432 -e POSTGRES_PASSWORD=secret -e PGDATA=/var/lib/postgresql/data/pgdata -v postgres-db:/var/lib/postgresql/data ibpm/postgres:mercury-hgdb-3.0 .
