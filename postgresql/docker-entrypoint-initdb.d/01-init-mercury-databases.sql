@@ -1,0 +1,10 @@
+CREATE USER mercury WITH LOGIN SUPERUSER INHERIT CREATEDB CREATEROLE NOREPLICATION PASSWORD 'mercury01';
+GRANT postgres TO mercury;
+CREATE DATABASE "mercury-db";
+GRANT ALL PRIVILEGES ON DATABASE "mercury-db" TO mercury;
+CREATE DATABASE "mercury-ldap";
+GRANT ALL PRIVILEGES ON DATABASE "mercury-ldap" TO mercury;
+CREATE DATABASE "mercury-common";
+GRANT ALL PRIVILEGES ON DATABASE "mercury-common" TO mercury;
+CREATE DATABASE "mercury-activemq";
+GRANT ALL PRIVILEGES ON DATABASE "mercury-activemq" TO mercury;
