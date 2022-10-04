@@ -1,0 +1,3 @@
+# Budowanie kontenera
+docker build -f Dockerfile -t ibpm/poi-server:mercury-hgdb-3.0 .
+
