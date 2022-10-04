@@ -1,0 +1,105 @@
+###############################################
+# Main configuration file for OpenSSL
+# Remember to adapt it to your needs
+# https://jamielinux.com/docs/openssl-certificate-authority/appendix/root-configuration-file.html
+###############################################
+
+HOME                     = .
+RANDFILE                 = $ENV::HOME/.rnd
+oid_section              = new_oids
+prompt                   = no
+
+[ new_oids ]
+
+[ ca ]
+default_ca               = SCISOFTWARE_CA				# The default ca section
+
+[ SCISOFTWARE_CA ]
+ca_cert_file			 = ${ENV::CA_CERT_FILE}
+ca_key_file			 	 = ${ENV::CA_KEY_FILE}
+dir                      = ${ENV::CA_DIR}
+new_certs_dir            = ${ENV::OUTPUT_DIR}           # default place for new certs.
+database_dir			 = ${ENV::DATABASE_DIR}
+certificate              = $dir/$ca_cert_file           # The CA certificate
+private_key              = $dir/$ca_key_file      		# The private key
+RANDFILE                 = $database_dir/.rnd           # private random number file
+serial                   = $database_dir/serial         # The current serial number
+database                 = $database_dir/index.txt      # database index file.
+certs                    = $database_dir/certs          # Where the issued certs are kept
+crl_dir                  = $database_dir/crl            # Where the issued crl are kept
+crl                      = $database_dir/crl.pem        # The current CRL
+default_days             = 1095                         # how long to certify for
+default_crl_days         = 30                           # how long before next CRL
+default_md               = sha256                       # which md to use.
+preserve                 = no                           # keep passed DN ordering
+name_opt          		 = ca_default
+cert_opt          		 = ca_default
+default_days      		 = 375
+preserve          		 = no
+policy           		 = policy_loose
+
+[ policy_loose ]
+# Allow the intermediate CA to sign a more diverse range of certificates.
+# See the POLICY FORMAT section of the `ca` man page.
+countryName             = optional
+stateOrProvinceName     = optional
+localityName            = optional
+organizationName        = optional
+organizationalUnitName  = optional
+commonName              = supplied
+emailAddress            = optional
+
+[ req ]
+default_bits             = 4096
+default_days             = 1095                			# how long to certify for
+default_keyfile          = privkey.pem
+default_md               = sha256
+distinguished_name       = req_distinguished_name
+attributes               = req_attributes
+x509_extensions          = v3_intermediate_ca  			# The extentions to add to the self signed cert
+
+[ req_attributes ]
+
+[ req_distinguished_name ]
+countryName              = PL
+stateOrProvinceName      = mazowiecke
+localityName             = Warszawa
+0.organizationName       = Mercury (HgDB) 3.0 
+0.organizationalUnitName = IBPM Mercury Enterprise 
+commonName               = ${ENV::CN}
+0.DC                     = example
+1.DC                     = com
+
+[ v3_ca ]
+# Extensions for a typical CA (`man x509v3_config`).
+subjectKeyIdentifier	= hash
+authorityKeyIdentifier	= keyid:always,issuer
+basicConstraints		= critical, CA:true
+keyUsage				= critical, digitalSignature, cRLSign, keyCertSign
+subjectAltName          = @alt_names
+issuerAltName           = issuer:copy
+
+[ v3_intermediate_ca ]
+# Extensions for a typical intermediate CA (`man x509v3_config`).
+subjectKeyIdentifier 	= hash
+authorityKeyIdentifier	= keyid:always,issuer
+basicConstraints		= critical, CA:true, pathlen:0
+keyUsage				= critical, digitalSignature, cRLSign, keyCertSign
+subjectAltName          = @alt_names
+issuerAltName           = issuer:copy
+
+# Basic configuration for server certificates
+[ srv_cert ]
+basicConstraints         = CA:false
+subjectKeyIdentifier     = hash
+nsCertType               = sslCA, emailCA
+authorityKeyIdentifier   = keyid,issuer:always
+crlDistributionPoints    = URI:"https://example.pl/CRL/servers_cert.crl"
+nsCertType               = server
+extendedKeyUsage         = serverAuth, nsSGC, msSGC
+nsComment                = "Sample Certificate, Server Certificate"
+keyUsage                 = digitalSignature, keyEncipherment
+
+[alt_names]
+DNS.1 = "Sample Root Certificate, https://example.com"
+

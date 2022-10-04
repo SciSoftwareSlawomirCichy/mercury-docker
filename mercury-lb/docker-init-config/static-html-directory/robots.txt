@@ -1,0 +1,15 @@
+# Dostęp do całej witryny.
+User-agent: *
+Disallow:
+
+# Brak dostępu do witryny.
+#User-agent: *
+#Disallow: /
+
+# Wykluczenie jednego folderu.
+#User-agent: *
+#Disallow: /folder/
+
+# Wykluczenie jednej podstrony.
+#User-agent: *
+#Disallow: /file.html

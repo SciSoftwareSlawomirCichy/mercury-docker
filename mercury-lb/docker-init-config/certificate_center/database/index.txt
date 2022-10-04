@@ -1,0 +1,1 @@
+V	320930113935Z		00	unknown	/C=PL/ST=mazowiecke/O=Mercury (HgDB) 3.0/OU=IBPM Mercury Enterprise/CN=Mercury (HgDB) 3.0 Sample Intermediate CA
