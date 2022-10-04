@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:aop="http://www.springframework.org/schema/aop"
+	xmlns:jee="http://www.springframework.org/schema/jee" xmlns:tx="http://www.springframework.org/schema/tx"
+	xmlns:context="http://www.springframework.org/schema/context"
+	xsi:schemaLocation="
+	    http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+	    http://www.springframework.org/schema/tx http://www.springframework.org/schema/tx/spring-tx.xsd
+	    http://www.springframework.org/schema/aop http://www.springframework.org/schema/aop/spring-aop.xsd
+	    http://www.springframework.org/schema/jee http://www.springframework.org/schema/jee/spring-jee.xsd
+	    http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd">
+
+	<!-- Wybór dialektu i jego konfiguracji relacyjnej bazy danych: START -->
+	<bean scope="singleton" lazy-init="false"
+		class="org.springframework.beans.factory.config.PropertyPlaceholderConfigurer">
+		<property name="ignoreResourceNotFound" value="false" />
+		<property name="locations">
+			<list>
+				<!--value>classpath:mercury-ws-app/database-mysql.properties</value -->
+				<value>classpath:mercury-ws-app/database-postgresql.properties</value>
+				<!--<value>classpath:mercury-ws-app/database-oracle.properties</value> -->
+				<!-- Parametry usługi OAuth, które zostaną "wstrzyknięte" do Spring'owych beanów  -->
+				<value>classpath:mercury-ws-app/mercury-security-OAuth.properties</value>
+			</list>
+		</property>
+	</bean>
+	<!-- Wybór dialektu i jego konfiguracji relacyjnej bazy danych: KONIEC -->
+	
+	<!-- Ustawienie parametrów rejestrowania aplikacji w rejestrze modułów Mercury: START -->	
+	<bean class="pro.ibpm.mercury.webapp.registry.MercuryModuleRegistry"
+		scope="singleton" lazy-init="false" init-method="writeInfo">
+		<property name="configFileName"
+			value="/opt/mercury-3.0/classes/mercury-ws-app/mercury-db-module.properties" />
+	</bean>
+	<!-- Ustawienie parametrów rejestrowania aplikacji w rejestrze modułów Mercury: KONIEC -->	
+	
+	<!-- Wybór kontekstu w jakim ma działać serwer: START -->
+	<!-- Single - oznacza, że serwer będzie działać samodzielnie. Single może działać w klastrze, 
+	ale nie będzie oczekiwać na współpracę, jeśli chodzi o przekierowanie ruchu do innych, gdy sam 
+	sobie nie będzie radził - dobra konfiguracja dla serwera, który pełni rolę MASTER'a jeśli chodzi
+	o zarządzanie indeksem Lucene-->
+	<!-- 
+	<import resource="classpath*:pro/ibpm/mercury/ws/server/ws-server-context-single.xml" />
+	-->
+	<!-- Cluster - oznacza, że serwer będzie oczekiwać współpracy z innymi członkami klastra. 
+	Wymagana konfiguracja gdy członek klastra pełni rolę SLAVE w zarządzaniu indeksem Lucene-->
+	<import resource="classpath*:pro/ibpm/mercury/ws/server/ws-server-context-cluster.xml" />
+	<!-- Wybór kontekstu w jakim ma działać serwer: KONIEC -->
+
+	<!-- Usługi SOAP - START -->
+	<!-- usługi zabezpieczone mechanizmem uwierzytelniania. O tym jakie parametry 
+	     		są ustawione decydują parametry 'mercury.ws.security.identifier' oraz 'mercury.ws.security.token' 
+		w pliku 'mercury.properties'. Jeżeli nie są ustawione domyślnie przyjmują 
+		odpowiednio wartości: 'mercury.ws.security.token=cxf' oraz 'mercury.ws.security.token=secret'. -->
+	<import resource="classpath*:webService.xml" />
+	<!-- usługi niezabezpieczone mechanizmem uwierzytelniania -->
+	<!-- 
+	     	<import resource="classpath*:webService-no-auth.xml" />
+	 -->
+	<!-- Usługi SOAP - KONIEC -->
+
+	<!-- Przykładowa konfiguracja uwierzytelniania OAuth dla zasobów REST w aplikacji - START -->
+        <!-- Plik z konfiguracją OAuth (definicja kontekstów zabezpieczonych) -->
+        <bean id="mercurySecurityOAuthConfig" class="pro.ibpm.mercury.gui.config.MercurySecurityOAuthConfig">
+                <constructor-arg index="0" type="java.lang.String"
+                        value="/opt/mercury-3.0/classes/mercury-ws-app/mercury-security-config-db-1.0.0.xml" />
+        </bean>
+        <!-- DAO dostępu do przechowywanych w bazie danych tokenów OAuth -->
+        <bean id="oauthTokenDAO" class="pro.ibpm.mercury.oauth.dao.OAuthTokenDAO"
+                lazy-init="false">
+                <property name="dsJndiName" value="${tomcat.realm.dsJndiName}" />
+        </bean>
+        <!-- DAO dostępu do przechowywanej w bazie danych konfiguracji  -->
+        <bean id="oauthConfigDAO" class="org.mercury.oauth.config.dao.OAuthConfigDAO"
+            lazy-init="false">
+            <property name="dsJndiName" value="${tomcat.realm.dsJndiName}" />
+        </bean>
+
+        <!-- domyślna konfiguracja obsługi aplikacji -->
+        <bean id="dynamicSecurityOAuthConfigManager" class="org.mercury.oauth.config.DynamicSecurityOAuthConfigManager"
+                init-method="init" lazy-init="false" scope="singleton">
+                <property name="oauthTokenDAO" ref="oauthTokenDAO" />
+                <property name="oauthConfigDAO" ref="oauthConfigDAO" />
+                <property name="appId" value="mercury-ws-app" />
+                <property name="configId" value="mercury-db:1" />
+                <property name="oauthFactoryName" value="mercuryDbOAuthFactory" />
+                <property name="skipInitOnApplicationEvent" value="true" />
+                <property name="dsJndiName" value="${tomcat.realm.dsJndiName}" />
+                <property name="connectionURL" value="${tomcat.realm.connectionURL}" />
+                <property name="userBase" value="${tomcat.realm.userBase}" />
+                <property name="userSearch" value="${tomcat.realm.userSearch}" />
+                <property name="roleBase" value="${tomcat.realm.roleBase}" />
+                <property name="roleName" value="${tomcat.realm.roleName}" />
+                <property name="roleSearch" value="${tomcat.realm.roleSearch}" />
+        </bean>
+        
+        <!-- Przykładowa konfiguracja uwierzytelniania OAuth dla zasobów REST w aplikacji - KONIEC -->
+
+</beans>

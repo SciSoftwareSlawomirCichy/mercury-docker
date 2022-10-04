@@ -1,0 +1,21 @@
+[Unit]
+Description=Apache Tomcat Web Application Container
+After=syslog.target network.target
+
+[Service]
+Type=forking
+User=mercury
+Group=mercury
+
+Environment=JAVA_HOME=/opt/IBPM/mercury-3.0/java
+Environment=CATALINA_PID=/opt/IBPM/mercury-3.0/apache-tomcat/temp/tomcat.pid
+Environment=CATALINA_HOME=/opt/IBPM/mercury-3.0/apache-tomcat
+Environment=CATALINA_BASE=/opt/IBPM/mercury-3.0/apache-tomcat
+Environment='CATALINA_OPTS=-Xms512M -Xmx1024M -server -XX:+UseParallelGC'
+Environment='JAVA_OPTS=-Djava.awt.headless=true -Djava.security.egd=file:/dev/./urandom'
+
+ExecStart=/opt/IBPM/mercury-3.0/apache-tomcat/bin/startup.sh
+ExecStop=/bin/kill -15 $MAINPID
+
+[Install]
+WantedBy=multi-user.target
