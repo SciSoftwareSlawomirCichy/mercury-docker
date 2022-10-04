@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tc-config xmlns="http://www.terracotta.org/config"
+           xmlns:ohr="http://www.terracotta.org/config/offheap-resource">
+  <!--
+    This is the default Terracotta server configuration file for the Ehcache kit.
+
+    It defines a single offheap resource of 512MB to be used for caching data.
+
+    It also defines a single server, but you can add another one to benefit from high availability.
+  -->
+
+  <plugins>
+    <config>
+      <ohr:offheap-resources>
+        <ohr:resource name="primary-server-resource" unit="MB">512</ohr:resource>
+		<ohr:resource name="secondary-server-resource" unit="MB">96</ohr:resource>
+      </ohr:offheap-resources>
+    </config>
+  </plugins>
+
+  <servers>
+    <server host="ehcache-node1" name="node1">
+		<logs>/opt/terracotta-node1-logs</logs>
+		<tsa-port>9410</tsa-port>
+		<tsa-group-port>9430</tsa-group-port>
+    </server>
+    <server host="ehcache-node2" name="node2">
+		<logs>/opt/terracotta-node2-logs</logs>
+		<tsa-port>9410</tsa-port>
+    </server>
+    <server host="ehcache-node3" name="node3">
+		<logs>/opt/terracotta-node3-logs</logs>
+		<tsa-port>9410</tsa-port>
+    </server>
+    <!--
+      Indicates how much time a server taking over after a failure in an active will wait
+      to allow existing clients to reconnect. The time unit is seconds.
+    -->
+    <client-reconnect-window>120</client-reconnect-window>
+  </servers>
+</tc-config>
