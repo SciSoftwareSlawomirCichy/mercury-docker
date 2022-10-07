@@ -4,6 +4,62 @@ networks:
   mercury-network:
     driver: bridge
 
+volumes:
+  nginx-conf:
+    driver: local
+    driver_opts:
+      o: bind
+      type: none
+      device: /d/mercury/nginx/conf
+  nginx-html:
+    driver: local
+    driver_opts:
+      o: bind
+      type: none
+      device: /d/mercury/nginx/html
+  certificate_center:
+    driver: local
+    driver_opts:
+      o: bind
+      type: none
+      device: /d/mercury/certificate_center
+  postgres-db:
+    driver: local
+    driver_opts:
+      o: bind
+      type: none
+      device: /d/mercury/postgres-db
+  openldap:
+    driver: local
+    driver_opts:
+      o: bind
+      type: none
+      device: /d/mercury/openldap
+  slapd-d:
+    driver: local
+    driver_opts:
+      o: bind
+      type: none
+      device: /d/mercury/slapd.d            
+  poi-server:
+    driver: local
+    driver_opts:
+      o: bind
+      type: none
+      device: /d/mercury/poi-server            
+  mercury-upload:
+    driver: local
+    driver_opts:
+      o: bind
+      type: none
+      device: /d/mercury/mercury-upload            
+  mercury-lucene:
+    driver: local
+    driver_opts:
+      o: bind
+      type: none
+      device: /d/mercury/mercury-lucene 
+ 
 services:
   mercury:
     image: ibpm/mercury-lb:mercury-hgdb-3.0
@@ -33,9 +89,9 @@ services:
       - ORG_NAME=Sci Software
       - EMAIL=info@scisoftware.pl
     volumes: 
-      - /d/mercury/nginx/conf:/opt/nginx/conf:rw
-      - /d/mercury/nginx/html:/opt/nginx/html:rw
-      - /d/mercury/certificate_center:/opt/certificate_center:rw
+      - nginx-conf:/opt/nginx/conf:rw
+      - nginx-html:/opt/nginx/html:rw
+      - certificate_center:/opt/certificate_center:rw
     ports:
       - "1080:80"
       - "1443:443"
@@ -49,7 +105,7 @@ services:
       - PGDATA=/var/lib/postgresql/data/pgdata
       - HGDB_USER_PASSWORD=mercury01
     volumes: 
-      - /d/mercury/postgres-db:/var/lib/postgresql/data:rw
+      - postgres-db:/var/lib/postgresql/data:rw
     ports:
       - "15432:5432"
       
@@ -79,8 +135,8 @@ services:
     depends_on:
       - activemq
     volumes: 
-      - /d/mercury/openldap:/var/lib/openldap:rw
-      - /d/mercury/slapd.d:/etc/openldap/slapd.d:rw
+      - openldap:/var/lib/openldap:rw
+      - slapd-d:/etc/openldap/slapd.d:rw
     ports:
       - "389:389"
       - "636:636"
@@ -103,14 +159,14 @@ services:
       - openldap
       - ehcache-node1
     volumes: 
-      - /d/mercury/poi-server:/opt/poi-server/data:rw
+      - poi-server:/opt/poi-server/data:rw
     ports:
       - "10090:10090"
     
   mercury-node1:
     networks:
       - mercury-network
-    image: ibpm/mercury:mercury-hgdb-3.0.3.2.10
+    image: ibpm/mercury:mercury-hgdb-3.0.3.2.11
     environment:
       - HGDB_NODE=node1
       - HOST_NAME=mercury-node1
@@ -135,9 +191,9 @@ services:
     depends_on:
       - poi-server-node1
     volumes: 
-      - /d/mercury/poi-server:/opt/mercury-3.0/poi-data:rw
-      - /d/mercury/mercury-upload:/opt/mercury-3.0/upload:rw
-      - /d/mercury/mercury-lucene:/opt/mercury-3.0/lucene:rw
+      - poi-server:/opt/mercury-3.0/poi-data:rw
+      - mercury-upload:/opt/mercury-3.0/upload:rw
+      - mercury-lucene:/opt/mercury-3.0/lucene:rw
     ports:
       - "8080:8080"
     
