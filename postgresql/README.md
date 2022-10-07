@@ -7,7 +7,7 @@ You can read about that product on page [https://www.postgresql.org/](https://ww
 
 The image definition basing on the official image of product available on DockerHub: [PostgreSQL](https://hub.docker.com/_/postgres).
 
-The image defined in this project is a element of compositions:
+The image defined in this project is a part of compositions:
 - [mercury-single-node](../mercury-single-node/README.md) - composition of single node cluster of IBPM Mercury Enterprise.
 - [mercury-three-node-cluster](../mercury-single-node/README.md) - composition of two-nodes cluster of IBPM Mercury Enterprise.
 - [mercury-two-node-cluster](../mercury-single-node/README.md) - composition of three-nodes cluster of IBPM Mercury Enterprise.
