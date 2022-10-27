@@ -50,7 +50,7 @@ Required volumes:
 |------------|-------------|-------------|
 | /var/lib/postgresql/data | postgres-db | database' files directory |
 
-Sample docker compose definition (file [docker-compose.yml](./docker-compose.yml):
+Sample docker compose definition file [docker-compose.yml](./docker-compose.yml):
 
 ```
 version: '2'
