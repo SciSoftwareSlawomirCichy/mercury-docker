@@ -22,7 +22,7 @@ Why was this project created? The composition for IBPM Mercury Enterprise cluste
 When initializing the database, the user ``mercury`` will be created with password defined in environment variable ``HGDB_USER_PASSWORD`` (default value ``mercury01``).
 
 ## Build image
-For building the image you can use docker command:
+For building the image you should use docker command:
 
 ```
 docker build --no-cache -f Dockerfile -t ibpm/postgres:mercury-hgdb-3.0 .
