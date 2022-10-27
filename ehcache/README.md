@@ -7,24 +7,24 @@ You can read about that product on page [https://www.ehcache.org/documentation/3
 
 The image definition basing on the Oracle JDK 8 image available on DockerHub: [ringcentral/jdk](https://hub.docker.com/r/ringcentral/jdk).
 
-The image defined in this project is a part of compositions:
-- [mercury-single-node](../mercury-single-node/README.md) - composition of single node cluster of IBPM Mercury Enterprise.
-- [mercury-three-node-cluster](../mercury-single-node/README.md) - composition of two-nodes cluster of IBPM Mercury Enterprise.
-- [mercury-two-node-cluster](../mercury-single-node/README.md) - composition of three-nodes cluster of IBPM Mercury Enterprise.
+The image defined in this project is a part of docker composes:
+- [mercury-single-node](../mercury-single-node/README.md) - compose of single node cluster of IBPM Mercury Enterprise.
+- [mercury-three-node-cluster](../mercury-single-node/README.md) - compose of two-nodes cluster of IBPM Mercury Enterprise.
+- [mercury-two-node-cluster](../mercury-single-node/README.md) - compose of three-nodes cluster of IBPM Mercury Enterprise.
 
 Why was this project created? Creating an IBPM Mercury Enterprise cluster requires the use of a shared cache in which temporary objects are stored to support system performance.
 
 The image contains six predefined configurations to support a single, two and three node IBM Mercury Enterprise cluster, respectively. The appropriate configuration is selected on values of two  environment variables: ``HGDB_NODE`` and ``HGDB_NODES``. 
 
 ``HGDB_NODE`` environment variable is definition of node name  and assume one of values:
-- node1 (default value) - node called "node1", required host name of service is ``ehcache-node1``, see sample command to run the service
+- node1 (default value) - node called "node1", required host name of service is ``ehcache-node1`` (see sample command to run the service)
 - node2 - node called "node2", required host name of service is ``ehcache-node2``
 - node3 - node called "node3", required host name of service is ``ehcache-node3``
 
 ``HGDB_NODES`` environment variable is definition how many nodes of Mercury (HGDB) cluster is used in compose and assume one of values:
-- 1 (default value) - one node called "node1"
-- 2 - two nodes of cluster: "node1" and "node2"
-- 3 - three nodes of cluster: "node1", "node2" and "node3"
+- 1 (default value) - single node, variable ``HGDB_NODE``can only take the value "node1"
+- 2 - two nodes of cluster, variable ``HGDB_NODE`` may take one of the following values: "node1" or "node2"
+- 3 - three nodes of cluster, variable ``HGDB_NODE`` may take one of the following values: "node1", "node2" or "node3"
 
 ## Build image
 For building the image you should use docker command:

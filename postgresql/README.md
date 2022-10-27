@@ -7,12 +7,12 @@ You can read about that product on page [https://www.postgresql.org/](https://ww
 
 The image definition basing on the official image of product available on DockerHub: [PostgreSQL](https://hub.docker.com/_/postgres).
 
-The image defined in this project is a part of compositions:
-- [mercury-single-node](../mercury-single-node/README.md) - composition of single node cluster of IBPM Mercury Enterprise.
-- [mercury-three-node-cluster](../mercury-single-node/README.md) - composition of two-nodes cluster of IBPM Mercury Enterprise.
-- [mercury-two-node-cluster](../mercury-single-node/README.md) - composition of three-nodes cluster of IBPM Mercury Enterprise.
+The image defined in this project is a part of docker composes:
+- [mercury-single-node](../mercury-single-node/README.md) - compose of single node cluster of IBPM Mercury Enterprise.
+- [mercury-three-node-cluster](../mercury-single-node/README.md) - compose of two-nodes cluster of IBPM Mercury Enterprise.
+- [mercury-two-node-cluster](../mercury-single-node/README.md) - compose of three-nodes cluster of IBPM Mercury Enterprise.
 
-Why was this project created? The composition for IBPM Mercury Enterprise cluster requires that the necessary databases to be initialized in the PostgreSQL engine. Thus, after starting the container, four databases will be created and loaded with predefined data:
+Why was this project created? The compose for IBPM Mercury Enterprise cluster requires that the necessary databases to be initialized in the PostgreSQL engine. Thus, after starting the container, four databases will be created and loaded with predefined data:
 
 - mercury-db - main database where are stored cases data.
 - mercury-ldap - database for supporting authentication and authorization of users.
