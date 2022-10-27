@@ -1,0 +1,47 @@
+version: '2'
+
+networks:
+  activemq-network:
+    driver: bridge
+
+volumes:
+  postgres-db:
+    driver: local
+    driver_opts:
+      o: bind
+      type: none
+      device: /d/mercury/postgres-db
+ 
+services:
+
+  activemq:
+    image: ibpm/activemq:mercury-hgdb-3.0
+    networks:
+      - activemq-network
+    environment:
+      - HGDB_NODES=1
+      - POSTGRESQL_SERVER_NAME=postgres-db
+      - HGDB_USER_PASSWORD=mercury01
+      - MQ_ADMIN_PASSWORD=admin01
+      - MQ_USER_PASSWORD=user01
+    depends_on:
+      - postgres-db
+    ports:
+      - "18161:8161"
+
+  postgres-db:
+    image: ibpm/postgres:mercury-hgdb-3.0
+    networks:
+      - activemq-network
+    environment:
+      - POSTGRES_PASSWORD=secret
+      - PGDATA=/var/lib/postgresql/data/pgdata
+      - HGDB_USER_PASSWORD=mercury01
+    volumes: 
+      - postgres-db:/var/lib/postgresql/data:rw
+    ports:
+      - "15432:5432"
+
+
+
+    

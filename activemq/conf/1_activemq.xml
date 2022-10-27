@@ -226,21 +226,21 @@
 
     </broker>
     
-	<!-- źródło danych dostarczone od "producenta" PostgreSQL -->
+	<!-- Data source from "manufacturer" PostgreSQL -->
     <bean id="postgresql-ds" class="org.postgresql.ds.PGPoolingDataSource" destroy-method="close">
-		<property name="serverName" value="postgres-db"/>
+		<property name="serverName" value="POSTGRESQL_SERVER_NAME"/>
 		<property name="databaseName" value="mercury-activemq"/>
 		<property name="portNumber" value="5432"/>
 		<property name="user" value="mercury"/>
-		<property name="password" value="mercury01"/>
+		<property name="password" value="HGDB_USER_PASSWORD"/>
 		<property name="dataSourceName" value="postgres"/>
 		<property name="initialConnections" value="1"/>
 		<property name="maxConnections" value="10"/>
     </bean>
 
-	<!-- źródło danych dostarczone z Apache Tomcat - START -->
-	<!-- Aby uruchomić tę definicje w katalogu lib muszą się znaleźć
-	 biblioteki pozwalające na obsługę źródła danych:
+	<!-- Data source provided with Apache Tomcat - START -->
+	<!-- To run this definition, they must be in the lib directory
+	 libraries to support the data source:
 	 1. tomcat-juli-8.5.31.jar
 	 2. tomcat-jdbc-8.5.31.jar
 	  -->
@@ -270,11 +270,11 @@
 		<constructor-arg index="0" ref="poolProperties"/>
 	</bean>
 	 -->
-	<!-- źródło danych dostarczone z Apache Tomcat - KONIEC -->
+	<!-- Data source provided with Apache Tomcat - END -->
 			
-	<!-- źródło danych c3p0 - START -->
-	<!-- Aby uruchomić tę definicje w katalogu lib muszą się znaleźć
-	 biblioteki pozwalające na obsługę źródła danych:
+	<!-- Data source c3p0 - START -->
+	<!-- To run this definition, they must be in the lib directory
+	 libraries to support the data source:
 	 1. c3p0-0.9.0.4.jar
 	  -->
 	<!--
@@ -294,8 +294,7 @@
 			<property name="preferredTestQuery" value="SELECT 1" />
 	</bean>
 	-->    
-	<!-- źródło danych c3p0 - KONIEC -->
-    
+	<!-- Data source c3p0 - END -->
     
     <!--
         Enable web consoles, REST and Ajax APIs and demos

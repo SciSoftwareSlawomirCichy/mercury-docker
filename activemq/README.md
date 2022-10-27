@@ -1,0 +1,110 @@
+# Apache ActiveMQ
+
+Apache ActiveMQ® is the most popular open source, multi-protocol, Java-based message broker. It supports industry standard protocols so users get the benefits of client choices across a broad range of languages and platforms. Connect from clients written in JavaScript, C, C++, Python, .Net, and more. Integrate your multi-platform applications using the ubiquitous AMQP protocol. Exchange messages between your web applications using STOMP over websockets. Manage your IoT devices using MQTT. Support your existing JMS infrastructure and beyond. ActiveMQ offers the power and flexibility to support any messaging use-case.
+You can read about that product on page [https://activemq.apache.org/](https://activemq.apache.org/).
+
+## About project
+
+The image definition basing on the Oracle JDK 8 image available on DockerHub: [ringcentral/jdk](https://hub.docker.com/r/ringcentral/jdk).
+
+The image defined in this project is a part of compositions:
+- [mercury-single-node](../mercury-single-node/README.md) - composition of single node cluster of IBPM Mercury Enterprise.
+- [mercury-three-node-cluster](../mercury-single-node/README.md) - composition of two-nodes cluster of IBPM Mercury Enterprise.
+- [mercury-two-node-cluster](../mercury-single-node/README.md) - composition of three-nodes cluster of IBPM Mercury Enterprise.
+
+Why was this project created? The IBPM Mercury Enterprise cluster composition requires the necessary queue broker to support internal system processes. Thanks to defined queues, the system performs the tasks of asynchronous update of the Lucene index triggered after data update, as well as communication between individual cluster nodes, such as heartbit informing about the life of a single node.
+
+The image contains three predefined configurations to support a single, two and three node IBM Mercury Enterprise cluster, respectively. The appropriate configuration is selected on the basis of the ``HGDB_NODES`` environment variable assuming the values:
+- 1 (default value) - one node called "node1
+- 2 - two nodes of cluster: "node1" and "node2
+- 3 - three nodes of cluster: "node1", "node2" and "node3
+
+## Build image
+For building the image you should use docker command:
+
+```
+docker build -f Dockerfile -t ibpm/activemq:mercury-hgdb-3.0 .
+```
+where ``mercury-hgdb-3.0`` tag name is required by compositions (see composition definitions).
+
+## Run compose
+Launching the container is possible only within the compose together with the [PostgreSQL](../postgresql/README.md) container.
+
+![Apache ActiveMQ Compose](./doc/activemq_compose.png | width=840)
+
+Required environment variables in composition:
+
+| Name       | Container | Description |
+|------------|-------------|-------------|
+| POSTGRES_PASSWORD | postgres-db | main password for PostgreSQL administrator user |
+| PGDATA | postgres-db | database' data files directory |
+| HGDB_USER_PASSWORD | postgres-db/activemq | password technical user for IBPM Mercury Enterprise system |
+| HGDB_NODES | activemq | value of count Mercury (HGDB) nodes, default value: 1 |
+| POSTGRESQL_SERVER_NAME | activemq | server name of PostgreSQL database service  |
+| MQ_ADMIN_PASSWORD | activemq | ActiveMQ 'admin' user password, default value: admin |
+| MQ_USER_PASSWORD | activemq | ActiveMQ 'user' user password, default value: user  |
+
+Required volumes:
+
+| Name       | Container | Description |
+|------------|-------------|-------------|
+| /var/lib/postgresql/data | postgres-db | database' files directory |
+
+Sample docker compose definition (file [docker-compose.yml](./docker-compose.yml):
+
+```
+version: '2'
+
+networks:
+  activemq-network:
+    driver: bridge
+
+volumes:
+  postgres-db:
+    driver: local
+    driver_opts:
+      o: bind
+      type: none
+      device: /d/mercury/postgres-db
+ 
+services:
+
+  activemq:
+    image: ibpm/activemq:mercury-hgdb-3.0
+    networks:
+      - activemq-network
+    environment:
+      - HGDB_NODES=1
+      - POSTGRESQL_SERVER_NAME=postgres-db
+      - HGDB_USER_PASSWORD=mercury01
+      - MQ_ADMIN_PASSWORD=admin01
+      - MQ_USER_PASSWORD=user01
+    depends_on:
+      - postgres-db
+    ports:
+      - "18161:8161"
+
+  postgres-db:
+    image: ibpm/postgres:mercury-hgdb-3.0
+    networks:
+      - activemq-network
+    environment:
+      - POSTGRES_PASSWORD=secret
+      - PGDATA=/var/lib/postgresql/data/pgdata
+      - HGDB_USER_PASSWORD=mercury01
+    volumes: 
+      - postgres-db:/var/lib/postgresql/data:rw
+    ports:
+      - "15432:5432"
+```
+
+For running the compose based on the image you can use docker command:
+
+```
+docker compose up
+```
+
+For checking running service open in web browser address: 
+- http://localhost:18161/admin/index.jsp
+
+![Apache ActiveMQ Page](./doc/activemq_page.png | width=840)

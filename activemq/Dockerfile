@@ -11,6 +11,10 @@ ENV ACTIVEMQ_HOME /opt/activemq
 # 2 - two nodes: "node1" and "node2"
 # 3 - three nodes: "node1", "node2" and "node3"
 ENV HGDB_NODES 1
+ENV POSTGRESQL_SERVER_NAME postgres-db
+ENV HGDB_USER_PASSWORD mercury01
+ENV MQ_ADMIN_PASSWORD admin
+ENV MQ_USER_PASSWORD user
 
 RUN set -x && \
     mkdir -p /opt && \
@@ -30,6 +34,7 @@ COPY conf/1_activemq.xml /opt/$ACTIVEMQ/conf/1_activemq.xml
 COPY conf/2_activemq.xml /opt/$ACTIVEMQ/conf/2_activemq.xml
 COPY conf/3_activemq.xml /opt/$ACTIVEMQ/conf/3_activemq.xml
 COPY conf/jetty.xml /opt/$ACTIVEMQ/conf/jetty.xml
+COPY conf/jetty-realm.properties.init /opt/$ACTIVEMQ/conf/jetty-realm.properties.init
 COPY bin/startServer.sh /opt/$ACTIVEMQ/startServer.sh
 RUN chmod a+x /opt/$ACTIVEMQ/startServer.sh
 COPY lib/postgresql-42.2.23.jar /opt/$ACTIVEMQ/lib/postgresql-42.2.23.jar
