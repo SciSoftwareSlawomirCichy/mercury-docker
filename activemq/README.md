@@ -30,7 +30,7 @@ where ``mercury-hgdb-3.0`` tag name is required by compositions (see composition
 ## Run compose
 Launching the container is possible only within the compose together with the [PostgreSQL](../postgresql/README.md) container.
 
-![Apache ActiveMQ Compose](./doc/activemq_compose.png | width=840)
+![Apache ActiveMQ Compose](https://github.com/SciSoftwareSlawomirCichy/mercury-docker/blob/main/activemq/doc/activemq_compose.png?raw=true|width=840)
 
 Required environment variables in composition:
 
@@ -107,4 +107,4 @@ docker compose up
 For checking running service open in web browser address: 
 - http://localhost:18161/admin/index.jsp
 
-![Apache ActiveMQ Page](./doc/activemq_page.png | width=840)
+![Apache ActiveMQ Page](https://github.com/SciSoftwareSlawomirCichy/mercury-docker/blob/main/activemq/doc/activemq_page.png?raw=true|width=840)
