@@ -15,9 +15,9 @@ The image defined in this project is a part of compositions:
 Why was this project created? The IBPM Mercury Enterprise cluster composition requires the necessary queue broker to support internal system processes. Thanks to defined queues, the system performs the tasks of asynchronous update of the Lucene index triggered after data update, as well as communication between individual cluster nodes, such as heartbit informing about the life of a single node.
 
 The image contains three predefined configurations to support a single, two and three node IBM Mercury Enterprise cluster, respectively. The appropriate configuration is selected on the basis of the ``HGDB_NODES`` environment variable assuming the values:
-- 1 (default value) - one node called "node1
-- 2 - two nodes of cluster: "node1" and "node2
-- 3 - three nodes of cluster: "node1", "node2" and "node3
+- 1 (default value) - one node called "node1"
+- 2 - two nodes of cluster: "node1" and "node2"
+- 3 - three nodes of cluster: "node1", "node2" and "node3"
 
 ## Build image
 For building the image you should use docker command:
