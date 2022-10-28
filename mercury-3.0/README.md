@@ -53,8 +53,8 @@ Environment variables in composition:
 | HGDB_ROLE | mercury&#8209;node1 | Role of node in cluster. Possible values: MASTER (main server, index Lucene manager) and SLAVE (index Lucene management is on MASTER order) |
 | HGDB_HA_GROUP | mercury&#8209;node1 | high availability group name |
 | HGDB_URL_SCHEMA | mercury&#8209;node1 | IBPM Mercury (HgDB) node URL schema. Possible values: "http" or "https" |
-| HGDB_URL_HOST | mercury&#8209;node1 | IBPM Mercury (HgDB) node URL host name (with domain) eq. "mercury-node1"  |
-| HGDB_URL_PORT | mercury&#8209;node1 | IBPM Mercury (HgDB) node URL port number eq. "8080"  |
+| HGDB_URL_HOST | mercury&#8209;node1 | IBPM Mercury (HgDB) node URL host name (with domain) e.g. "mercury-node1"  |
+| HGDB_URL_PORT | mercury&#8209;node1 | IBPM Mercury (HgDB) node URL port number e.g. "8080"  |
 | POI_SERVER_NAME | mercury&#8209;node1 | Iron - POI Excel Serwer host name - required for communication between IBPM Mercury (HgDB) and POI. Sample: "poi-server-node1" |
 | LDAP_CONNECTION | mercury&#8209;node1 | LDAP Server connection URL - required for communication between IBPM Mercury (HgDB) and LDAP. Sample: "ldap://openldap:389" |
 | LDAP_USERS_DN | mercury&#8209;node1 | Main LDAP tree with user entries e.g. "ou=People,dc=scisoftware,dc=pl" |
@@ -65,7 +65,7 @@ Environment variables in composition:
 | POSTGRESQL_PASSWD | mercury&#8209;node1 | password technical user for IBPM Mercury (HgDB) system |
 | ACTIVEMQ_TCP_CONNECTION | mercury&#8209;node1 | Apache ActiveMQ TCP connection definition. Value by pattern: <mq_host_name>:<mq_port>, e.g. "activemq:61616"|
 | SECURITY_TOKEN | mercury&#8209;node1 | Security token for authentication SOAP requests |
-| EHCACHE_TERRACOTA_CONNECTION | mercury&#8209;node1 | Ehcache connection definition eq. "ehcache-node1:9410/clustered" |
+| EHCACHE_TERRACOTA_CONNECTION | mercury&#8209;node1 | Ehcache connection definition e.g. "ehcache-node1:9410/clustered" |
 
 Required volumes:
 
