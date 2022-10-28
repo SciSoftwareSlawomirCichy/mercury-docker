@@ -14,7 +14,6 @@ The image defined in this project is a part of docker composes:
 
 The compose of IBPM Mercury (HgDB) cluster requires support for creating and reading files in MS Excel format (*.xlsx).
 The functionality is used for import and export stored in the database data. 
-
 The image contains three predefined configurations to support a single, two and three node IBPM Mercury (HgDB) cluster, respectively. The appropriate configuration is selected on value of the basis of the ``HGDB_NODE`` environment variable assuming the values:
 - node1 (default value) - node called "node1"
 - node2 - node called "node2"
