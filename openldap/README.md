@@ -17,14 +17,13 @@ IBPM Mercury (HgDB) is an object storage database. In order to manage access to 
 ### Predefined Schemas
 
 During the first start of the service, the database is initialized with the supported schemas. The following objectClass definitions are characteristic of this LDAP database:
-- cszuAttrs - additional attributes used in authentication and authorization mechanisms for groups and users; schema based on "Central System 'Z' of management Users (CSZU)" standard.
-- cszuUser - additional attributes used in authentication and authorization mechanisms for users; schema based on "Central System 'Z' of management Users (CSZU)" standard.
-- groupCszuAttrs - additional attributes used in authentication and authorization mechanisms for groups; schema based on "Central System 'Z' of management Users (CSZU)" standard.
+- cszuAttrs - additional attributes used in authentication and authorization mechanisms for groups and users; schema based on **"Central System 'Z' of management Users (CSZU)"** standard.
+- cszuUser - additional attributes used in authentication and authorization mechanisms for users; schema based on **"Central System 'Z' of management Users (CSZU)"** standard.
+- groupCszuAttrs - additional attributes used in authentication and authorization mechanisms for groups; schema based on **"Central System 'Z' of management Users (CSZU)"** standard.
 - adperson - additional attributes allowing the simulation of mechanisms characteristic for MS Active Directory (AD)
 
 #### ObjectClass cszuAttrs
-Definition:
-
+Definition of objectClass:
 ```
 dn: cn=cszuAttrs,cn=schema,cn=config
 objectClass: olcSchemaConfig
@@ -35,8 +34,7 @@ olcAttributeTypes: ( 1.3.6.1.4.1.2021.3.0.3 NAME 'entryDistinguishedName' SUP di
 ```
 
 #### ObjectClass cszuUser
-Definition:
-
+Definition of objectClass:
 ```
 dn: cn=cszuUser,cn=schema,cn=config
 objectClass: olcSchemaConfig
@@ -52,8 +50,7 @@ olcAttributeTypes: ( 1.3.6.1.4.1.2021.3.1.8 NAME 'hrNumber' DESC 'RFC2307: An in
 ```
 
 #### ObjectClass groupCszuAttrs
-Definition:
-
+Definition of objectClass:
 ```
 dn: cn=groupCszuAttrs,cn=schema,cn=config
 objectClass: olcSchemaConfig
@@ -64,8 +61,7 @@ olcAttributeTypes: ( 1.3.6.1.4.1.2021.3.2.3 NAME 'managerGroupName' EQUALITY cas
 ```
 
 #### ObjectClass adperson
-Definition:
-
+Definition of objectClass:
 ```
 dn: cn=adperson,cn=schema,cn=config
 objectClass: olcSchemaConfig
@@ -78,26 +74,25 @@ olcAttributeTypes: ( 1.2.840.113556.1.4.700 NAME 'MPK1Name' DESC 'Name of the fi
 olcAttributeTypes: ( 1.2.840.113556.1.4.701 NAME 'MPK1Code' DESC 'Code of the first cost center - MPK (Cost Center)' EQUALITY caseIgnoreMatch  SYNTAX '1.3.6.1.4.1.1466.115.121.1.15' SINGLE-VALUE )
 olcAttributeTypes: ( 1.2.840.113556.1.4.702 NAME 'MPK2Name' DESC 'Name of the second cost center - MPK (Cost Center)' EQUALITY caseIgnoreMatch  SYNTAX '1.3.6.1.4.1.1466.115.121.1.15' SINGLE-VALUE )
 olcAttributeTypes: ( 1.2.840.113556.1.4.703 NAME 'MPK2Code' DESC 'Code of the second cost center - MPK (Cost Center)' EQUALITY caseIgnoreMatch  SYNTAX '1.3.6.1.4.1.1466.115.121.1.15' SINGLE-VALUE )
-
 ```
 
 ### Predefined entries
 During the first start of the service, the database is initialized with predefined entries: 
-
 - Four organization units (OU):
   - ``ou=Groups,${LDAP_OLC_SUFFIX}`` for user groups entries
   - ``ou=People,${LDAP_OLC_SUFFIX}`` for users entries
-  - ``ou=Technical,${LDAP_OLC_SUFFIX}`` for technical users entries; user entries from the OU has read privileges to all entries; you can use them in connection definition for external systems
+  - ``ou=Technical,${LDAP_OLC_SUFFIX}`` for technical users entries; user entries from the OU has read privileges to all entries (without password attribute); you can use them in connection definition for external systems
   - ``ou=Admins,${LDAP_OLC_SUFFIX}`` for administrators entries; user entries from the OU has write privileges to all entries 
-
+- Predefined group entries:
+  - ``cn=mrc-admin,ou=Groups,${LDAP_OLC_SUFFIX}`` - group with administrator privileges to IBPM Mercury (HgDB) system
+  - ``cn=mrc-user,ou=Groups,${LDAP_OLC_SUFFIX}`` - group with user privileges to IBPM Mercury (HgDB) system
 - Predefined user entries:
+  - ``${LDAP_ROOT_DN}`` - LDAP manager, user entry has all privileges to all entries; password for the user is should be define in ``LDAP_ROOT_PASSWD`` environment variable (default value: "secret") and should be changed on production environments.
   - ``cn=Administrator,ou=Admins,${LDAP_OLC_SUFFIX}`` - administrator, user entry has write privileges to all entries; password for the user is should be define in ``LDAP_TECHNICAL_USER_PASSWD`` environment variable (default value: "secret") and should be changed on production environments
   - ``cn=${LDAP_TECHNICAL_USER_CN},ou=Technical,${LDAP_OLC_SUFFIX}``, default value of ``LDAP_TECHNICAL_USER_CN`` is "FrontendAccount", user entry has read privileges to all entries; password for the user is should be define in ``LDAP_TECHNICAL_USER_PASSWD`` environment variable (default value: "secret") and should be changed on production environments.
-  - 
+  - ``uid=mrcmanager,ou=People,${LDAP_OLC_SUFFIX}`` - sample user with administrator privileges to IBPM Mercury (HgDB) system; password for the user is should be define in ``LDAP_TECHNICAL_USER_PASSWD`` environment variable (default value: "secret") and should be changed on production environments.
+  - ``uid=mrcuser,ou=People,${LDAP_OLC_SUFFIX}`` - sample user with user privileges to IBPM Mercury (HgDB) system; password for the user is should be define in ``LDAP_TECHNICAL_USER_PASSWD`` environment variable (default value: "secret") and should be changed on production environments.
 
-
-- Predefined group entries:
-  
 
 ## Build image
 For building the image you should use docker command:
@@ -118,6 +113,8 @@ Required environment variables:
 | LDAP_ROOT_CN | admin user CN (Common Name) attribute eg. "manager" |
 | LDAP_ROOT_DN | admin user DN (Distinguished Name) attribute; in DN should be used values of LDAP_ROOT_CN variable as CN attribute and LDAP_OLC_SUFFIX by pattern: cn=${LDAP_ROOT_CN},${LDAP_OLC_SUFFIX}; eg. "cn=manager,dc=scisoftware,dc=pl"|
 | LDAP_ROOT_PASSWD | admin user password |
+| LDAP_TECHNICAL_USER_CN | (optional) technical user name, with read privileges to all entries (without password attribute) |
+| LDAP_TECHNICAL_USER_PASSWD | (optional) technical user password, default value: "secret"|
 
 Required volumes:
 
