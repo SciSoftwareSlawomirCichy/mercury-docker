@@ -1,0 +1,66 @@
+version: '2'
+
+networks:
+  poi-server-network:
+    driver: bridge
+
+volumes:
+  postgres-db:
+    driver: local
+    driver_opts:
+      o: bind
+      type: none
+      device: /d/mercury/postgres-db
+  poi-server:
+    driver: local
+    driver_opts:
+      o: bind
+      type: none
+      device: /d/mercury/poi-server       
+ 
+services:
+
+  poi-server-node1:
+    image: ibpm/poi-server:mercury-hgdb-3.0
+    networks:
+      - poi-server-network
+    links:
+      - postgres-db
+      - activemq
+    environment:
+      - HGDB_NODE=node1
+    depends_on:
+      - activemq
+    volumes: 
+      - poi-server:/opt/poi-server/data:rw
+    ports:
+      - "10090:10090"
+
+  activemq:
+    image: ibpm/activemq:mercury-hgdb-3.0
+    networks:
+      - poi-server-network
+    environment:
+      - HGDB_NODES=1
+      - POSTGRESQL_SERVER_NAME=postgres-db
+      - HGDB_USER_PASSWORD=mercury01
+      - MQ_ADMIN_PASSWORD=admin01
+      - MQ_USER_PASSWORD=user01
+    depends_on:
+      - postgres-db
+    ports:
+      - "18161:8161"
+
+  postgres-db:
+    image: ibpm/postgres:mercury-hgdb-3.0
+    networks:
+      - poi-server-network
+    environment:
+      - POSTGRES_PASSWORD=secret
+      - PGDATA=/var/lib/postgresql/data/pgdata
+      - HGDB_USER_PASSWORD=mercury01
+    volumes: 
+      - postgres-db:/var/lib/postgresql/data:rw
+    ports:
+      - "15432:5432"
+

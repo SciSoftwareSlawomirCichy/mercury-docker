@@ -18,6 +18,8 @@ services:
     image: ibpm/activemq:mercury-hgdb-3.0
     networks:
       - activemq-network
+    links:
+      - postgres-db      
     environment:
       - HGDB_NODES=1
       - POSTGRESQL_SERVER_NAME=postgres-db
