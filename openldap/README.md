@@ -93,7 +93,7 @@ During the first start of the service, the database is initialized with predefin
   - ``uid=mrcmanager,ou=People,${LDAP_OLC_SUFFIX}`` - sample user with administrator privileges to IBPM Mercury (HgDB) system; password for the user is should be define in ``LDAP_TECHNICAL_USER_PASSWD`` environment variable (default value: "secret") and should be changed on production environments.
   - ``uid=mrcuser,ou=People,${LDAP_OLC_SUFFIX}`` - sample user with user privileges to IBPM Mercury (HgDB) system; password for the user is should be define in ``LDAP_TECHNICAL_USER_PASSWD`` environment variable (default value: "secret") and should be changed on production environments.
 
-![Sample predefined tree]((https://github.com/SciSoftwareSlawomirCichy/mercury-docker/blob/main/openldap/doc/sample_predefinied_tree.png?raw=true))
+![Sample predefined tree](https://github.com/SciSoftwareSlawomirCichy/mercury-docker/blob/main/openldap/doc/sample_predefinied_tree.png?raw=true)
 
 ## Build image
 For building the image you should use docker command:
