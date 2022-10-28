@@ -157,6 +157,10 @@ services:
       - mercury-network
     environment:
       - HGDB_NODES=3
+      - POSTGRESQL_SERVER_NAME=postgres-db
+      - HGDB_USER_PASSWORD=mercury01
+      - MQ_ADMIN_PASSWORD=admin
+      - MQ_USER_PASSWORD=user
     depends_on:
       - postgres-db
     ports:

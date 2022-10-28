@@ -8,13 +8,13 @@ You can read about that product on page [https://activemq.apache.org/](https://a
 The image definition basing on the Oracle JDK 8 image available on DockerHub: [ringcentral/jdk](https://hub.docker.com/r/ringcentral/jdk).
 
 The image defined in this project is a part of docker composes:
-- [mercury-single-node](../mercury-single-node/README.md) - compose of single node cluster of IBPM Mercury Enterprise.
-- [mercury-three-node-cluster](../mercury-single-node/README.md) - compose of two-nodes cluster of IBPM Mercury Enterprise.
-- [mercury-two-node-cluster](../mercury-single-node/README.md) - compose of three-nodes cluster of IBPM Mercury Enterprise.
+- [mercury-single-node](../mercury-single-node/README.md) - compose of single node cluster of IBPM Mercury (HgDB).
+- [mercury-three-node-cluster](../mercury-single-node/README.md) - compose of two-nodes cluster of IBPM Mercury (HgDB).
+- [mercury-two-node-cluster](../mercury-single-node/README.md) - compose of three-nodes cluster of IBPM Mercury (HgDB).
 
-Why was this project created? The IBPM Mercury Enterprise cluster compose requires the necessary queue broker to support internal system processes. Thanks to defined queues, the system performs the tasks of asynchronous update of the Lucene index triggered after data update, as well as communication between individual cluster nodes, such as heartbit informing about the life of a single node.
+The compose of IBPM Mercury (HgDB) cluster requires the necessary queue broker to support internal system processes. Thanks to defined queues, the system performs the tasks of asynchronous update of the Lucene index triggered after data update, as well as communication between individual cluster nodes, such as heart-bit informing about the life of a single node.
 
-The image contains three predefined configurations to support a single, two and three node IBM Mercury Enterprise cluster, respectively. The appropriate configuration is selected on value of the basis of the ``HGDB_NODES`` environment variable assuming the values:
+The image contains three predefined configurations to support a single, two and three node IBPM Mercury (HgDB) cluster, respectively. The appropriate configuration is selected on value of the basis of the ``HGDB_NODES`` environment variable assuming the values:
 - 1 (default value) - one node called "node1"
 - 2 - two nodes of cluster: "node1" and "node2"
 - 3 - three nodes of cluster: "node1", "node2" and "node3"
@@ -39,7 +39,7 @@ Required environment variables in composition:
 | POSTGRES_PASSWORD | postgres-db | main password for PostgreSQL administrator user |
 | PGDATA | postgres-db | database' data files directory |
 | HGDB_USER_PASSWORD | postgres-db/activemq | password technical user for IBPM Mercury Enterprise system |
-| HGDB_NODES | activemq | value of count Mercury (HGDB) nodes, default value: 1 |
+| HGDB_NODES | activemq | value of count IBPM Mercury (HgDB) cluster nodes, default value: 1 |
 | POSTGRESQL_SERVER_NAME | activemq | server name of PostgreSQL database service  |
 | MQ_ADMIN_PASSWORD | activemq | ActiveMQ 'admin' user password, default value: admin |
 | MQ_USER_PASSWORD | activemq | ActiveMQ 'user' user password, default value: user  |

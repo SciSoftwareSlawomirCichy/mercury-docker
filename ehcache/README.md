@@ -8,11 +8,11 @@ You can read about that product on page [https://www.ehcache.org/documentation/3
 The image definition basing on the Oracle JDK 8 image available on DockerHub: [ringcentral/jdk](https://hub.docker.com/r/ringcentral/jdk).
 
 The image defined in this project is a part of docker composes:
-- [mercury-single-node](../mercury-single-node/README.md) - compose of single node cluster of IBPM Mercury Enterprise.
-- [mercury-three-node-cluster](../mercury-single-node/README.md) - compose of two-nodes cluster of IBPM Mercury Enterprise.
-- [mercury-two-node-cluster](../mercury-single-node/README.md) - compose of three-nodes cluster of IBPM Mercury Enterprise.
+- [mercury-single-node](../mercury-single-node/README.md) - compose of single node cluster of IBPM Mercury (HgDB).
+- [mercury-three-node-cluster](../mercury-single-node/README.md) - compose of two-nodes cluster of IBPM Mercury (HgDB).
+- [mercury-two-node-cluster](../mercury-single-node/README.md) - compose of three-nodes cluster of IBPM Mercury (HgDB).
 
-Why was this project created? Creating an IBPM Mercury Enterprise cluster requires the use of a shared cache in which temporary objects are stored to support system performance.
+The compose of IBPM Mercury (HgDB) cluster requires the use of a shared cache in which temporary objects are stored to support system performance.
 
 The image contains six predefined configurations to support a single, two and three node IBM Mercury Enterprise cluster, respectively. The appropriate configuration is selected on values of two  environment variables: ``HGDB_NODE`` and ``HGDB_NODES``. 
 
@@ -41,7 +41,7 @@ Required environment variables:
 | Name       | Description |
 |------------|-------------|
 | HGDB_NODE | definition of node name, default value: node1 |
-| HGDB_NODES | definition how many nodes of Mercury (HGDB) cluster is used in compose, default value: 1 |
+| HGDB_NODES | definition how many nodes of IBPM Mercury (HGDB) cluster is used in compose, default value: 1 |
 
 For running the container based on the image you should use docker command (sample for single node):
 
