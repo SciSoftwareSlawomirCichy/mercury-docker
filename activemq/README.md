@@ -36,9 +36,9 @@ Required environment variables in composition:
 
 | Name       | Container | Description |
 |------------|-------------|-------------|
-| POSTGRES_PASSWORD | postgres-db | main password for PostgreSQL administrator user |
-| PGDATA | postgres-db | database' data files directory |
-| HGDB_USER_PASSWORD | postgres-db/activemq | password technical user for IBPM Mercury Enterprise system |
+| POSTGRES_PASSWORD | postgres&#8209;db | main password for PostgreSQL administrator user |
+| PGDATA | postgres&#8209;db | database' data files directory |
+| HGDB_USER_PASSWORD | postgres&#8209;db activemq | password technical user for IBPM Mercury Enterprise system |
 | HGDB_NODES | activemq | value of count IBPM Mercury (HgDB) cluster nodes, default value: 1 |
 | POSTGRESQL_SERVER_NAME | activemq | server name of PostgreSQL database service  |
 | MQ_ADMIN_PASSWORD | activemq | ActiveMQ 'admin' user password, default value: admin |
@@ -48,7 +48,7 @@ Required volumes:
 
 | Name       | Container | Description |
 |------------|-------------|-------------|
-| /var/lib/postgresql/data | postgres-db | database' files directory |
+| /var/lib/postgresql/data | postgres&#8209;db | database' files directory |
 
 Sample docker compose definition file [docker-compose.yml](./docker-compose.yml):
 

@@ -35,8 +35,8 @@ Environment variables in composition:
 |------------|-------------|-------------|
 | POSTGRES_PASSWORD | postgres&#8209;db | main password for PostgreSQL administrator user |
 | PGDATA | postgres&#8209;db | database' data files directory |
-| HGDB_USER_PASSWORD | postgres&#8209;db/activemq | password technical user for IBPM Mercury Enterprise system |
-| HGDB_NODES | activemq/ehcache&#8209;node1 | value of count IBPM Mercury (HgDB) cluster nodes, default value: 1 |
+| HGDB_USER_PASSWORD | postgres&#8209;db activemq | password technical user for IBPM Mercury (HgDB) system |
+| HGDB_NODES | activemq ehcache&#8209;node1 | value of count IBPM Mercury (HgDB) cluster nodes, default value: 1 |
 | POSTGRESQL_SERVER_NAME | activemq | server name of PostgreSQL database service  |
 | MQ_ADMIN_PASSWORD | activemq | ActiveMQ 'admin' user password, default value: admin |
 | MQ_USER_PASSWORD | activemq | ActiveMQ 'user' user password, default value: user  |
@@ -47,26 +47,25 @@ Environment variables in composition:
 | LDAP_ROOT_PASSWD | openldap | admin user password |
 | LDAP_TECHNICAL_USER_CN | openldap | (optional) technical user name, with read privileges to all entries |
 | LDAP_TECHNICAL_USER_PASSWD | openldap | (optional) technical user password, default value: "secret"|
-| HGDB_NODE | poi&#8209;server&#8209;node1/ehcache&#8209;node1/mercury&#8209;node1 | node name |
-| HOST_NAME | mercury&#8209;node1 |  |
-| HGDB_IS_CLUSTER | mercury&#8209;node1 |  |
-| HGDB_ROLE | mercury&#8209;node1 |  |
-| HGDB_HA_GROUP | mercury&#8209;node1 |  |
-| HGDB_URL_SCHEMA | mercury&#8209;node1 |  |
-| HGDB_URL_HOST | mercury&#8209;node1 |  |
-| HGDB_URL_PORT | mercury&#8209;node1 |  |
-| POI_SERVER_NAME | mercury&#8209;node1 |  |
-| LDAP_CONNECTION | mercury&#8209;node1 |  |
-| LDAP_USERS_DN | mercury&#8209;node1 |  |
-| LDAP_ROLES_DN | mercury&#8209;node1 |  |
-| LDAP_CONNECTION_NAME | mercury&#8209;node1 |  |
-| LDAP_CONNECTION_PASSWD | mercury&#8209;node1 |  |
-| POSTGRESQL_CONNECTION | mercury&#8209;node1 |  |
-| POSTGRESQL_USER | mercury&#8209;node1 |  |
-| POSTGRESQL_PASSWD | mercury&#8209;node1 |  |
-| ACTIVEMQ_TCP_CONNECTION | mercury&#8209;node1 |  |
-| SECURITY_TOKEN | mercury&#8209;node1 |  |
-| EHCACHE_TERRACOTA_CONNECTION | mercury&#8209;node1 |  |
+| HGDB_NODE | poi&#8209;server&#8209;node1 ehcache&#8209;node1 mercury&#8209;node1 | node name |
+| HOST_NAME | mercury&#8209;node1 | IBPM Mercury (HgDB) node host name  |
+| HGDB_IS_CLUSTER | mercury&#8209;node1 | A flag with information whether the node is a member of a cluster. Values: true - yes, false - no |
+| HGDB_ROLE | mercury&#8209;node1 | Role of node in cluster. Possible values: MASTER (main server, index Lucene manager) and SLAVE (index Lucene management is on MASTER order) |
+| HGDB_HA_GROUP | mercury&#8209;node1 | high availability group name |
+| HGDB_URL_SCHEMA | mercury&#8209;node1 | IBPM Mercury (HgDB) node URL schema. Possible values: "http" or "https" |
+| HGDB_URL_HOST | mercury&#8209;node1 | IBPM Mercury (HgDB) node URL host name (with domain) eq. "mercury-node1"  |
+| HGDB_URL_PORT | mercury&#8209;node1 | IBPM Mercury (HgDB) node URL port number eq. "8080"  |
+| POI_SERVER_NAME | mercury&#8209;node1 | Iron - POI Excel Serwer host name - required for communication between IBPM Mercury (HgDB) and POI. Sample: "poi-server-node1" |
+| LDAP_CONNECTION | mercury&#8209;node1 | LDAP Server connection URL - required for communication between IBPM Mercury (HgDB) and LDAP. Sample: "ldap://openldap:389" |
+| LDAP_USERS_DN | mercury&#8209;node1 | Main LDAP tree with user entries eg. "ou=People,dc=scisoftware,dc=pl" |
+| LDAP_ROLES_DN | mercury&#8209;node1 | Main LDAP tree with group entries eg. "ou=Groups,dc=scisoftware,dc=pl" |
+| LDAP_CONNECTION_NAME | mercury&#8209;node1 | DN of technical user for connection definition  between IBPM Mercury (HgDB) and LDAP. Sample: "cn=FrontendAccount,ou=technical,dc=scisoftware,dc=pl" |
+| LDAP_CONNECTION_PASSWD | mercury&#8209;node1 | Password of technical user for connection definition  between IBPM Mercury (HgDB) and LDAP. Sample: "secret" |
+| POSTGRESQL_CONNECTION | mercury&#8209;node1 | PostgreSQL database connection definition. Value by pattern: <db_host_name>:<db_port>, eg. "postgres-db:5432" |
+| POSTGRESQL_PASSWD | mercury&#8209;node1 | password technical user for IBPM Mercury (HgDB) system |
+| ACTIVEMQ_TCP_CONNECTION | mercury&#8209;node1 | Apache ActiveMQ TCP connection definition. Value by pattern: <mq_host_name>:<mq_port>, eg. "activemq:61616"|
+| SECURITY_TOKEN | mercury&#8209;node1 | Security token for authentication SOAP requests |
+| EHCACHE_TERRACOTA_CONNECTION | mercury&#8209;node1 | Ehcache connection definition eq. "ehcache-node1:9410/clustered" |
 
 Required volumes:
 

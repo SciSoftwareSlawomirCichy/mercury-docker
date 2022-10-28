@@ -38,21 +38,21 @@ Required environment variables in composition:
 
 | Name       | Container | Description |
 |------------|-------------|-------------|
-| POSTGRES_PASSWORD | postgres-db | main password for PostgreSQL administrator user |
-| PGDATA | postgres-db | database' data files directory |
-| HGDB_USER_PASSWORD | postgres-db/activemq | password technical user for IBPM Mercury Enterprise system |
+| POSTGRES_PASSWORD | postgres&#8209;db | main password for PostgreSQL administrator user |
+| PGDATA | postgres&#8209;db | database' data files directory |
+| HGDB_USER_PASSWORD | postgres-db activemq | password technical user for IBPM Mercury Enterprise system |
 | HGDB_NODES | activemq | value of count IBPM Mercury (HgDB) cluster nodes, default value: 1 |
 | POSTGRESQL_SERVER_NAME | activemq | server name of PostgreSQL database service  |
 | MQ_ADMIN_PASSWORD | activemq | ActiveMQ 'admin' user password, default value: admin |
 | MQ_USER_PASSWORD | activemq | ActiveMQ 'user' user password, default value: user  |
-| HGDB_NODE | poi-server-node1 | Iron POI Excel Server node name |
+| HGDB_NODE | poi&#8209;server&#8209;node1 | Iron POI Excel Server node name |
 
 Required volumes:
 
 | Name       | Container | Description |
 |------------|-------------|-------------|
-| /var/lib/postgresql/data | postgres-db | database' files directory |
-| /opt/poi-server/data | poi-server-node1 | MS Excel files directory |
+| /var/lib/postgresql/data | postgres&#8209;db | database' files directory |
+| /opt/poi&#8209;server/data | poi&#8209;server&#8209;node1 | MS Excel files directory |
 
 Sample docker compose definition file [docker-compose.yml](./docker-compose.yml):
 
