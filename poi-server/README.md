@@ -8,9 +8,9 @@ You can read about that product on page [https://hgdb.org/confluence/display/IPE
 The image definition basing on the Oracle JDK 8 image available on DockerHub: [ringcentral/jdk](https://hub.docker.com/r/ringcentral/jdk).
 
 The image defined in this project is a part of docker composes:
-- [mercury-single-node](../mercury-single-node/README.md) - compose of single node cluster of IBPM Mercury (HgDB).
-- [mercury-three-node-cluster](../mercury-single-node/README.md) - compose of two-nodes cluster of IBPM Mercury (HgDB).
-- [mercury-two-node-cluster](../mercury-single-node/README.md) - compose of three-nodes cluster of IBPM Mercury (HgDB).
+- [mercury-single-node](../mercury-single-node) - compose of single node cluster of IBPM Mercury (HgDB).
+- [mercury-two-node-cluster](../mercury-two-node-cluster) - compose of two-nodes cluster of IBPM Mercury (HgDB).
+- [mercury-three-node-cluster](../mercury-three-node-cluster) - compose of three-nodes cluster of IBPM Mercury (HgDB).
 
 The compose of IBPM Mercury (HgDB) cluster requires support for creating and reading files in MS Excel format (*.xlsx).
 The functionality is used for import and export stored in the database data. 

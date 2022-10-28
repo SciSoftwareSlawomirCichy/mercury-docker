@@ -8,9 +8,9 @@ You can read about that product on page [https://activemq.apache.org/](https://a
 The image definition basing on the Oracle JDK 8 image available on DockerHub: [ringcentral/jdk](https://hub.docker.com/r/ringcentral/jdk).
 
 The image defined in this project is a part of docker composes:
-- [mercury-single-node](../mercury-single-node/README.md) - compose of single node cluster of IBPM Mercury (HgDB).
-- [mercury-three-node-cluster](../mercury-single-node/README.md) - compose of two-nodes cluster of IBPM Mercury (HgDB).
-- [mercury-two-node-cluster](../mercury-single-node/README.md) - compose of three-nodes cluster of IBPM Mercury (HgDB).
+- [mercury-single-node](../mercury-single-node) - compose of single node cluster of IBPM Mercury (HgDB).
+- [mercury-two-node-cluster](../mercury-two-node-cluster) - compose of two-nodes cluster of IBPM Mercury (HgDB).
+- [mercury-three-node-cluster](../mercury-three-node-cluster) - compose of three-nodes cluster of IBPM Mercury (HgDB).
 
 The compose of IBPM Mercury (HgDB) cluster requires the necessary queue broker to support internal system processes. Thanks to defined queues, the system performs the tasks of asynchronous update of the Lucene index triggered after data update, as well as communication between individual cluster nodes, such as heart-bit informing about the life of a single node.
 

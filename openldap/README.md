@@ -8,9 +8,9 @@ You can read about that product on page [https://www.openldap.org/](https://www.
 The image definition basing on the official image of CentOS 8 on DockerHub: [CentOS](https://hub.docker.com/_/centos).
 
 The image defined in this project is a part of docker composes:
-- [mercury-single-node](../mercury-single-node/README.md) - compose of single node cluster of IBPM Mercury (HgDB).
-- [mercury-three-node-cluster](../mercury-single-node/README.md) - compose of two-nodes cluster of IBPM Mercury (HgDB).
-- [mercury-two-node-cluster](../mercury-single-node/README.md) - compose of three-nodes cluster of IBPM Mercury (HgDB).
+- [mercury-single-node](../mercury-single-node) - compose of single node cluster of IBPM Mercury (HgDB).
+- [mercury-two-node-cluster](../mercury-two-node-cluster) - compose of two-nodes cluster of IBPM Mercury (HgDB).
+- [mercury-three-node-cluster](../mercury-three-node-cluster) - compose of three-nodes cluster of IBPM Mercury (HgDB).
 
 IBPM Mercury (HgDB) is an object storage database. In order to manage access to data, a user repository is necessary. Based on user data stored in the LDAP database, the system grants appropriate permissions to search, review and update operations.
 
