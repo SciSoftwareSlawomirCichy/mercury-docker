@@ -40,10 +40,10 @@ Environment variables in composition:
 | POSTGRESQL_SERVER_NAME | activemq | server name of PostgreSQL database service  |
 | MQ_ADMIN_PASSWORD | activemq | ActiveMQ 'admin' user password, default value: admin |
 | MQ_USER_PASSWORD | activemq | ActiveMQ 'user' user password, default value: user  |
-| LDAP_ORG_DC | openldap | acronym of organization name eg. "scisoftware" |
-| LDAP_OLC_SUFFIX | openldap | main root DN (Distinguished Name); in DN should be used value of LDAP_ORG_DC variable as DC attribute by pattern: dc=${LDAP_ORG_DC},dc=example,dc=com; eg. "dc=scisoftware,dc=pl" |
-| LDAP_ROOT_CN | openldap | admin user CN (Common Name) attribute eg. "manager" |
-| LDAP_ROOT_DN | openldap | admin user DN (Distinguished Name) attribute; in DN should be used values of LDAP_ROOT_CN variable as CN attribute and LDAP_OLC_SUFFIX by pattern: cn=${LDAP_ROOT_CN},${LDAP_OLC_SUFFIX}; eg. "cn=manager,dc=scisoftware,dc=pl"|
+| LDAP_ORG_DC | openldap | acronym of organization name e.g. "scisoftware" |
+| LDAP_OLC_SUFFIX | openldap | main root DN (Distinguished Name); in DN should be used value of LDAP_ORG_DC variable as DC attribute by pattern: dc=${LDAP_ORG_DC},dc=example,dc=com; e.g. "dc=scisoftware,dc=pl" |
+| LDAP_ROOT_CN | openldap | admin user CN (Common Name) attribute e.g. "manager" |
+| LDAP_ROOT_DN | openldap | admin user DN (Distinguished Name) attribute; in DN should be used values of LDAP_ROOT_CN variable as CN attribute and LDAP_OLC_SUFFIX by pattern: cn=${LDAP_ROOT_CN},${LDAP_OLC_SUFFIX}; e.g. "cn=manager,dc=scisoftware,dc=pl"|
 | LDAP_ROOT_PASSWD | openldap | admin user password |
 | LDAP_TECHNICAL_USER_CN | openldap | (optional) technical user name, with read privileges to all entries |
 | LDAP_TECHNICAL_USER_PASSWD | openldap | (optional) technical user password, default value: "secret"|
@@ -57,13 +57,13 @@ Environment variables in composition:
 | HGDB_URL_PORT | mercury&#8209;node1 | IBPM Mercury (HgDB) node URL port number eq. "8080"  |
 | POI_SERVER_NAME | mercury&#8209;node1 | Iron - POI Excel Serwer host name - required for communication between IBPM Mercury (HgDB) and POI. Sample: "poi-server-node1" |
 | LDAP_CONNECTION | mercury&#8209;node1 | LDAP Server connection URL - required for communication between IBPM Mercury (HgDB) and LDAP. Sample: "ldap://openldap:389" |
-| LDAP_USERS_DN | mercury&#8209;node1 | Main LDAP tree with user entries eg. "ou=People,dc=scisoftware,dc=pl" |
-| LDAP_ROLES_DN | mercury&#8209;node1 | Main LDAP tree with group entries eg. "ou=Groups,dc=scisoftware,dc=pl" |
+| LDAP_USERS_DN | mercury&#8209;node1 | Main LDAP tree with user entries e.g. "ou=People,dc=scisoftware,dc=pl" |
+| LDAP_ROLES_DN | mercury&#8209;node1 | Main LDAP tree with group entries e.g. "ou=Groups,dc=scisoftware,dc=pl" |
 | LDAP_CONNECTION_NAME | mercury&#8209;node1 | DN of technical user for connection definition  between IBPM Mercury (HgDB) and LDAP. Sample: "cn=FrontendAccount,ou=technical,dc=scisoftware,dc=pl" |
 | LDAP_CONNECTION_PASSWD | mercury&#8209;node1 | Password of technical user for connection definition  between IBPM Mercury (HgDB) and LDAP. Sample: "secret" |
-| POSTGRESQL_CONNECTION | mercury&#8209;node1 | PostgreSQL database connection definition. Value by pattern: <db_host_name>:<db_port>, eg. "postgres-db:5432" |
+| POSTGRESQL_CONNECTION | mercury&#8209;node1 | PostgreSQL database connection definition. Value by pattern: <db_host_name>:<db_port>, e.g. "postgres-db:5432" |
 | POSTGRESQL_PASSWD | mercury&#8209;node1 | password technical user for IBPM Mercury (HgDB) system |
-| ACTIVEMQ_TCP_CONNECTION | mercury&#8209;node1 | Apache ActiveMQ TCP connection definition. Value by pattern: <mq_host_name>:<mq_port>, eg. "activemq:61616"|
+| ACTIVEMQ_TCP_CONNECTION | mercury&#8209;node1 | Apache ActiveMQ TCP connection definition. Value by pattern: <mq_host_name>:<mq_port>, e.g. "activemq:61616"|
 | SECURITY_TOKEN | mercury&#8209;node1 | Security token for authentication SOAP requests |
 | EHCACHE_TERRACOTA_CONNECTION | mercury&#8209;node1 | Ehcache connection definition eq. "ehcache-node1:9410/clustered" |
 

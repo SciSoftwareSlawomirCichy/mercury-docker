@@ -111,10 +111,10 @@ Required environment variables:
 
 | Name       | Description |
 |------------|-------------|
-| LDAP_ORG_DC | acronym of organization name eg. "scisoftware" |
-| LDAP_OLC_SUFFIX | main root DN (Distinguished Name); in DN should be used value of LDAP_ORG_DC variable as DC attribute by pattern: dc=${LDAP_ORG_DC},dc=example,dc=com; eg. "dc=scisoftware,dc=pl" |
-| LDAP_ROOT_CN | admin user CN (Common Name) attribute eg. "manager" |
-| LDAP_ROOT_DN | admin user DN (Distinguished Name) attribute; in DN should be used values of LDAP_ROOT_CN variable as CN attribute and LDAP_OLC_SUFFIX by pattern: cn=${LDAP_ROOT_CN},${LDAP_OLC_SUFFIX}; eg. "cn=manager,dc=scisoftware,dc=pl"|
+| LDAP_ORG_DC | acronym of organization name e.g. "scisoftware" |
+| LDAP_OLC_SUFFIX | main root DN (Distinguished Name); in DN should be used value of LDAP_ORG_DC variable as DC attribute by pattern: dc=${LDAP_ORG_DC},dc=example,dc=com; e.g. "dc=scisoftware,dc=pl" |
+| LDAP_ROOT_CN | admin user CN (Common Name) attribute e.g. "manager" |
+| LDAP_ROOT_DN | admin user DN (Distinguished Name) attribute; in DN should be used values of LDAP_ROOT_CN variable as CN attribute and LDAP_OLC_SUFFIX by pattern: cn=${LDAP_ROOT_CN},${LDAP_OLC_SUFFIX}; e.g. "cn=manager,dc=scisoftware,dc=pl"|
 | LDAP_ROOT_PASSWD | admin user password |
 | LDAP_TECHNICAL_USER_CN | (optional) technical user name, with read privileges to all entries |
 | LDAP_TECHNICAL_USER_PASSWD | (optional) technical user password, default value: "secret"|
