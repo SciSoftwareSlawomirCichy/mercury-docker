@@ -33,10 +33,10 @@ Environment variables in composition:
 
 | Name       | Container | Description |
 |------------|-------------|-------------|
-| POSTGRES_PASSWORD | postgres-db | main password for PostgreSQL administrator user |
-| PGDATA | postgres-db | database' data files directory |
-| HGDB_USER_PASSWORD | postgres-db/activemq | password technical user for IBPM Mercury Enterprise system |
-| HGDB_NODES | activemq/ehcache-node1 | value of count IBPM Mercury (HgDB) cluster nodes, default value: 1 |
+| POSTGRES_PASSWORD | postgres&#8209;db | main password for PostgreSQL administrator user |
+| PGDATA | postgres&#8209;db | database' data files directory |
+| HGDB_USER_PASSWORD | postgres&#8209;db/activemq | password technical user for IBPM Mercury Enterprise system |
+| HGDB_NODES | activemq/ehcache&#8209;node1 | value of count IBPM Mercury (HgDB) cluster nodes, default value: 1 |
 | POSTGRESQL_SERVER_NAME | activemq | server name of PostgreSQL database service  |
 | MQ_ADMIN_PASSWORD | activemq | ActiveMQ 'admin' user password, default value: admin |
 | MQ_USER_PASSWORD | activemq | ActiveMQ 'user' user password, default value: user  |
@@ -47,36 +47,36 @@ Environment variables in composition:
 | LDAP_ROOT_PASSWD | openldap | admin user password |
 | LDAP_TECHNICAL_USER_CN | openldap | (optional) technical user name, with read privileges to all entries |
 | LDAP_TECHNICAL_USER_PASSWD | openldap | (optional) technical user password, default value: "secret"|
-| HGDB_NODE | poi-server-node1/ehcache-node1/mercury-node1 | node name |
-| HOST_NAME | mercury-node1 |  |
-| HGDB_IS_CLUSTER | mercury-node1 |  |
-| HGDB_ROLE | mercury-node1 |  |
-| HGDB_HA_GROUP | mercury-node1 |  |
-| HGDB_URL_SCHEMA | mercury-node1 |  |
-| HGDB_URL_HOST | mercury-node1 |  |
-| HGDB_URL_PORT | mercury-node1 |  |
-| POI_SERVER_NAME | mercury-node1 |  |
-| LDAP_CONNECTION | mercury-node1 |  |
-| LDAP_USERS_DN | mercury-node1 |  |
-| LDAP_ROLES_DN | mercury-node1 |  |
-| LDAP_CONNECTION_NAME | mercury-node1 |  |
-| LDAP_CONNECTION_PASSWD | mercury-node1 |  |
-| POSTGRESQL_CONNECTION | mercury-node1 |  |
-| POSTGRESQL_USER | mercury-node1 |  |
-| POSTGRESQL_PASSWD | mercury-node1 |  |
-| ACTIVEMQ_TCP_CONNECTION | mercury-node1 |  |
-| SECURITY_TOKEN | mercury-node1 |  |
-| EHCACHE_TERRACOTA_CONNECTION | mercury-node1 |  |
+| HGDB_NODE | poi&#8209;server&#8209;node1/ehcache&#8209;node1/mercury&#8209;node1 | node name |
+| HOST_NAME | mercury&#8209;node1 |  |
+| HGDB_IS_CLUSTER | mercury&#8209;node1 |  |
+| HGDB_ROLE | mercury&#8209;node1 |  |
+| HGDB_HA_GROUP | mercury&#8209;node1 |  |
+| HGDB_URL_SCHEMA | mercury&#8209;node1 |  |
+| HGDB_URL_HOST | mercury&#8209;node1 |  |
+| HGDB_URL_PORT | mercury&#8209;node1 |  |
+| POI_SERVER_NAME | mercury&#8209;node1 |  |
+| LDAP_CONNECTION | mercury&#8209;node1 |  |
+| LDAP_USERS_DN | mercury&#8209;node1 |  |
+| LDAP_ROLES_DN | mercury&#8209;node1 |  |
+| LDAP_CONNECTION_NAME | mercury&#8209;node1 |  |
+| LDAP_CONNECTION_PASSWD | mercury&#8209;node1 |  |
+| POSTGRESQL_CONNECTION | mercury&#8209;node1 |  |
+| POSTGRESQL_USER | mercury&#8209;node1 |  |
+| POSTGRESQL_PASSWD | mercury&#8209;node1 |  |
+| ACTIVEMQ_TCP_CONNECTION | mercury&#8209;node1 |  |
+| SECURITY_TOKEN | mercury&#8209;node1 |  |
+| EHCACHE_TERRACOTA_CONNECTION | mercury&#8209;node1 |  |
 
 Required volumes:
 
 | Name       | Container | Description |
 |------------|-------------|-------------|
-| /var/lib/postgresql/data | postgres-db | database' files directory |
+| /var/lib/postgresql/data | postgres&#8209;db | database' files directory |
 | /var/lib/openldap | openldap |  LDAP database' files directory |
 | /etc/openldap/slapd.d | openldap |  LDAP database' configuration files directory |
-| /opt/poi-server/data | poi-server-node1 | MS Excel files directory, volume should be shared with mercury-node1 container |
-| /opt/mercury-3.0/poi-data | mercury-node1 | MS Excel files directory, volume should be shared with poi-server-node1 container |
-| /opt/mercury-3.0/upload | mercury-node1 | Upload files directory |
-| /opt/mercury-3.0/lucene | mercury-node1 | Lucene index files directory |
+| /opt/poi&#8209;server/data | poi&#8209;server-node1 | MS Excel files directory, volume should be shared with mercury&#8209;node1 container |
+| /opt/mercury&#8209;3.0/poi&#8209;data | mercury&#8209;node1 | MS Excel files directory, volume should be shared with poi&#8209;server&#8209;node1 container |
+| /opt/mercury&#8209;3.0/upload | mercury&#8209;node1 | Upload files directory |
+| /opt/mercury&#8209;3.0/lucene | mercury&#8209;node1 | Lucene index files directory |
 
