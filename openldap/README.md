@@ -81,7 +81,7 @@ During the first start of the service, the database is initialized with predefin
 - Four organization units (OU):
   - ``ou=Groups,${LDAP_OLC_SUFFIX}`` for user groups entries
   - ``ou=People,${LDAP_OLC_SUFFIX}`` for users entries
-  - ``ou=Technical,${LDAP_OLC_SUFFIX}`` for technical users entries; user entries from the OU has read privileges to all entries (without password attribute); you can use them in connection definition for external systems
+  - ``ou=Technical,${LDAP_OLC_SUFFIX}`` for technical users entries; user entries from the OU has read privileges to all entries; you can use them in connection definition for external systems
   - ``ou=Admins,${LDAP_OLC_SUFFIX}`` for administrators entries; user entries from the OU has write privileges to all entries 
 - Predefined group entries:
   - ``cn=mrc-admin,ou=Groups,${LDAP_OLC_SUFFIX}`` - group with administrator privileges to IBPM Mercury (HgDB) system
@@ -93,6 +93,7 @@ During the first start of the service, the database is initialized with predefin
   - ``uid=mrcmanager,ou=People,${LDAP_OLC_SUFFIX}`` - sample user with administrator privileges to IBPM Mercury (HgDB) system; password for the user is should be define in ``LDAP_TECHNICAL_USER_PASSWD`` environment variable (default value: "secret") and should be changed on production environments.
   - ``uid=mrcuser,ou=People,${LDAP_OLC_SUFFIX}`` - sample user with user privileges to IBPM Mercury (HgDB) system; password for the user is should be define in ``LDAP_TECHNICAL_USER_PASSWD`` environment variable (default value: "secret") and should be changed on production environments.
 
+![Sample predefined tree]((https://github.com/SciSoftwareSlawomirCichy/mercury-docker/blob/main/openldap/doc/sample_predefinied_tree.png?raw=true))
 
 ## Build image
 For building the image you should use docker command:
@@ -113,7 +114,7 @@ Required environment variables:
 | LDAP_ROOT_CN | admin user CN (Common Name) attribute eg. "manager" |
 | LDAP_ROOT_DN | admin user DN (Distinguished Name) attribute; in DN should be used values of LDAP_ROOT_CN variable as CN attribute and LDAP_OLC_SUFFIX by pattern: cn=${LDAP_ROOT_CN},${LDAP_OLC_SUFFIX}; eg. "cn=manager,dc=scisoftware,dc=pl"|
 | LDAP_ROOT_PASSWD | admin user password |
-| LDAP_TECHNICAL_USER_CN | (optional) technical user name, with read privileges to all entries (without password attribute) |
+| LDAP_TECHNICAL_USER_CN | (optional) technical user name, with read privileges to all entries |
 | LDAP_TECHNICAL_USER_PASSWD | (optional) technical user password, default value: "secret"|
 
 Required volumes:
@@ -128,24 +129,28 @@ For running the container based on the image you can use docker command:
 - Linux
 
 ```
-docker run -d --name mercury-postgres-test \
- -p 15432:5432 \
- -e POSTGRES_PASSWORD=secret \
- -e HGDB_USER_PASSWORD=secret \
- -e PGDATA=/var/lib/postgresql/data/pgdata \
- -v postgres-db:/var/lib/postgresql/data \
- ibpm/postgres:mercury-hgdb-3.0
+docker run --name openldap -p 389:389 -p 636:636 \
+ --env LDAP_ORG_DC="scisoftware" \
+ --env LDAP_OLC_SUFFIX=dc=scisoftware,dc=pl \
+ --env LDAP_ROOT_CN=manager \
+ --env LDAP_ROOT_DN=cn=manager,dc=scisoftware,dc=pl \
+ --env LDAP_ROOT_PASSWD=secret \
+ --volume slapd_database:/var/lib/openldap \
+ --volume slapd_config:/etc/openldap/slapd.d \
+ --detach ibpm/openldap:mercury-hgdb-3.0
 ```
 
 - Windows, PowerShell
 
 ```
-docker run -d --name mercury-postgres-test `
- -p 15432:5432 `
- -e POSTGRES_PASSWORD=secret `
- -e HGDB_USER_PASSWORD=secret `
- -e PGDATA=/var/lib/postgresql/data/pgdata `
- -v postgres-db:/var/lib/postgresql/data `
- ibpm/postgres:mercury-hgdb-3.0
+docker run --name openldap -p 389:389 -p 636:636 `
+ --env LDAP_ORG_DC="scisoftware" `
+ --env LDAP_OLC_SUFFIX=dc=scisoftware,dc=pl `
+ --env LDAP_ROOT_CN=manager `
+ --env LDAP_ROOT_DN=cn=manager,dc=scisoftware,dc=pl `
+ --env LDAP_ROOT_PASSWD=secret `
+ --volume slapd_database:/var/lib/openldap `
+ --volume slapd_config:/etc/openldap/slapd.d `
+ --detach ibpm/openldap:mercury-hgdb-3.0
 
 ```
