@@ -1,7 +1,7 @@
 # Iron - POI Excel Serwer
 
 Iron - POI Excel Server is a server of services supporting reading files in MS Excel format (*.xlsx).
-You can read about that product on page [https://hgdb.org/confluence/display/IPES/Iron+-+POI+Excel+Serwer](https://hgdb-org.translate.goog/confluence/display/IPES/Iron+-+POI+Excel+Serwer?_x_tr_sl=pl&_x_tr_tl=en&_x_tr_hl=pl&_x_tr_pto=wapp).
+You can read about that product on page [Iron - POI Excel Server](https://hgdb-org.translate.goog/confluence/display/IPES/Iron+-+POI+Excel+Serwer?_x_tr_sl=pl&_x_tr_tl=en&_x_tr_hl=pl&_x_tr_pto=wapp).
 
 ## About project
 
