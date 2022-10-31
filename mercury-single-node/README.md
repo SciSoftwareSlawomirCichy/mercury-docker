@@ -1,20 +1,20 @@
-# Single node IBPM Mercury Enterprise
+# Single node IBPM Mercury (HgDB)
 
-Follow picture describes architecture of Single node IBPM Mercury Enterprise compose
+Follow picture describes architecture of Single node IBPM Mercury (HgDB) compose
 
 ![](../01_docs/01_single_node_compose.png)
 
 ## Containers list
 
-| Name     | Image | Component | 
-|------------|-------------|-------------| 
-| activemq-1 | ibpm/activemq:mercury-hgdb-3.0 | Apache Active MQ (Backend service) |
-| ehcache-node1-1 | ibpm/ehcache:mercury-hgdb-3.0 | Ehcache Cluster (Single Node1) |
-| mercury-1 | ibpm/mercury-lb:mercury-hgdb-3.0 | IBPM Mercury LoadBalancer |
-| mercury-node1-1 | ibpm/mercury:mercury-hgdb-3.0.3.2.11 | IBPM Mercury (HgDB) (Single Node1) |
-| openldap-1 | ibpm/openldap:mercury-hgdb-3.0 | OpenLDAP (Backend service) |
-| poi-server-node1-1 | ibpm/poi-server:mercury-hgdb-3.0 | Iron POI Excel Server (Single Node1) |
-| postgres-db-1 | ibpm/postgres:mercury-hgdb-3.0 | PostgreSQL Database (Backend service) |
+| Name     | Image | Depends on | Component | 
+|------------|-------------|-------------|-------------|
+| mercury-1 | ibpm/mercury-lb:mercury-hgdb-3.0 | mercury-node1-1 | IBPM Mercury LoadBalancer |
+| mercury-node1-1 | ibpm/mercury:mercury-hgdb-3.0.3.2.11 | activemq&#8209;1<br/>poi&#8209;server&#8209;node1&#8209;1<br/>ehcache&#8209;node1&#8209;1<br/>postgres&#8209;db&#8209;1<br/>openldap&#8209;1  | IBPM Mercury (HgDB) (Single Node1) |
+| poi-server-node1-1 | ibpm/poi-server:mercury-hgdb-3.0 | activemq&#8209;1 | Iron POI Excel Server (Single Node1) |
+| ehcache-node1-1 | ibpm/ehcache:mercury-hgdb-3.0 | - | Ehcache Cluster (Single Node1) |
+| activemq-1 | ibpm/activemq:mercury-hgdb-3.0 | postgres&#8209;db&#8209;1 |Apache Active MQ (Backend service) |
+| postgres-db-1 | ibpm/postgres:mercury-hgdb-3.0 | - |PostgreSQL Database (Backend service) |
+| openldap-1 | ibpm/openldap:mercury-hgdb-3.0 | - | OpenLDAP (Backend service) |
 
 ![](../01_docs/06_containers_list_single.png)
 
