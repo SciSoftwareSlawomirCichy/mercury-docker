@@ -1,8 +1,6 @@
 # IBPM Mercury (HgDB) Load Balancer
 
-IBPM Mercury (HgDB) is a service server (SOAP and REST) ​​that allows you to manage any objects, also called cases. Its engine is based on the relational SQL model (data is stored in a relational database). The combination of objects and relationships allows you to use Mercury DB as an object database supporting ACID (Atomicity, Consistency, Isolation, Durability) transactions as well as integrating it with traditional BI (Business Intelligence) systems for business data analysis. It connects the world of NoSQL databases (such as ElasticSearch, Mongo DB) with the world of relational databases (Oracle, DB2, PostgreSQL, MySQL).
-
-You can read about that product on page [https://hgdb.org/](https://hgdb-org.translate.goog/?_x_tr_sl=pl&_x_tr_tl=en&_x_tr_hl=pl&_x_tr_pto=wapp).
+Nginx was used as a proxy and load balancer to access the IBPM Mercury (HgDB) cluster nodes. Nginx is a web server that can also be used as a reverse proxy, load balancer, mail proxy and HTTP cache. You can read about that product on page [https://www.nginx.com/](https://www.nginx.com/).
 
 ## About project
 
