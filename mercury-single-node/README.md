@@ -37,15 +37,15 @@ Compose require volumes, where be stored system data. You should prepare follow 
 
 | Volume     | Container | Sample location | Description |
 |------------|-------------|-------------|-------------|
-| nginx-conf | mercury-1 | /d/mercury/nginx/conf | Configuration of IBPM Mercury (HgDB) load balancer |
-| nginx-html | mercury-1 | /d/mercury/nginx/html | Static HTML pages of IBPM Mercury (HgDB) load balancer e.g. custom error HTML pages 404.html|
-| certificate_center | mercury-1 | /d/mercury/certificate_center | Data for generation SSL Self-sign certificates |
-| postgres-db | postgres-db-1 | /d/mercury/postgres-db | PostgreSQL database data files |
-| openldap | openldap-1 | /d/mercury/openldap | OpenLDAP database data files|
-| slapd-d | openldap-1 | /d/mercury/slapd.d | OpenLDAP database configuration files |
-| poi-server | poi-server-node1-1 | /d/mercury/poi-server | Iron - POI Excel Server document repository folder |
-| mercury-upload | mercury-node1-1 | /d/mercury/mercury-upload | IBPM Mercury (HgDB) document repository folder |
-| mercury-lucene | mercury-node1-1 | /d/mercury/mercury-lucene | IBPM Mercury (HgDB) Lucene index data folder |
+| nginx&#8209;conf | mercury&#8209;1 | /d/mercury/nginx/conf | Configuration of IBPM Mercury (HgDB) load balancer |
+| nginx&#8209;html | mercury&#8209;1 | /d/mercury/nginx/html | Static HTML pages of IBPM Mercury (HgDB) load balancer e.g. custom error HTML pages 404.html|
+| certificate_center | mercury&#8209;1 | /d/mercury/certificate_center | Data for generation SSL Self&#8209;sign certificates |
+| postgres&#8209;db | postgres&#8209;db&#8209;1 | /d/mercury/postgres&#8209;db | PostgreSQL database data files |
+| openldap | openldap&#8209;1 | /d/mercury/openldap | OpenLDAP database data files|
+| slapd&#8209;d | openldap&#8209;1 | /d/mercury/slapd.d | OpenLDAP database configuration files |
+| poi&#8209;server | poi&#8209;server&#8209;node1&#8209;1 | /d/mercury/poi&#8209;server | Iron &#8209; POI Excel Server document repository folder |
+| mercury&#8209;upload | mercury&#8209;node1&#8209;1 | /d/mercury/mercury&#8209;upload | IBPM Mercury (HgDB) document repository folder |
+| mercury&#8209;lucene | mercury&#8209;node1&#8209;1 | /d/mercury/mercury&#8209;lucene | IBPM Mercury (HgDB) Lucene index data folder |
 
 See section "volumes" in file [docker-compose.yml](docker-compose.yml), line 7:
 ```
