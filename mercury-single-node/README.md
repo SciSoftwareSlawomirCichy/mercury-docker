@@ -4,6 +4,21 @@ Follow picture describes architecture of Single node IBPM Mercury Enterprise com
 
 ![](../01_docs/01_single_node_compose.png)
 
+## Containers list
+
+| Name     | Image | Component | 
+|------------|-------------|-------------| 
+| activemq-1 | ibpm/activemq:mercury-hgdb-3.0 | Apache Active MQ (Backend service) |
+| ehcache-node1-1 | ibpm/ehcache:mercury-hgdb-3.0 | Ehcache Cluster (Single Node1) |
+| mercury-1 | ibpm/mercury-lb:mercury-hgdb-3.0 | IBPM Mercury LoadBalancer |
+| mercury-node1-1 | ibpm/mercury:mercury-hgdb-3.0.3.2.11 | IBPM Mercury (HgDB) (Single Node1) |
+| openldap-1 | ibpm/openldap:mercury-hgdb-3.0 | OpenLDAP (Backend service) |
+| poi-server-node1-1 | ibpm/poi-server:mercury-hgdb-3.0 | Iron POI Excel Server (Single Node1) |
+| postgres-db-1 | ibpm/postgres:mercury-hgdb-3.0 | PostgreSQL Database (Backend service) |
+
+![](../01_docs/06_containers_list_single.png)
+
+
 ## Run compose step-by-step
 
 The composition consists of the following images:
@@ -20,17 +35,17 @@ Definition of compose is in file [docker-compose.yml](docker-compose.yml).
 ### Step 1 - prepare volumes
 Compose require volumes, where be stored system data. You should prepare follow volumes:
 
-| Volume       | Sample location | Description |
-|------------|-------------|-------------|
-| nginx-conf | /d/mercury/nginx/conf | Configuration of IBPM Mercury (HgDB) load balancer |
-| nginx-html | /d/mercury/nginx/html | Static HTML pages of IBPM Mercury (HgDB) load balancer e.g. custom error HTML pages 404.html|
-| certificate_center | /d/mercury/certificate_center | Data for generation SSL Self-sign certificates |
-| postgres-db | /d/mercury/postgres-db | PostgreSQL database data files |
-| openldap | /d/mercury/openldap | OpenLDAP database data files|
-| slapd-d | /d/mercury/slapd.d | OpenLDAP database configuration files |
-| poi-server | /d/mercury/poi-server | Iron - POI Excel Server document repository folder |
-| mercury-upload | /d/mercury/mercury-upload | IBPM Mercury (HgDB) document repository folder |
-| mercury-lucene | /d/mercury/mercury-lucene | IBPM Mercury (HgDB) Lucene index data folder |
+| Volume     | Container | Sample location | Description |
+|------------|-------------|-------------|-------------|
+| nginx-conf | mercury-1 | /d/mercury/nginx/conf | Configuration of IBPM Mercury (HgDB) load balancer |
+| nginx-html | mercury-1 | /d/mercury/nginx/html | Static HTML pages of IBPM Mercury (HgDB) load balancer e.g. custom error HTML pages 404.html|
+| certificate_center | mercury-1 | /d/mercury/certificate_center | Data for generation SSL Self-sign certificates |
+| postgres-db | postgres-db-1 | /d/mercury/postgres-db | PostgreSQL database data files |
+| openldap | openldap-1 | /d/mercury/openldap | OpenLDAP database data files|
+| slapd-d | openldap-1 | /d/mercury/slapd.d | OpenLDAP database configuration files |
+| poi-server | poi-server-node1-1 | /d/mercury/poi-server | Iron - POI Excel Server document repository folder |
+| mercury-upload | mercury-node1-1 | /d/mercury/mercury-upload | IBPM Mercury (HgDB) document repository folder |
+| mercury-lucene | mercury-node1-1 | /d/mercury/mercury-lucene | IBPM Mercury (HgDB) Lucene index data folder |
 
 See section "volumes" in file [docker-compose.yml](docker-compose.yml), line 7:
 ```
