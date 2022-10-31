@@ -197,7 +197,7 @@ HGDB_NODE=node1
 #####################################
 ``` 
 
-### Start compose
+### Step 3 - Start compose
 Launching the compose by follow command line:
 ```
 docker compose --env-file mercury-hgdb.env up
