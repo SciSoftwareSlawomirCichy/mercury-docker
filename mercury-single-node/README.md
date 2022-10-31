@@ -6,6 +6,15 @@ Follow picture describes architecture of Single node IBPM Mercury Enterprise com
 
 ## Run compose step-by-step
 
+The composition consists of the following images:
+- the [PostgreSQL](../postgresql) container.
+- the [Apache ActiveMQ](../activemq) container.
+- the [OpenLDAP](../openldap) container.
+- the [Iron - POI Excel Serwer](../poi-server) container.
+- the [Clustered Cache](../ehcache) container.
+- the [IBPM Mercury (HgDB)](../mercury-3.0) container.
+- the [IBPM Mercury (HgDB) LoadBalancer](../mercury-lb) container.
+
 Definition of compose is in file [docker-compose.yml](docker-compose.yml).
 
 ### Step 1 - prepare volumes
@@ -95,9 +104,10 @@ Protocol and host name definition.
 | HGDB_URL_HOST | mercury&#8209;docker.hgdb.org | IBPM Mercury (HgDB) node URL host name (with domain) e.g. "mercury&#8209;docker.hgdb.org"  |
 | HGDB_URL_PORT | 1443 | IBPM Mercury (HgDB) service URL port number e.g. "1443"  |
 
+![](../01_docs/04_base_url_parameters.png)
+
 #### SSL certificate configuration
 
-SSL certificate configuration data.
 | Variable       | Sample value | Description |
 |------------|-------------|-------------|
 | SERVER_NAME | mercury&#8209;docker | IBPM Mercury (HgDB) host name without domain name |
@@ -107,6 +117,8 @@ SSL certificate configuration data.
 | CITY | Bojano | SSL certificate city name |
 | ORG_NAME | Sci Software | SSL certificate organization name |
 | EMAIL | info@scisoftware.pl | SSL certificate contact email address |
+
+![](../01_docs/05_SSL_certyficate.png)
 
 #### System credentials
 
@@ -169,4 +181,10 @@ HGDB_NODE=node1
 # Don't change it - END
 #####################################
 ``` 
+
+### Up compose
+Launching the compose by follow command line:
+```
+docker compose --env-file mercury-hgdb.env up
+```
 

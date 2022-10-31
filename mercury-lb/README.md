@@ -21,12 +21,12 @@ where ``mercury-hgdb-3.0`` tag name is required by compositions (see composes de
 
 ## Run compose
 Launching the container is possible only within the compose together with:
-- the [PostgreSQL](../postgresql/README.md) container.
-- the [Apache ActiveMQ](../activemq/README.md) container.
-- the [OpenLDAP](../openldap/README.md) container.
-- the [Iron - POI Excel Serwer](../poi-server/README.md) container.
-- the [Clustered Cache](../ehcache/README.md) container.
-- the [IBPM Mercury (HgDB)](../mercury-3.0/README.md) container.
+- the [PostgreSQL](../postgresql) container.
+- the [Apache ActiveMQ](../activemq) container.
+- the [OpenLDAP](../openldap) container.
+- the [Iron - POI Excel Serwer](../poi-server) container.
+- the [Clustered Cache](../ehcache) container.
+- the [IBPM Mercury (HgDB)](../mercury-3.0) container.
 
 Environment variables in composition:
 
