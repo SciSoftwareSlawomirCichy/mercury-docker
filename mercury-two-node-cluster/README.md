@@ -215,8 +215,9 @@ LDAP_TECHNICAL_USER_PASSWD=secret
 
 #####################################
 # Don't change it - START
-HGDB_NODES=1
-HGDB_NODE=node1
+HGDB_NODES=2
+HGDB_NODE_1=node1
+HGDB_NODE_2=node2
 # Don't change it - END
 #####################################
 ``` 
