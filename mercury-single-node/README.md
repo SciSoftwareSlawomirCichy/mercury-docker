@@ -81,3 +81,92 @@ volumes:
       type: none
       device: /d/mercury/mercury-lucene 
 ```
+
+### Step 2 - set parameters for environment
+
+Please set custom environment variables for compose by editing file [mercury-hgdb.env](mercury-hgdb.env). Required parameters are:
+
+#### Base parameters
+
+Protocol and host name definition.
+| Variable       | Sample value | Description |
+|------------|-------------|-------------|
+| HGDB_URL_SCHEMA | https | IBPM Mercury (HgDB) node URL schema. Possible values: "http" or "https" |
+| HGDB_URL_HOST | mercury&#8209;docker.hgdb.org | IBPM Mercury (HgDB) node URL host name (with domain) e.g. "mercury&#8209;docker.hgdb.org"  |
+| HGDB_URL_PORT | 1443 | IBPM Mercury (HgDB) service URL port number e.g. "1443"  |
+
+#### SSL certificate configuration
+
+SSL certificate configuration data.
+| Variable       | Sample value | Description |
+|------------|-------------|-------------|
+| SERVER_NAME | mercury&#8209;docker | IBPM Mercury (HgDB) host name without domain name |
+| DOMAIN_NAME | hgdb.io | IBPM Mercury (HgDB) host domain name |
+| COUNTRY | PL | [SSL certificate country code](https://www.digicert.com/kb/ssl-certificate-country-codes.htm) e.q. 'US' for United States of America, 'PL' for Poland |
+| STATE | pomorskie | SSL certificate state name |
+| CITY | Bojano | SSL certificate city name |
+| ORG_NAME | Sci Software | SSL certificate organization name |
+| EMAIL | info@scisoftware.pl | SSL certificate contact email address |
+
+#### System credentials
+
+| Variable       | Description |
+|------------|-------------|
+| POSTGRES_PASSWORD | main password for PostgreSQL administrator user |
+| HGDB_USER_PASSWORD | password technical user for IBPM Mercury (HgDB) system |
+| MQ_ADMIN_PASSWORD | ActiveMQ 'admin' user password, default value: admin |
+| MQ_USER_PASSWORD | ActiveMQ 'user' user password, default value: user  |
+| SECURITY_TOKEN | Security token for authentication SOAP requests |
+
+#### LDAP init data
+
+| Variable       | Sample value | Description |
+|------------|-------------|-------------|
+| LDAP_ORG_DC | scisoftware | acronym of organization name e.g. "scisoftware" |
+| LDAP_OLC_SUFFIX | dc=scisoftware,dc=pl | main root DN (Distinguished Name); in DN should be used value of LDAP_ORG_DC variable as DC attribute by pattern: dc=${LDAP_ORG_DC},dc=example,dc=com; e.g. "dc=scisoftware,dc=pl" |
+| LDAP_ROOT_CN | manager | admin user CN (Common Name) attribute e.g. "manager" |
+| LDAP_ROOT_PASSWD | secret | admin user password |
+| LDAP_TECHNICAL_USER_CN | FrontendAccount | technical user name, with read privileges to all entries |
+| LDAP_TECHNICAL_USER_PASSWD | secret | technical user password, default value: "secret"|
+
+See sample variables definition in file [mercury-hgdb.env](mercury-hgdb.env):
+```
+HGDB_URL_SCHEMA=https
+HGDB_URL_HOST=mercury-docker.hgdb.io
+HGDB_URL_PORT=1443
+
+# SSL certificate data - START
+SERVER_NAME=mercury-docker
+DOMAIN_NAME=hgdb.io
+COUNTRY=PL
+STATE=pomorskie
+CITY=Bojano
+ORG_NAME=Sci Software
+EMAIL=info@scisoftware.pl
+# SSL certificate data - END
+
+# System credentials - START
+POSTGRES_PASSWORD=secret
+HGDB_USER_PASSWORD=mercury01
+MQ_ADMIN_PASSWORD=admin
+MQ_USER_PASSWORD=user
+SECURITY_TOKEN=3e6769457de88565bfdeb3ba3765bec2
+# System credentials - END
+
+# LDAP init data - START
+LDAP_ORG_DC=scisoftware
+LDAP_OLC_SUFFIX=dc=scisoftware,dc=pl
+LDAP_ROOT_CN=manager
+LDAP_ROOT_PASSWD=secret
+LDAP_TECHNICAL_USER_CN=FrontendAccount
+LDAP_TECHNICAL_USER_PASSWD=secret
+# LDAP init data - END
+
+#####################################
+# Don't change it - START
+HGDB_NODES=1
+HGDB_NODE=node1
+# Don't change it - END
+#####################################
+``` 
+
