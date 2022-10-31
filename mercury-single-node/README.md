@@ -139,8 +139,8 @@ Protocol and host name definition.
 
 | Variable       | Description |
 |------------|-------------|
-| POSTGRES_PASSWORD | main password for PostgreSQL administrator user |
-| HGDB_USER_PASSWORD | password technical user for IBPM Mercury (HgDB) system |
+| POSTGRES_PASSWORD | Main password for PostgreSQL administrator user |
+| HGDB_USER_PASSWORD | Password database user for IBPM Mercury (HgDB) system |
 | MQ_ADMIN_PASSWORD | ActiveMQ 'admin' user password, default value: admin |
 | MQ_USER_PASSWORD | ActiveMQ 'user' user password, default value: user  |
 | SECURITY_TOKEN | Security token for authentication SOAP requests |
@@ -149,12 +149,12 @@ Protocol and host name definition.
 
 | Variable       | Sample value | Description |
 |------------|-------------|-------------|
-| LDAP_ORG_DC | scisoftware | acronym of organization name e.g. "scisoftware" |
-| LDAP_OLC_SUFFIX | dc=scisoftware,dc=pl | main root DN (Distinguished Name); in DN should be used value of LDAP_ORG_DC variable as DC attribute by pattern: dc=${LDAP_ORG_DC},dc=example,dc=com; e.g. "dc=scisoftware,dc=pl" |
-| LDAP_ROOT_CN | manager | admin user CN (Common Name) attribute e.g. "manager" |
-| LDAP_ROOT_PASSWD | secret | admin user password |
-| LDAP_TECHNICAL_USER_CN | FrontendAccount | technical user name, with read privileges to all entries |
-| LDAP_TECHNICAL_USER_PASSWD | secret | technical user password, default value: "secret"|
+| LDAP_ORG_DC | scisoftware | Acronym of organization name e.g. "scisoftware" |
+| LDAP_OLC_SUFFIX | dc=scisoftware,dc=pl | Main root DN (Distinguished Name); in DN should be used value of LDAP_ORG_DC variable as DC attribute by pattern: dc=${LDAP_ORG_DC},dc=example,dc=com; e.g. "dc=scisoftware,dc=pl" |
+| LDAP_ROOT_CN | manager | Administrator (manager) user CN (Common Name) attribute e.g. "manager" |
+| LDAP_ROOT_PASSWD | secret | Administrator (manager) user password |
+| LDAP_TECHNICAL_USER_CN | FrontendAccount | Technical user name, with read privileges to all entries |
+| LDAP_TECHNICAL_USER_PASSWD | secret | Technical user password, default value: "secret"|
 
 See sample variables definition in file [mercury-hgdb.env](mercury-hgdb.env):
 ```
@@ -197,7 +197,7 @@ HGDB_NODE=node1
 #####################################
 ``` 
 
-### Up compose
+### Start compose
 Launching the compose by follow command line:
 ```
 docker compose --env-file mercury-hgdb.env up
