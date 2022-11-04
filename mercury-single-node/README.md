@@ -6,6 +6,15 @@ Follow picture describes architecture of Single node IBPM Mercury (HgDB) compose
 
 ## Containers list
 
+The composition consists of the following images:
+- the [PostgreSQL](../postgresql) container.
+- the [Apache ActiveMQ](../activemq) container.
+- the [OpenLDAP](../openldap) container.
+- the [Iron - POI Excel Serwer](../poi-server) container.
+- the [Clustered Cache](../ehcache) container.
+- the [IBPM Mercury (HgDB)](../mercury-3.0) container.
+- the [IBPM Mercury (HgDB) LoadBalancer](../mercury-lb) container.
+
 | Name     | Image | Depends on | Component | 
 |------------|-------------|-------------|-------------|
 | mercury-1 | ibpm/mercury-lb:mercury-hgdb-3.0 | mercury-node1-1 | IBPM Mercury LoadBalancer |
@@ -16,21 +25,9 @@ Follow picture describes architecture of Single node IBPM Mercury (HgDB) compose
 | postgres-db-1 | ibpm/postgres:mercury-hgdb-3.0 | - |PostgreSQL Database (Backend service) |
 | openldap-1 | ibpm/openldap:mercury-hgdb-3.0 | - | OpenLDAP (Backend service) |
 
-![](../01_docs/06_containers_list_single.png)
-
-
 ## Run compose step-by-step
 
-The composition consists of the following images:
-- the [PostgreSQL](../postgresql) container.
-- the [Apache ActiveMQ](../activemq) container.
-- the [OpenLDAP](../openldap) container.
-- the [Iron - POI Excel Serwer](../poi-server) container.
-- the [Clustered Cache](../ehcache) container.
-- the [IBPM Mercury (HgDB)](../mercury-3.0) container.
-- the [IBPM Mercury (HgDB) LoadBalancer](../mercury-lb) container.
-
-Definition of compose is in file [docker-compose.yml](docker-compose.yml).
+Sample definition of compose is in file [docker-compose.yml](docker-compose.yml).
 
 ### Step 1 - prepare volumes
 Compose require volumes, where be stored system data. You should prepare follow volumes:
@@ -47,7 +44,7 @@ Compose require volumes, where be stored system data. You should prepare follow 
 | mercury&#8209;upload | mercury&#8209;node1&#8209;1 | /d/mercury/mercury&#8209;upload | IBPM Mercury (HgDB) document repository folder |
 | mercury&#8209;lucene | mercury&#8209;node1&#8209;1 | /d/mercury/mercury&#8209;lucene | IBPM Mercury (HgDB) Lucene index data folder |
 
-See section "volumes" in file [docker-compose.yml](docker-compose.yml), line 7:
+You can create volume following by instruction on docker documentation page [Use volumes](https://docs.docker.com/storage/volumes/) or change volumes definition in file [docker-compose.yml](docker-compose.yml) (see section "volumes" , line 7):
 ```
 volumes:
   nginx-conf:
@@ -116,7 +113,7 @@ Protocol and host name definition.
 | Variable       | Sample value | Description |
 |------------|-------------|-------------|
 | HGDB_URL_SCHEMA | https | IBPM Mercury (HgDB) node URL schema. Possible values: "http" or "https" |
-| HGDB_URL_HOST | mercury&#8209;docker.hgdb.org | IBPM Mercury (HgDB) node URL host name (with domain) e.g. "mercury&#8209;docker.hgdb.org"  |
+| HGDB_URL_HOST | mercury&#8209;docker.hgdb.io | IBPM Mercury (HgDB) node URL host name (with domain) e.g. "mercury&#8209;docker.hgdb.io"  |
 | HGDB_URL_PORT | 1443 | IBPM Mercury (HgDB) service URL port number e.g. "1443"  |
 
 ![](../01_docs/04_base_url_parameters.png)
