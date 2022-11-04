@@ -2,7 +2,7 @@
 
 Follow picture describes architecture of Two-nodes cluster IBPM Mercury (HgDB) compose
 
-![](../01_docs/03_three_node_cluster_compose.png)
+![](../01_docs/03_three_node_cluster_cpomose.png)
 
 ## Containers list
 
@@ -17,7 +17,7 @@ The composition consists of the following images:
 
 | Name     | Image | Depends on | Component | 
 |------------|-------------|-------------|-------------|
-| mercury-1 | ibpm/mercury-lb:mercury-hgdb-3.0 | mercury-node1-1<br/>mercury-node2-1 | IBPM Mercury LoadBalancer |
+| mercury-1 | ibpm/mercury-lb:mercury-hgdb-3.0 | mercury-node1-1<br/>mercury-node2-1<br/>mercury-node3-1 | IBPM Mercury LoadBalancer |
 | mercury-node1-1 | ibpm/mercury:mercury-hgdb-3.0.3.2.11 | activemq&#8209;1<br/>poi&#8209;server&#8209;node1&#8209;1<br/>ehcache&#8209;node1&#8209;1<br/>postgres&#8209;db&#8209;1<br/>openldap&#8209;1  | IBPM Mercury (HgDB) (Node1) |
 | poi-server-node1-1 | ibpm/poi-server:mercury-hgdb-3.0 | activemq&#8209;1 | Iron POI Excel Server (Node1) |
 | ehcache-node1-1 | ibpm/ehcache:mercury-hgdb-3.0 | - | Ehcache Cluster (Node1) |
