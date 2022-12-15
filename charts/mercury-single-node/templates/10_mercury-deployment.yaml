@@ -21,10 +21,10 @@ spec:
         io.kompose.service: mercury
     spec:
       imagePullSecrets:
-        - name: docker-hub
+        - name: "{{ .Values.image.pullSecret }}"
       containers:
         - name: mercury
-          image: ibpm/mercury-lb:mercury-hgdb-3.0
+          image: "{{ .Values.image.registry }}mercury-lb:{{ .Values.image.mainTag }}"
           env:
             - name: CITY
               valueFrom:

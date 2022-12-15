@@ -21,10 +21,10 @@ spec:
     spec:
       hostname: ehcache-node1
       imagePullSecrets:
-        - name: docker-hub
+        - name: "{{ .Values.image.pullSecret }}"
       containers:
         - name: ehcache-node1
-          image: ibpm/ehcache:mercury-hgdb-3.0
+          image: "{{ .Values.image.registry }}ehcache:{{ .Values.image.mainTag }}"
           env:
             - name: HGDB_NODE
               valueFrom:

@@ -22,10 +22,10 @@ spec:
     spec:
       hostname: openldap
       imagePullSecrets:
-        - name: docker-hub
+        - name: "{{ .Values.image.pullSecret }}"
       containers:
         - name: openldap
-          image: ibpm/openldap:mercury-hgdb-3.0
+          image: "{{ .Values.image.registry }}openldap:{{ .Values.image.mainTag }}"
           env:
             - name: LDAP_OLC_SUFFIX
               valueFrom:

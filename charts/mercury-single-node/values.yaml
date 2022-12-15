@@ -1,7 +1,18 @@
+# Image repository data - START
+image:
+  pullSecret: docker-hub
+  registry: ibpm/
+  mainTag: mercury-hgdb-3.0
+  hgdbTag: mercury-hgdb-3.0.3.2.11
+
+# Image repository data - END
+
+# URL connection - START
 url:
   schema: https
   host: kube-master.hgdb.org
   port: 31443
+# URL connection - END
 
 # SSL certificate data - START
 sslCertificate:

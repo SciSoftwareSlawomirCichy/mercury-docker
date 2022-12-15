@@ -22,10 +22,10 @@ spec:
     spec:
       hostname: poi-server-node1
       imagePullSecrets:
-        - name: docker-hub
+        - name: "{{ .Values.image.pullSecret }}"
       containers:
         - name: poi-server-node1
-          image: ibpm/poi-server:mercury-hgdb-3.0
+          image: "{{ .Values.image.registry }}poi-server:{{ .Values.image.mainTag }}"
           env:
             - name: HGDB_NODE
               valueFrom:

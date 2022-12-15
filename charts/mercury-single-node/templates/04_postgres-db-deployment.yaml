@@ -22,10 +22,10 @@ spec:
     spec:
       hostname: postgres-db
       imagePullSecrets:
-        - name: docker-hub
+        - name: "{{ .Values.image.pullSecret }}"
       containers:
         - name: postgres-db
-          image: ibpm/postgres:mercury-hgdb-3.0
+          image: "{{ .Values.image.registry }}postgres:{{ .Values.image.mainTag }}"
           env:
             - name: HGDB_USER_PASSWORD
               valueFrom:

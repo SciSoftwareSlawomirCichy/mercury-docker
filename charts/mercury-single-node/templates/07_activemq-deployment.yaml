@@ -21,10 +21,10 @@ spec:
     spec:
       hostname: activemq
       imagePullSecrets:
-        - name: docker-hub
+        - name: "{{ .Values.image.pullSecret }}"
       containers:
         - name: activemq
-          image: ibpm/activemq:mercury-hgdb-3.0
+          image: "{{ .Values.image.registry }}activemq:{{ .Values.image.mainTag }}"
           env:
             - name: HGDB_NODES
               valueFrom:

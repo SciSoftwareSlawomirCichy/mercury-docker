@@ -22,10 +22,10 @@ spec:
     spec:
       hostname: mercury-node1
       imagePullSecrets:
-        - name: docker-hub
+        - name: "{{ .Values.image.pullSecret }}"
       containers:
         - name: mercury-node1
-          image: ibpm/mercury:mercury-hgdb-3.0.3.2.11
+          image: "{{ .Values.image.registry }}mercury:{{ .Values.image.hgdbTag }}"
           env:
             - name: ACTIVEMQ_TCP_CONNECTION
               value: activemq:61616
