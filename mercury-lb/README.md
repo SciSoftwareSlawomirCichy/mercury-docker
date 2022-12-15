@@ -1,6 +1,6 @@
 # IBPM Mercury (HgDB) Load Balancer
 
-Nginx was used as a proxy and load balancer to access the IBPM Mercury (HgDB) cluster nodes. Nginx is a web server that can also be used as a reverse proxy, load balancer, mail proxy and HTTP cache. You can read about that product on page [https://www.nginx.com/](https://www.nginx.com/).
+Image of container with preconfigured Nginx. Nginx is a web server that can also be used as a reverse proxy, load balancer, mail proxy and HTTP cache, so is used as a proxy and load balancer to access the IBPM Mercury (HgDB) cluster nodes. You can read about that product on page [https://www.nginx.com/](https://www.nginx.com/).
 
 ## About project
 
