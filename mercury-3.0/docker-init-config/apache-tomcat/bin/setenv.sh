@@ -10,6 +10,7 @@ export JAVA_OPTS="$JAVA_OPTS\
  -d64 -server\
 "
 
+# -XX:ParallelCMSThreads=3\
 # -Dcom.sun.management.jmxremote.authenticate=true\
 # -Dcom.sun.management.jmxremote.password.file=${TOMCAT_HOME}/conf/jmxremote.password\
 # -Dcom.sun.management.jmxremote.port=5001
@@ -19,7 +20,6 @@ export CATALINA_OPTS="-Xms1536m -Xmx4098m\
  -XX:-DisableExplicitGC\
  -XX:+OptimizeStringConcat\
  -XX:+UseG1GC\
- -XX:ParallelCMSThreads=3\
  -XX:-UseGCOverheadLimit\
  -Xloggc:${TOMCAT_HOME}/logs/loggc.log -XX:-UseGCLogFileRotation -XX:NumberOfGCLogFiles=10 -XX:GCLogFileSize=10m\
  -XX:HeapDumpPath=${TOMCAT_HOME}/logs -XX:-HeapDumpOnOutOfMemoryError\
