@@ -1,5 +1,5 @@
 # https://hub.docker.com/_/postgres
-FROM postgres
+FROM postgres:14.12
 
 # dla tej DB kontener przy pierwszym uruchomieniu utworzy schematy
 ENV POSTGRES_DB postgres
