@@ -13,8 +13,8 @@ HOST_NAME=localhost
 HOST_PORT=10090
 APP_HOME=/opt/poi-server
 APP_VERSION=4.0.5-SNAPSHOT
-APP_LOG4J_CONFIG_FILE=$APP_HOME/conf/log4j.properties
-export APP_HOME APP_LOG4J_CONFIG_FILE HOST_NAME HOST_PORT
+APP_LOGBACK_CONFIG_FILE=$APP_HOME/conf/logback.xml
+export APP_HOME APP_LOGBACK_CONFIG_FILE HOST_NAME HOST_PORT
 cd $APP_HOME/bin
 # Source function library.
 #. /etc/init.d/functions
@@ -33,7 +33,7 @@ startOnConsole() {
 		echo "**************************"
         echo "* Starting Excel server for $HGDB_NODE of Mercury (HgDB)..."
 		echo "**************************"
-		$JAVA_CMD -Dexcel.server.config.file=$APP_HOME/conf/$HGDB_NODE.properties -Dfile.encoding=UTF-8 -Djava.rmi.useLocalHostName=true -Djava.rmi.server.hostname=$HOST_NAME -Djava.rmi.server.codebase=file:../lib/poi-toolkit-$APP_VERSION.jar -Dlog4j.configuration=file:///$APP_LOG4J_CONFIG_FILE -classpath "../lib/*;../conf/*" -jar ../lib/poi-toolkit-$APP_VERSION.jar
+		$JAVA_CMD -Dexcel.server.config.file=$APP_HOME/conf/$HGDB_NODE.properties -Dfile.encoding=UTF-8 -Djava.rmi.useLocalHostName=true -Djava.rmi.server.hostname=$HOST_NAME -Djava.rmi.server.codebase=file:../lib/poi-toolkit-$APP_VERSION.jar -Dlogback.configurationFile=file:///$APP_LOGBACK_CONFIG_FILE -classpath "../lib/*;../conf/*" -jar ../lib/poi-toolkit-$APP_VERSION.jar
         disown -h
 }
 
@@ -42,7 +42,7 @@ start() {
 		echo "**************************"
         echo "* Starting Excel server for $HGDB_NODE of Mercury (HgDB)..."
 		echo "**************************"
-		$JAVA_CMD -Dexcel.server.config.file=$APP_HOME/conf/$HGDB_NODE.properties -Dfile.encoding=UTF-8 -Djava.rmi.useLocalHostName=true -Djava.rmi.server.hostname=$HOST_NAME -Djava.rmi.server.codebase=file:../lib/poi-toolkit-$APP_VERSION.jar -Dlog4j.configuration=file:///$APP_LOG4J_CONFIG_FILE -classpath "../lib/*;../conf/*" -jar ../lib/poi-toolkit-$APP_VERSION.jar &> ../logs/start.log &
+		$JAVA_CMD -Dexcel.server.config.file=$APP_HOME/conf/$HGDB_NODE.properties -Dfile.encoding=UTF-8 -Djava.rmi.useLocalHostName=true -Djava.rmi.server.hostname=$HOST_NAME -Djava.rmi.server.codebase=file:../lib/poi-toolkit-$APP_VERSION.jar -Dlogback.configurationFile=file:///$APP_LOGBACK_CONFIG_FILE -classpath "../lib/*;../conf/*" -jar ../lib/poi-toolkit-$APP_VERSION.jar &> ../logs/start.log &
         disown -h
 }
 

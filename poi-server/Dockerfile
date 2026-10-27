@@ -25,7 +25,7 @@ COPY data/*.xlsx $POI_SERVER_HOME/data-init
 COPY bin/startServer.sh $POI_SERVER_HOME/bin/startServer.sh
 RUN chmod a+x $POI_SERVER_HOME/bin/startServer.sh
 COPY conf/ssl/* $POI_SERVER_HOME/conf/ssl
-COPY conf/log4j.properties $POI_SERVER_HOME/conf/log4j.properties
+COPY conf/logback.xml $POI_SERVER_HOME/conf/logback.xml
 COPY conf/node1.properties $POI_SERVER_HOME/conf/node1.properties
 COPY conf/node2.properties $POI_SERVER_HOME/conf/node2.properties
 COPY conf/node3.properties $POI_SERVER_HOME/conf/node3.properties
