@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+	<appender name="fileAppender" class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>../logs/poi-server.log</file>
+		<rollingPolicy class="ch.qos.logback.core.rolling.FixedWindowRollingPolicy">
+			<fileNamePattern>../logs/poi-server.log.%i</fileNamePattern>
+			<minIndex>1</minIndex>
+			<maxIndex>1</maxIndex>
+		</rollingPolicy>
+		<triggeringPolicy class="ch.qos.logback.core.rolling.SizeBasedTriggeringPolicy">
+			<maxFileSize>1024KB</maxFileSize>
+		</triggeringPolicy>
+		<encoder>
+			<pattern>%d{ISO8601} %-5p [%F:%L] : %m%n</pattern>
+		</encoder>
+	</appender>
+	<appender name="stdout" class="ch.qos.logback.core.ConsoleAppender">
+		<target>System.out</target>
+		<encoder>
+			<pattern>%d{ISO8601} %-5p [%F:%L] : %m%n</pattern>
+		</encoder>
+	</appender>
+
+	<logger name="net.sf.ehcache" level="ERROR" />
+	<logger name="pl.slawas.twl4j" level="INFO" />
+	<logger name="org.iron.poi.excel" level="DEBUG" />
+
+	<root level="INFO">
+		<appender-ref ref="fileAppender" />
+		<appender-ref ref="stdout" />
+	</root>
+</configuration>

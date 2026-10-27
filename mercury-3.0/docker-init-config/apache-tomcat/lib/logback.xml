@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+	<appender name="CATALINA" class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${catalina.base}/../logs/catalina</file>
+		<append>true</append>
+		<rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<fileNamePattern>${catalina.base}/../logs/catalina%d{yyyy-MM-dd}.log</fileNamePattern>
+		</rollingPolicy>
+		<encoder>
+			<pattern>%d [%t] %-5p %c- %m%n</pattern>
+			<charset>UTF-8</charset>
+		</encoder>
+	</appender>
+	<appender name="LOCALHOST" class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${catalina.base}/../logs/localhost</file>
+		<append>true</append>
+		<rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<fileNamePattern>${catalina.base}/../logs/localhost%d{yyyy-MM-dd}.log</fileNamePattern>
+		</rollingPolicy>
+		<encoder>
+			<pattern>%d [%t] %-5p %c- %m%n</pattern>
+			<charset>UTF-8</charset>
+		</encoder>
+	</appender>
+	<appender name="MANAGER" class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${catalina.base}/../logs/manager</file>
+		<append>true</append>
+		<rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<fileNamePattern>${catalina.base}/../logs/manager%d{yyyy-MM-dd}.log</fileNamePattern>
+		</rollingPolicy>
+		<encoder>
+			<pattern>%d [%t] %-5p %c- %m%n</pattern>
+			<charset>UTF-8</charset>
+		</encoder>
+	</appender>
+	<appender name="HOST-MANAGER" class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${catalina.base}/../logs/host-manager</file>
+		<append>true</append>
+		<rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<fileNamePattern>${catalina.base}/../logs/host-manager%d{yyyy-MM-dd}.log</fileNamePattern>
+		</rollingPolicy>
+		<encoder>
+			<pattern>%d [%t] %-5p %c- %m%n</pattern>
+			<charset>UTF-8</charset>
+		</encoder>
+	</appender>
+	<appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+		<encoder>
+			<pattern>%d [%t] %-5p %c- %m%n</pattern>
+		</encoder>
+	</appender>
+	<appender name="MERCURY" class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${catalina.base}/../logs/mercury-ws-app.log</file>
+		<rollingPolicy class="ch.qos.logback.core.rolling.FixedWindowRollingPolicy">
+			<fileNamePattern>${catalina.base}/../logs/mercury-ws-app.log.%i</fileNamePattern>
+			<minIndex>1</minIndex>
+			<maxIndex>100</maxIndex>
+		</rollingPolicy>
+		<triggeringPolicy class="ch.qos.logback.core.rolling.SizeBasedTriggeringPolicy">
+			<maxFileSize>7024KB</maxFileSize>
+		</triggeringPolicy>
+		<encoder>
+			<pattern>%d{ISO8601} %-5p [%F:%L] : %m%n</pattern>
+		</encoder>
+	</appender>
+
+	<logger name="org.mercury.cxf.server.security.FileNameUtils" level="INFO" />
+	<logger name="pro.ibpm.mercury.entities.attr" level="INFO" />
+	<logger name="pl.slawas.common.cache" level="INFO" />
+	<logger name="pro.ibpm.mercury.dao.beans" level="INFO" />
+	<logger name="pro.ibpm.mercury.logic" level="INFO" />
+	<logger name="pro.ibpm.mercury.lucene" level="INFO" />
+	<logger name="pro.ibpm.mercury.query.builder" level="INFO" />
+	<logger name="pro.ibpm.mercury.mock" level="INFO" />
+	<logger name="pro.ibpm.mercury.values" level="INFO" />
+	<logger name="pro.ibpm.mercury" level="INFO" />
+	<logger name="pro.ibpm.mercury.filter" level="INFO" />
+	<logger name="pro.ibpm.mercury.lucene.MLuceneIndexerSupport" level="INFO" />
+	<logger name="pro.ibpm.mercury.lucene.parsers.NumMultiFieldQueryParser" level="INFO" />
+	<logger name="pro.ibpm.mercury.ws.server.mappers" level="INFO" />
+	<logger name="pro.ibpm.mercury.entities.helpers" level="INFO" />
+	<logger name="org.mercury.business.threads.ThreadBaseSupport" level="INFO" />
+	<logger name="org.mercury.cluster.node.secretaries" level="INFO" />
+	<logger name="pro.ibpm.mercury.lucene.searchers.data.CaseSearcher" level="INFO" />
+	<logger name="pro.ibpm.mercury.dao.services" level="INFO" />
+	<logger name="pro.ibpm.mercury.ws.server.actions.DtoObjectInitializer" level="INFO" />
+	<logger name="org.apache.catalina.core.ContainerBase.[Catalina].[localhost]" level="INFO">
+		<appender-ref ref="LOCALHOST" />
+	</logger>
+	<logger name="org.apache.catalina.core.ContainerBase.[Catalina].[localhost].[/manager]" level="INFO">
+		<appender-ref ref="MANAGER" />
+	</logger>
+	<logger name="org.apache.catalina.core.ContainerBase.[Catalina].[localhost].[/host-manager]" level="INFO">
+		<appender-ref ref="HOST-MANAGER" />
+	</logger>
+
+	<root level="INFO">
+		<appender-ref ref="CATALINA" />
+		<appender-ref ref="MERCURY" />
+	</root>
+</configuration>
