@@ -54,7 +54,7 @@
 		<rollingPolicy class="ch.qos.logback.core.rolling.FixedWindowRollingPolicy">
 			<fileNamePattern>${catalina.base}/../logs/mercury-ws-app.log.%i</fileNamePattern>
 			<minIndex>1</minIndex>
-			<maxIndex>100</maxIndex>
+			<maxIndex>20</maxIndex>
 		</rollingPolicy>
 		<triggeringPolicy class="ch.qos.logback.core.rolling.SizeBasedTriggeringPolicy">
 			<maxFileSize>7024KB</maxFileSize>
