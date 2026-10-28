@@ -37,6 +37,8 @@ export CATALINA_OPTS="-Xms1536m -Xmx4098m\
  -Dmercury.lucene.config.file=${HGDB_HOME}/config/lucene.properties\
  -Dmercury.config.file=${HGDB_HOME}/config/mercury.properties\
  -Dsclogger.config.file=${HGDB_HOME}/config/sclogger.properties\
+ -Dlogback.configurationFile=file://${TOMCAT_HOME}/lib/logback.xml\
+ -Dorg.jboss.logging.provider=slf4j\
 "
 # -Djavax.xml.bind.context.factory=org.eclipse.persistence.jaxb.JAXBContextFactory\
 # -Djavax.xml.bind.context.factory=com.sun.xml.internal.bind.v2.ContextFactory\
