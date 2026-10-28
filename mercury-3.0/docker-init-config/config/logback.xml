@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
 	<appender name="cmdLogFile" class="ch.qos.logback.core.rolling.RollingFileAppender">
-		<file>../logs/mercury-client.log</file>
+		<file>../logs/mercury-cmd.log</file>
 		<rollingPolicy class="ch.qos.logback.core.rolling.FixedWindowRollingPolicy">
-			<fileNamePattern>../logs/mercury-client.log.%i</fileNamePattern>
+			<fileNamePattern>../logs/mercury-cmd.log.%i</fileNamePattern>
 			<minIndex>1</minIndex>
 			<maxIndex>1</maxIndex>
 		</rollingPolicy>
