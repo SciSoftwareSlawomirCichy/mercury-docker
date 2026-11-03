@@ -29,6 +29,17 @@
 		<eh:heap unit="entries">1000</eh:heap>
 	</eh:cache-template>
 
+	<!-- szablon pamięci wartości słownikowych atrybutów (pamięć na definicję parametru); lokalny. Aby współdzielić w klastrze,
+	     dodaj w resources zasób klastrowy (np. clustered-dedicated) i clustered-store: każda pamięć rezerwuje własną pulę -->
+	<eh:cache-template name="attribute-values">
+		<eh:key-type>java.lang.String</eh:key-type>
+		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
+		<eh:expiry>
+			<eh:class>pl.slawas.common.cache.ehcache.CustomExpiryPolicy</eh:class>
+		</eh:expiry>
+		<eh:heap unit="entries">1000</eh:heap>
+	</eh:cache-template>
+
 	<eh:cache alias="MercuryCore">
 		<eh:key-type>java.lang.String</eh:key-type>
 		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
@@ -101,6 +112,20 @@
 		<eh:resources>
 			<eh:heap unit="entries">1000</eh:heap>
 			<terracotta:clustered-dedicated unit="MB">64</terracotta:clustered-dedicated>
+		</eh:resources>
+		<terracotta:clustered-store consistency="strong"/>
+	</eh:cache>
+
+	<!-- selektywnie współdzielone w klastrze, ciężkie obiekty spraw (koszt przekształcenia powyżej progu mercury.cache.caseObject.shared.minCostMs) -->
+	<eh:cache alias="CaseObjectMapCacheShared">
+		<eh:key-type>java.lang.String</eh:key-type>
+		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
+		<eh:expiry>
+			<eh:ttl unit="seconds">3600</eh:ttl>
+		</eh:expiry>
+		<eh:resources>
+			<eh:heap unit="entries">200</eh:heap>
+			<terracotta:clustered-dedicated unit="MB">128</terracotta:clustered-dedicated>
 		</eh:resources>
 		<terracotta:clustered-store consistency="strong"/>
 	</eh:cache>
