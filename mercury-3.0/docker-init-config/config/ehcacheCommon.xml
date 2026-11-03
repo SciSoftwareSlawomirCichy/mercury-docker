@@ -42,7 +42,7 @@
 		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
 		<eh:resources>
 			<eh:heap unit="entries">1000</eh:heap>
-			<eh:offheap unit="MB">10</eh:offheap>
+			<terracotta:clustered-dedicated unit="MB">4</terracotta:clustered-dedicated>
 		</eh:resources>
 		<terracotta:clustered-store consistency="strong"/>
 	</eh:cache>

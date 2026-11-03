@@ -23,6 +23,9 @@
 	<eh:cache-template name="default">
 		<eh:key-type>java.lang.String</eh:key-type>
 		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
+		<eh:expiry>
+			<eh:class>pl.slawas.common.cache.ehcache.CustomExpiryPolicy</eh:class>
+		</eh:expiry>
 		<eh:heap unit="entries">1000</eh:heap>
 	</eh:cache-template>
 
@@ -40,8 +43,9 @@
 		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
 		<eh:resources>
 			<eh:heap unit="entries">1000</eh:heap>
-			<eh:offheap unit="MB">10</eh:offheap>
+			<terracotta:clustered-dedicated unit="MB">4</terracotta:clustered-dedicated>
 		</eh:resources>
+		<terracotta:clustered-store consistency="strong"/>
 	</eh:cache>
 
 	<eh:cache alias="default-query-results-region">
@@ -70,8 +74,9 @@
 		</eh:expiry>
 		<eh:resources>
 			<eh:heap unit="entries">20000</eh:heap>
-			<eh:offheap unit="MB">50</eh:offheap>
+			<terracotta:clustered-dedicated unit="MB">64</terracotta:clustered-dedicated>
 		</eh:resources>
+		<terracotta:clustered-store consistency="strong"/>
 	</eh:cache>
 
 	<eh:cache alias="CaseLocalTransactionCache">
@@ -86,6 +91,20 @@
 		</eh:resources>
 	</eh:cache>
 	
+	<eh:cache alias="CaseMetadataCache">
+		<eh:key-type>java.lang.String</eh:key-type>
+		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
+		<eh:expiry>
+			<!-- zabezpieczenie: zmiany typów unieważnia JMS (TypeCaseRegistryChangesReceiver) -->
+			<eh:ttl unit="seconds">3600</eh:ttl>
+		</eh:expiry>
+		<eh:resources>
+			<eh:heap unit="entries">1000</eh:heap>
+			<terracotta:clustered-dedicated unit="MB">64</terracotta:clustered-dedicated>
+		</eh:resources>
+		<terracotta:clustered-store consistency="strong"/>
+	</eh:cache>
+
 	<eh:cache alias="CaseObjectMapCache">
 		<eh:key-type>java.lang.String</eh:key-type>
 		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
