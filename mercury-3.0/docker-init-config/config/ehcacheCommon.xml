@@ -24,6 +24,7 @@
 		<eh:key-type>java.lang.String</eh:key-type>
 		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
 		<eh:heap unit="entries">1000</eh:heap>
+		<terracotta:clustered-store consistency="strong"/>
 	</eh:cache-template>
 
 	<eh:cache alias="MercuryCore">
@@ -33,6 +34,7 @@
 			<eh:heap unit="entries">1000</eh:heap>
 			<eh:offheap unit="MB">10</eh:offheap>
 		</eh:resources>
+		<terracotta:clustered-store consistency="strong"/>
 	</eh:cache>
 
 	<eh:cache alias="default-update-timestamps-region">
@@ -42,6 +44,7 @@
 			<eh:heap unit="entries">1000</eh:heap>
 			<eh:offheap unit="MB">10</eh:offheap>
 		</eh:resources>
+		<terracotta:clustered-store consistency="strong"/>
 	</eh:cache>
 
 	<eh:cache alias="default-query-results-region">
@@ -51,6 +54,7 @@
 			<eh:heap unit="entries">1000</eh:heap>
 			<eh:offheap unit="MB">10</eh:offheap>
 		</eh:resources>
+		<terracotta:clustered-store consistency="strong"/>
 	</eh:cache>
 
 	<eh:cache alias="org.hibernate.cache.StandardQueryCache">
@@ -60,6 +64,7 @@
 			<eh:heap unit="entries">1000</eh:heap>
 			<eh:offheap unit="MB">10</eh:offheap>
 		</eh:resources>
+		<terracotta:clustered-store consistency="strong"/>
 	</eh:cache>
 
 </eh:config>
