@@ -1,6 +1,11 @@
-FROM ringcentral/jdk:8u202
+# Obraz bazowy: Eclipse Temurin 8 (JDK 8 z bieżącymi poprawkami bezpieczeństwa) na Alpine; zastępuje ringcentral/jdk:8u202 (JDK 8u202 z 2019 r.).
+# Inny obraz bazowy (np. z lokalnego rejestru): docker build --build-arg BASE_IMAGE=...
+ARG BASE_IMAGE=eclipse-temurin:8-jdk-alpine
+FROM ${BASE_IMAGE}
+# skrypty startowe używają bash (obraz Alpine go nie zawiera)
+RUN apk add --no-cache bash curl unzip
 
-ENV ACTIVEMQ_VERSION 5.16.5
+ENV ACTIVEMQ_VERSION 5.16.7
 ENV ACTIVEMQ apache-activemq-$ACTIVEMQ_VERSION
 ENV ACTIVEMQ_TCP=61616 ACTIVEMQ_AMQP=5672 ACTIVEMQ_STOMP=61613 ACTIVEMQ_MQTT=1883 ACTIVEMQ_WS=61614 ACTIVEMQ_UI=8161
 

@@ -4,7 +4,7 @@ Image of container with preconfigured Nginx. Nginx is a web server that can also
 
 ## About project
 
-The image definition basing on the official image of CentOS 8 on DockerHub: [CentOS](https://hub.docker.com/_/centos).
+The image definition basing on the official image of AlmaLinux 9 on DockerHub: [AlmaLinux](https://hub.docker.com/_/almalinux) (compatible with RHEL 9, supported until 2032; it replaces the CentOS 8 image, which reached end of life). The base image can be replaced with `--build-arg BASE_IMAGE=...`.
 
 The image defined in this project is a part of docker composes:
 - [mercury-single-node](../mercury-single-node) - compose of single node cluster of IBPM Mercury (HgDB).

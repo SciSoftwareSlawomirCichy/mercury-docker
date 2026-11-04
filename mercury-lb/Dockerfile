@@ -1,20 +1,11 @@
-FROM centos:8
-ENV container docker
-RUN (cd /lib/systemd/system/sysinit.target.wants/; for i in *; do [ $i == \
-systemd-tmpfiles-setup.service ] || rm -f $i; done); \
-rm -f /lib/systemd/system/multi-user.target.wants/*;\
-rm -f /etc/systemd/system/*.wants/*;\
-rm -f /lib/systemd/system/local-fs.target.wants/*; \
-rm -f /lib/systemd/system/sockets.target.wants/*udev*; \
-rm -f /lib/systemd/system/sockets.target.wants/*initctl*; \
-rm -f /lib/systemd/system/basic.target.wants/*;\
-rm -f /lib/systemd/system/anaconda.target.wants/*;
+# Obraz bazowy: AlmaLinux 9 (zgodny z RHEL 9, wspierany do 2032, aktualizowany co miesiąc). CentOS 8 jest po końcu wsparcia.
+# Inny obraz bazowy (np. z lokalnego rejestru): docker build --build-arg BASE_IMAGE=...
+ARG BASE_IMAGE=almalinux:9
+FROM ${BASE_IMAGE}
 
-RUN cd /etc/yum.repos.d/
-RUN sed -i 's/mirrorlist/#mirrorlist/g' /etc/yum.repos.d/CentOS-*
-RUN sed -i 's|#baseurl=http://mirror.centos.org|baseurl=http://vault.centos.org|g' /etc/yum.repos.d/CentOS-*
-
-RUN dnf install wget vim nginx mod_ssl net-tools -y 
+RUN dnf install -y wget nginx mod_ssl openssl net-tools hostname \
+ && dnf clean all \
+ && rm -rf /var/cache/dnf
 
 ENV NGINX_ROOT_DIR=/opt/nginx
 # Default value of count Mercury (HGDB) nodes

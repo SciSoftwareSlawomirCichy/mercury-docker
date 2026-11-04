@@ -1,4 +1,9 @@
-FROM ringcentral/jdk:8u202
+# Obraz bazowy: Eclipse Temurin 8 (JDK 8 z bieżącymi poprawkami bezpieczeństwa) na Alpine; zastępuje ringcentral/jdk:8u202 (JDK 8u202 z 2019 r.).
+# Inny obraz bazowy (np. z lokalnego rejestru): docker build --build-arg BASE_IMAGE=...
+ARG BASE_IMAGE=eclipse-temurin:8-jdk-alpine
+FROM ${BASE_IMAGE}
+# skrypty startowe używają bash (obraz Alpine go nie zawiera)
+RUN apk add --no-cache bash curl unzip
 
 # Default name of Mercury (HGDB) node
 # Variable can use values:
@@ -11,8 +16,10 @@ ENV POI_SERVER_NAME poi-server
 ENV POI_SERVER_VERSION 4.0.5-SNAPSHOT
 ENV LANG=pl_PL.UTF-8 LC_ALL=pl_PL.UTF-8
 
+# Źródło pakietów: repozytorium raw w Nexusie albo hgdb.org (--build-arg PACKAGES_URL=...); curl -f przerywa budowę przy błędzie HTTP.
+ARG PACKAGES_URL=http://nexus.scisoftware.local:8081/repository/mercury-docker-packages
 RUN mkdir -p $POI_SERVER_HOME \
- && curl https://hgdb.org/mercury-docker-packages/poi-toolkit-$POI_SERVER_VERSION.zip -o $POI_SERVER_HOME/poi-toolkit-$POI_SERVER_VERSION.zip
+ && curl -fSL $PACKAGES_URL/poi-toolkit-$POI_SERVER_VERSION.zip -o $POI_SERVER_HOME/poi-toolkit-$POI_SERVER_VERSION.zip
 WORKDIR $POI_SERVER_HOME
 RUN unzip poi-toolkit-$POI_SERVER_VERSION.zip \
  && rm -rf $POI_SERVER_HOME/data \

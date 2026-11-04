@@ -1,4 +1,9 @@
-FROM ringcentral/jdk:8u202
+# Obraz bazowy: Eclipse Temurin 8 (JDK 8 z bieżącymi poprawkami bezpieczeństwa) na Alpine; zastępuje ringcentral/jdk:8u202 (JDK 8u202 z 2019 r.).
+# Inny obraz bazowy (np. z lokalnego rejestru): docker build --build-arg BASE_IMAGE=...
+ARG BASE_IMAGE=eclipse-temurin:8-jdk-alpine
+FROM ${BASE_IMAGE}
+# skrypty startowe używają bash (obraz Alpine go nie zawiera)
+RUN apk add --no-cache bash curl unzip
 
 ENV EHCACHE_VERSION 3.6.1
 #ENV EHCACHE_VERSION 3.9.6
@@ -18,7 +23,9 @@ ENV LANG=pl_PL.UTF-8 LC_ALL=pl_PL.UTF-8
 ENV EHCACHE_SERVER_HOME /opt/ehcache-clustered-$EHCACHE_VERSION-kit/server
 
 WORKDIR /opt
-RUN curl https://hgdb.org/mercury-docker-packages/ehcache-clustered-$EHCACHE_VERSION-kit.zip -o ehcache-clustered-$EHCACHE_VERSION-kit.zip
+# Źródło pakietów: repozytorium raw w Nexusie albo hgdb.org (--build-arg PACKAGES_URL=...); curl -f przerywa budowę przy błędzie HTTP.
+ARG PACKAGES_URL=http://nexus.scisoftware.local:8081/repository/mercury-docker-packages
+RUN curl -fSL $PACKAGES_URL/ehcache-clustered-$EHCACHE_VERSION-kit.zip -o ehcache-clustered-$EHCACHE_VERSION-kit.zip
 RUN unzip /opt/ehcache-clustered-$EHCACHE_VERSION-kit.zip
 WORKDIR $EHCACHE_SERVER_HOME
  

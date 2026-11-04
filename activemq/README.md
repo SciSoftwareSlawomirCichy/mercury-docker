@@ -5,7 +5,7 @@ You can read about that product on page [https://activemq.apache.org/](https://a
 
 ## About project
 
-The image definition basing on the Oracle JDK 8 image available on DockerHub: [ringcentral/jdk](https://hub.docker.com/r/ringcentral/jdk).
+The image definition basing on the official Eclipse Temurin 8 JDK image (Alpine) available on DockerHub: [eclipse-temurin](https://hub.docker.com/_/eclipse-temurin). The base image can be replaced with `--build-arg BASE_IMAGE=...`.
 
 The image defined in this project is a part of docker composes:
 - [mercury-single-node](../mercury-single-node) - compose of single node cluster of IBPM Mercury (HgDB).

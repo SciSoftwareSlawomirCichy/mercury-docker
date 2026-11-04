@@ -98,7 +98,7 @@ volumes:
 
 services:
   mercury:
-    image: ibpm/mercury-lb:mercury-hgdb-3.0
+    image: ${HGDB_REGISTRY:-}ibpm/mercury-lb:mercury-hgdb-3.0
     networks:
       - mercury-network
     build:
@@ -139,7 +139,7 @@ services:
       - "${HGDB_URL_PORT}:443"
       
   postgres-db:
-    image: ibpm/postgres:mercury-hgdb-3.0
+    image: ${HGDB_REGISTRY:-}ibpm/postgres:mercury-hgdb-3.0
     networks:
       - mercury-network
     environment:
@@ -152,7 +152,7 @@ services:
       - "15432:5432"
       
   activemq:
-    image: ibpm/activemq:mercury-hgdb-3.0
+    image: ${HGDB_REGISTRY:-}ibpm/activemq:mercury-hgdb-3.0
     networks:
       - mercury-network
     environment:
@@ -167,7 +167,7 @@ services:
       - "18161:8161"
 
   openldap:
-    image: ibpm/openldap:mercury-hgdb-3.0
+    image: ${HGDB_REGISTRY:-}ibpm/openldap:mercury-hgdb-3.0
     networks:
       - mercury-network
     environment:
@@ -190,7 +190,7 @@ services:
   ehcache-node1:
     networks:
       - mercury-network
-    image: ibpm/ehcache:mercury-hgdb-3.0
+    image: ${HGDB_REGISTRY:-}ibpm/ehcache:mercury-hgdb-3.0
     environment:
       - HGDB_NODES=${HGDB_NODES}
       - HGDB_NODE=${HGDB_NODE_1}
@@ -198,7 +198,7 @@ services:
   ehcache-node2:
     networks:
       - mercury-network
-    image: ibpm/ehcache:mercury-hgdb-3.0
+    image: ${HGDB_REGISTRY:-}ibpm/ehcache:mercury-hgdb-3.0
     environment:
       - HGDB_NODES=${HGDB_NODES}
       - HGDB_NODE=${HGDB_NODE_2}
@@ -208,7 +208,7 @@ services:
   ehcache-node3:
     networks:
       - mercury-network
-    image: ibpm/ehcache:mercury-hgdb-3.0
+    image: ${HGDB_REGISTRY:-}ibpm/ehcache:mercury-hgdb-3.0
     environment:
       - HGDB_NODES=${HGDB_NODES}
       - HGDB_NODE=${HGDB_NODE_3}
@@ -216,7 +216,7 @@ services:
       - ehcache-node2
       
   poi-server-node1:
-    image: ibpm/poi-server:mercury-hgdb-3.0
+    image: ${HGDB_REGISTRY:-}ibpm/poi-server:mercury-hgdb-3.0
     networks:
       - mercury-network
     environment:
@@ -230,7 +230,7 @@ services:
       - "10090:10090"
 
   poi-server-node2:
-    image: ibpm/poi-server:mercury-hgdb-3.0
+    image: ${HGDB_REGISTRY:-}ibpm/poi-server:mercury-hgdb-3.0
     networks:
       - mercury-network
     environment:
@@ -244,7 +244,7 @@ services:
       - "10091:10090"
 
   poi-server-node3:
-    image: ibpm/poi-server:mercury-hgdb-3.0
+    image: ${HGDB_REGISTRY:-}ibpm/poi-server:mercury-hgdb-3.0
     networks:
       - mercury-network
     environment:
@@ -260,7 +260,7 @@ services:
   mercury-node1:
     networks:
       - mercury-network
-    image: ibpm/mercury:mercury-hgdb-3.0.3.2.11
+    image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.13
     environment:
       - HGDB_NODE=${HGDB_NODE_1}
       - HOST_NAME=mercury-node1
@@ -294,7 +294,7 @@ services:
   mercury-node2:
     networks:
       - mercury-network
-    image: ibpm/mercury:mercury-hgdb-3.0.3.2.11
+    image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.13
     environment:
       - HGDB_NODE=${HGDB_NODE_2}
       - HOST_NAME=mercury-node2
@@ -329,7 +329,7 @@ services:
   mercury-node3:
     networks:
       - mercury-network
-    image: ibpm/mercury:mercury-hgdb-3.0.3.2.11
+    image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.13
     environment:
       - HGDB_NODE=${HGDB_NODE_3}
       - HOST_NAME=mercury-node3
