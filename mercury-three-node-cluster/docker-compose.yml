@@ -98,6 +98,13 @@ volumes:
 
 services:
   mercury:
+    depends_on:
+      mercury-node1:
+        condition: service_healthy
+      mercury-node2:
+        condition: service_healthy
+      mercury-node3:
+        condition: service_healthy
     image: ${HGDB_REGISTRY:-}ibpm/mercury-lb:mercury-hgdb-3.0
     networks:
       - mercury-network
@@ -139,6 +146,12 @@ services:
       - "${HGDB_URL_PORT}:443"
       
   postgres-db:
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 10s
     image: ${HGDB_REGISTRY:-}ibpm/postgres:mercury-hgdb-3.0
     networks:
       - mercury-network
@@ -152,6 +165,12 @@ services:
       - "15432:5432"
       
   activemq:
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/61616"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 20s
     image: ${HGDB_REGISTRY:-}ibpm/activemq:mercury-hgdb-3.0
     networks:
       - mercury-network
@@ -162,12 +181,19 @@ services:
       - MQ_ADMIN_PASSWORD=${MQ_ADMIN_PASSWORD}
       - MQ_USER_PASSWORD=${MQ_USER_PASSWORD}
     depends_on:
-      - postgres-db
+      postgres-db:
+        condition: service_healthy
     ports:
       - "18161:8161"
 
   openldap:
-    image: ${HGDB_REGISTRY:-}ibpm/openldap:mercury-hgdb-3.0
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/389"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 15s
+    image: ${HGDB_REGISTRY:-}scisoftware/openldap:ubuntu-24.04
     networks:
       - mercury-network
     environment:
@@ -179,15 +205,22 @@ services:
       - LDAP_TECHNICAL_USER_CN=${LDAP_TECHNICAL_USER_CN}
       - LDAP_TECHNICAL_USER_PASSWD=${LDAP_TECHNICAL_USER_PASSWD}
     depends_on:
-      - activemq
+      activemq:
+        condition: service_started
     volumes: 
-      - openldap:/var/lib/openldap:rw
-      - slapd-d:/etc/openldap/slapd.d:rw
+      - openldap:/var/lib/ldap:rw
+      - slapd-d:/etc/ldap/slapd.d:rw
     ports:
       - "389:389"
       - "636:636"
 
   ehcache-node1:
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9410"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 20s
     networks:
       - mercury-network
     image: ${HGDB_REGISTRY:-}ibpm/ehcache:mercury-hgdb-3.0
@@ -196,6 +229,12 @@ services:
       - HGDB_NODE=${HGDB_NODE_1}
 
   ehcache-node2:
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9410"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 20s
     networks:
       - mercury-network
     image: ${HGDB_REGISTRY:-}ibpm/ehcache:mercury-hgdb-3.0
@@ -203,9 +242,16 @@ services:
       - HGDB_NODES=${HGDB_NODES}
       - HGDB_NODE=${HGDB_NODE_2}
     depends_on:
-      - ehcache-node1
+      ehcache-node1:
+        condition: service_started
 
   ehcache-node3:
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9410"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 20s
     networks:
       - mercury-network
     image: ${HGDB_REGISTRY:-}ibpm/ehcache:mercury-hgdb-3.0
@@ -213,51 +259,88 @@ services:
       - HGDB_NODES=${HGDB_NODES}
       - HGDB_NODE=${HGDB_NODE_3}
     depends_on:
-      - ehcache-node2
+      ehcache-node2:
+        condition: service_started
       
   poi-server-node1:
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/10090"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 20s
     image: ${HGDB_REGISTRY:-}ibpm/poi-server:mercury-hgdb-3.0
     networks:
       - mercury-network
     environment:
       - HGDB_NODE=${HGDB_NODE_1}
     depends_on:
-      - openldap
-      - ehcache-node1
+      openldap:
+        condition: service_started
+      ehcache-node1:
+        condition: service_started
+      activemq:
+        condition: service_healthy
     volumes: 
       - poi-server-1:/opt/poi-server/data:rw
     ports:
       - "10090:10090"
 
   poi-server-node2:
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/10090"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 20s
     image: ${HGDB_REGISTRY:-}ibpm/poi-server:mercury-hgdb-3.0
     networks:
       - mercury-network
     environment:
       - HGDB_NODE=${HGDB_NODE_2}
     depends_on:
-      - openldap
-      - ehcache-node2
+      openldap:
+        condition: service_started
+      ehcache-node2:
+        condition: service_started
+      activemq:
+        condition: service_healthy
     volumes: 
       - poi-server-2:/opt/poi-server/data:rw
     ports:
       - "10091:10090"
 
   poi-server-node3:
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/10090"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 20s
     image: ${HGDB_REGISTRY:-}ibpm/poi-server:mercury-hgdb-3.0
     networks:
       - mercury-network
     environment:
       - HGDB_NODE=${HGDB_NODE_3}
     depends_on:
-      - openldap
-      - ehcache-node3
+      openldap:
+        condition: service_started
+      ehcache-node3:
+        condition: service_started
+      activemq:
+        condition: service_healthy
     volumes: 
       - poi-server-3:/opt/poi-server/data:rw
     ports:
       - "10092:10090"
     
   mercury-node1:
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -o /dev/null --max-time 5 http://127.0.0.1:8080/mercury-ws-app/rest/openapi.json"]
+      interval: 10s
+      timeout: 10s
+      retries: 60
+      start_period: 90s
     networks:
       - mercury-network
     image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.13
@@ -283,7 +366,12 @@ services:
       - SECURITY_TOKEN=${SECURITY_TOKEN}
       - EHCACHE_TERRACOTA_CONNECTION=ehcache-node1:9410/clustered,ehcache-node2:9410/clustered,ehcache-node3:9410/clustered
     depends_on:
-      - poi-server-node1
+      poi-server-node1:
+        condition: service_healthy
+      openldap:
+        condition: service_healthy
+      ehcache-node1:
+        condition: service_healthy
     volumes: 
       - poi-server-1:/opt/mercury-3.0/poi-data:rw
       - mercury-upload-1:/opt/mercury-3.0/upload:rw
@@ -292,6 +380,12 @@ services:
       - "8080:8080"
     
   mercury-node2:
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -o /dev/null --max-time 5 http://127.0.0.1:8080/mercury-ws-app/rest/openapi.json"]
+      interval: 10s
+      timeout: 10s
+      retries: 60
+      start_period: 90s
     networks:
       - mercury-network
     image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.13
@@ -317,8 +411,14 @@ services:
       - SECURITY_TOKEN=${SECURITY_TOKEN}
       - EHCACHE_TERRACOTA_CONNECTION=ehcache-node1:9410/clustered,ehcache-node2:9410/clustered,ehcache-node3:9410/clustered
     depends_on:
-      - poi-server-node2
-      - mercury-node1
+      poi-server-node2:
+        condition: service_healthy
+      mercury-node1:
+        condition: service_started
+      openldap:
+        condition: service_healthy
+      ehcache-node2:
+        condition: service_healthy
     volumes: 
       - poi-server-2:/opt/mercury-3.0/poi-data:rw
       - mercury-upload-2:/opt/mercury-3.0/upload:rw
@@ -327,6 +427,12 @@ services:
       - "8081:8080"
       
   mercury-node3:
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -o /dev/null --max-time 5 http://127.0.0.1:8080/mercury-ws-app/rest/openapi.json"]
+      interval: 10s
+      timeout: 10s
+      retries: 60
+      start_period: 90s
     networks:
       - mercury-network
     image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.13
@@ -352,8 +458,14 @@ services:
       - SECURITY_TOKEN=${SECURITY_TOKEN}
       - EHCACHE_TERRACOTA_CONNECTION=ehcache-node1:9410/clustered,ehcache-node2:9410/clustered,ehcache-node3:9410/clustered
     depends_on:
-      - poi-server-node3
-      - mercury-node2
+      poi-server-node3:
+        condition: service_healthy
+      mercury-node2:
+        condition: service_started
+      openldap:
+        condition: service_healthy
+      ehcache-node3:
+        condition: service_healthy
     volumes: 
       - poi-server-3:/opt/mercury-3.0/poi-data:rw
       - mercury-upload-3:/opt/mercury-3.0/upload:rw

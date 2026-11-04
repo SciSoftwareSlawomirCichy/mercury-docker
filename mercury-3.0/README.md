@@ -72,8 +72,8 @@ Required volumes:
 | Name       | Container | Description |
 |------------|-------------|-------------|
 | /var/lib/postgresql/data | postgres&#8209;db | database' files directory |
-| /var/lib/openldap | openldap |  LDAP database' files directory |
-| /etc/openldap/slapd.d | openldap |  LDAP database' configuration files directory |
+| /var/lib/ldap | openldap |  LDAP database' files directory |
+| /etc/ldap/slapd.d | openldap |  LDAP database' configuration files directory |
 | /opt/poi&#8209;server/data | poi&#8209;server-node1 | MS Excel files directory, volume should be shared with mercury&#8209;node1 container |
 | /opt/mercury&#8209;3.0/poi&#8209;data | mercury&#8209;node1 | MS Excel files directory, volume should be shared with poi&#8209;server&#8209;node1 container |
 | /opt/mercury&#8209;3.0/upload | mercury&#8209;node1 | Upload files directory |

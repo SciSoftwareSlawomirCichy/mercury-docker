@@ -1,9 +1,9 @@
-# Obraz bazowy: Eclipse Temurin 8 (JDK 8 z bieżącymi poprawkami bezpieczeństwa) na Alpine; zastępuje ringcentral/jdk:8u202 (JDK 8u202 z 2019 r.).
+# Obraz bazowy: Eclipse Temurin 8 (JDK 8 z bieżącymi poprawkami bezpieczeństwa) na RHEL UBI 9 minimal; glibc jest potrzebne, bo ActiveMQ i Terracotta używają natywnych binarek glibc. Zastępuje ringcentral/jdk:8u202 (JDK 8u202 z 2019 r.).
 # Inny obraz bazowy (np. z lokalnego rejestru): docker build --build-arg BASE_IMAGE=...
-ARG BASE_IMAGE=eclipse-temurin:8-jdk-alpine
+ARG BASE_IMAGE=eclipse-temurin:8-jdk-ubi9-minimal
 FROM ${BASE_IMAGE}
-# skrypty startowe używają bash (obraz Alpine go nie zawiera)
-RUN apk add --no-cache bash curl unzip
+# narzędzia dla skryptów startowych i pobierania pakietów (useradd i groupadd pochodzą z shadow-utils; bash i curl są w obrazie bazowym)
+RUN microdnf install -y unzip tar gzip shadow-utils procps-ng dejavu-sans-fonts && microdnf clean all
 
 # Default name of Mercury (HGDB) node
 # Variable can use values:
@@ -14,7 +14,8 @@ ENV HGDB_NODE=node1
 ENV POI_SERVER_HOME /opt/poi-server
 ENV POI_SERVER_NAME poi-server
 ENV POI_SERVER_VERSION 4.0.5-SNAPSHOT
-ENV LANG=pl_PL.UTF-8 LC_ALL=pl_PL.UTF-8
+# UTF-8 bez pakietu językowego (UBI minimal ma tylko angielskie ustawienia regionalne; C.UTF-8 wystarcza kontenerowi)
+ENV LANG=C.UTF-8 LC_ALL=C.UTF-8
 
 # Źródło pakietów: repozytorium raw w Nexusie albo hgdb.org (--build-arg PACKAGES_URL=...); curl -f przerywa budowę przy błędzie HTTP.
 ARG PACKAGES_URL=http://nexus.scisoftware.local:8081/repository/mercury-docker-packages
@@ -37,7 +38,7 @@ COPY conf/node1.properties $POI_SERVER_HOME/conf/node1.properties
 COPY conf/node2.properties $POI_SERVER_HOME/conf/node2.properties
 COPY conf/node3.properties $POI_SERVER_HOME/conf/node3.properties
 
-RUN addgroup -S poiserver && adduser -S -H -G poiserver -h $POI_SERVER_HOME poiserver \ 
+RUN groupadd -r poiserver && useradd -r -M -g poiserver -d $POI_SERVER_HOME poiserver \
  && chown -R poiserver:poiserver $POI_SERVER_HOME \
  && chown -h poiserver:poiserver $POI_SERVER_HOME \
  && mkdir -p /opt/poi-server/data \

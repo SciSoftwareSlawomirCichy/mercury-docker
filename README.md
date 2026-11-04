@@ -51,9 +51,9 @@ docker pull ibpm/postgres:mercury-hgdb-3.0
 ```
 docker pull ibpm/activemq:mercury-hgdb-3.0
 ```
-- the [OpenLDAP](https://hub.docker.com/repository/docker/ibpm/openldap) container.
+- the [OpenLDAP](https://hub.docker.com/r/scisoftware/openldap) container (image from the `docker-openldap` repository).
 ```
-docker pull ibpm/openldap:mercury-hgdb-3.0
+docker pull scisoftware/openldap:ubuntu-24.04
 ```
 - the [Iron - POI Excel Serwer](https://hub.docker.com/repository/docker/ibpm/poi-server) container.
 ```

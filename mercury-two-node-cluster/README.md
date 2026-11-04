@@ -26,7 +26,7 @@ The composition consists of the following images:
 | ehcache-node2-1 | ibpm/ehcache:mercury-hgdb-3.0 | - | Ehcache Cluster (Node2) |
 | activemq-1 | ibpm/activemq:mercury-hgdb-3.0 | postgres&#8209;db&#8209;1 |Apache Active MQ (Backend service) |
 | postgres-db-1 | ibpm/postgres:mercury-hgdb-3.0 | - |PostgreSQL Database (Backend service) |
-| openldap-1 | ibpm/openldap:mercury-hgdb-3.0 | - | OpenLDAP (Backend service) |
+| openldap-1 | scisoftware/openldap:ubuntu-24.04 | - | OpenLDAP (Backend service) |
 
 ## Run compose step-by-step
 

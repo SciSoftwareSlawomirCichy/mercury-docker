@@ -6,22 +6,22 @@
             <appId>mercury-ws-app</appId>
             <clientId>GIUPortalClient</clientId>
             <clientSecret>sEcrEt367GBPM</clientSecret>
-            <contextPatern>/rest/**</contextPatern>
-            <scope>mrc-user,mrc-useradmin</scope>
+            <contextPatern>/rest/service/**</contextPatern>
+            <scope>mrc-user,mrc-useradmin,mrc-sysadmin</scope>
         </item>
         <item>
             <appId>mercury-ws-app</appId>
             <clientId>GIUSoapUIClient</clientId>
             <clientSecret>sEcrEt367GBPM</clientSecret>
-            <contextPatern>/rest/**</contextPatern>
-            <scope>mrc-user,mrc-useradmin</scope>
+            <contextPatern>/rest/service/**</contextPatern>
+            <scope>mrc-user,mrc-useradmin,mrc-sysadmin</scope>
         </item>
         <item>
             <appId>mercury-ws-app</appId>
             <clientId>GIUSoapUIClient</clientId>
             <clientSecret>sEcrEt367GBPM</clientSecret>
             <contextPatern>/xml/**</contextPatern>
-            <scope>mrc-user,mrc-useradmin</scope>
+            <scope>mrc-user,mrc-useradmin,mrc-sysadmin</scope>
         </item>
     </pagesMap>
 </oAuthSecurity>

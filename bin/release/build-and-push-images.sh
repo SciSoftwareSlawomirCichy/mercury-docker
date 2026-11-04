@@ -15,6 +15,7 @@
 #   --no-build  tylko oznacz (tag) i wyślij obrazy zbudowane wcześniej
 #   --no-push   tylko zbuduj
 #   --dry-run   wypisz polecenia i nic nie wykonuj
+#   --only a,b  tylko obrazy z podanych katalogów (np. mercury-3.0,activemq; razem z --all dla pomocniczych)
 #   --bases-from host:port   obrazy bazowe pobierz przez proxy Dockera w Nexusie (BASES_FROM), np. nexus.scisoftware.local:5001
 
 set -u
@@ -22,10 +23,12 @@ here=$(cd "$(dirname "$0")" && pwd)
 root="$here/../.."
 registry="${REGISTRY:-nexus.scisoftware.local:5000}"
 bases_from="${BASES_FROM:-}"
+only=""
 all=0; build=1; push=1; dry=0
 while [ $# -gt 0 ]; do
 	case "$1" in
 	--registry) registry="$2"; shift 2 ;;
+	--only) only="$2"; shift 2 ;;
 	--all) all=1; shift ;;
 	--no-push) push=0; shift ;;
 	--no-build) build=0; shift ;;
@@ -54,7 +57,25 @@ images=("mercury-3.0|ibpm/mercury|mercury-hgdb-$server_version")
 if [ "$all" -eq 1 ]; then
 	images+=("mercury-lb|ibpm/mercury-lb|mercury-hgdb-3.0" "postgresql|ibpm/postgres|mercury-hgdb-3.0"
 		"activemq|ibpm/activemq|mercury-hgdb-3.0" "ehcache|ibpm/ehcache|mercury-hgdb-3.0"
-		"openldap|ibpm/openldap|mercury-hgdb-3.0" "poi-server|ibpm/poi-server|mercury-hgdb-3.0")
+		"poi-server|ibpm/poi-server|mercury-hgdb-3.0")
+fi
+
+
+# obrazy zewnętrzne (utrzymywane w innych repozytoriach, tu tylko pobierane i kopiowane do rejestru wewnętrznego):
+# OpenLDAP z repozytorium docker-openldap (Ubuntu). Dołączane z --all (z --only: gdy lista zawiera "external").
+external=()
+if [ "$all" -eq 1 ]; then
+	case ",$only," in ",,"|*",external,"*) external+=("scisoftware/openldap:ubuntu-24.04") ;; esac
+fi
+
+# --only katalog1,katalog2: tylko wskazane obrazy (nazwy katalogów, np. mercury-3.0,activemq); wymaga też --all dla obrazów pomocniczych
+if [ -n "$only" ]; then
+	filtered=()
+	for entry in "${images[@]}"; do
+		IFS='|' read -r dir _ _ <<< "$entry"
+		case ",$only," in *",$dir,"*) filtered+=("$entry") ;; esac
+	done
+	images=("${filtered[@]+"${filtered[@]}"}")
 fi
 
 if [ "$push" -eq 1 ] && [ "$dry" -eq 0 ]; then
@@ -80,6 +101,14 @@ if [ -n "$bases_from" ]; then
 		done
 		[ "$ok" -eq 1 ] && run docker tag "$bases_from/$src" "$base" || exit 1
 	done
+	for ext in "${external[@]+"${external[@]}"}"; do
+		ok=0
+		for attempt in 1 2 3; do
+			if run docker pull "$bases_from/$ext"; then ok=1; break; fi
+			echo "Pobranie $ext nie powiodło się (próba $attempt z 3)"
+		done
+		[ "$ok" -eq 1 ] && run docker tag "$bases_from/$ext" "$ext" || exit 1
+	done
 fi
 
 build_args=()
@@ -98,4 +127,10 @@ for entry in "${images[@]}"; do
 		run docker push "$registry/$name:$tag" || failed=1
 	fi
 done
+if [ "$push" -eq 1 ]; then
+	for ext in "${external[@]+"${external[@]}"}"; do
+		echo "== $ext (obraz zewnętrzny)"
+		run docker tag "$ext" "$registry/$ext" && run docker push "$registry/$ext" || failed=1
+	done
+fi
 exit $failed

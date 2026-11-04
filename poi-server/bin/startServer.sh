@@ -3,7 +3,7 @@
 export LANG=pl_PL.UTF-8
 export LC_ALL=pl_PL.UTF-8
 
-JAVA_HOME=/opt/java
+JAVA_HOME=${JAVA_HOME:-/opt/java}
 #export JAVA_HOME
 JAVA_CMD=$JAVA_HOME/bin/java
 export JAVA_CMD

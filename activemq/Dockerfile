@@ -1,9 +1,9 @@
-# Obraz bazowy: Eclipse Temurin 8 (JDK 8 z bieżącymi poprawkami bezpieczeństwa) na Alpine; zastępuje ringcentral/jdk:8u202 (JDK 8u202 z 2019 r.).
+# Obraz bazowy: Eclipse Temurin 8 (JDK 8 z bieżącymi poprawkami bezpieczeństwa) na RHEL UBI 9 minimal; glibc jest potrzebne, bo ActiveMQ i Terracotta używają natywnych binarek glibc. Zastępuje ringcentral/jdk:8u202 (JDK 8u202 z 2019 r.).
 # Inny obraz bazowy (np. z lokalnego rejestru): docker build --build-arg BASE_IMAGE=...
-ARG BASE_IMAGE=eclipse-temurin:8-jdk-alpine
+ARG BASE_IMAGE=eclipse-temurin:8-jdk-ubi9-minimal
 FROM ${BASE_IMAGE}
-# skrypty startowe używają bash (obraz Alpine go nie zawiera)
-RUN apk add --no-cache bash curl unzip
+# narzędzia dla skryptów startowych i pobierania pakietów (useradd i groupadd pochodzą z shadow-utils; bash i curl są w obrazie bazowym)
+RUN microdnf install -y unzip tar gzip shadow-utils procps-ng && microdnf clean all
 
 ENV ACTIVEMQ_VERSION 5.16.7
 ENV ACTIVEMQ apache-activemq-$ACTIVEMQ_VERSION
@@ -23,16 +23,15 @@ ENV MQ_USER_PASSWORD user
 
 RUN set -x && \
     mkdir -p /opt && \
-    apk --update add --virtual build-dependencies curl && \
+    echo "Pobieranie ActiveMQ" && \
     curl https://archive.apache.org/dist/activemq/$ACTIVEMQ_VERSION/$ACTIVEMQ-bin.tar.gz -o $ACTIVEMQ-bin.tar.gz
 
 RUN tar xzf $ACTIVEMQ-bin.tar.gz -C  /opt && \
     ln -s /opt/$ACTIVEMQ $ACTIVEMQ_HOME && \
-    addgroup -S activemq && adduser -S -H -G activemq -h $ACTIVEMQ_HOME activemq && \
+    groupadd -r activemq && useradd -r -M -g activemq -d $ACTIVEMQ_HOME activemq && \
     chown -R activemq:activemq /opt/$ACTIVEMQ && \
     chown -h activemq:activemq $ACTIVEMQ_HOME && \
-    apk del build-dependencies && \
-    rm -rf /var/cache/apk/*
+    rm -rf /tmp/*
 
 
 COPY conf/1_activemq.xml /opt/$ACTIVEMQ/conf/1_activemq.xml

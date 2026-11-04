@@ -14,23 +14,23 @@ CREATE UNIQUE INDEX MRC_LDAP_OAUTH_SERVICE_I on MRC_LDAP_OAUTH_SERVICE (client_i
 
 INSERT INTO public.mrc_ldap_oauth_config
 (item_id, app_id, context_pattern, client_id, client_secret, "scope")
-VALUES('001', 'mercury-ws-app', '/rest/**', 'GIUPortalClient', 'sEcrEt367GBPM', 'mrc-user,mrc-useradmin');
+VALUES('001', 'mercury-ws-app', '/rest/service/**', 'GIUPortalClient', 'sEcrEt367GBPM', 'mrc-user,mrc-useradmin,mrc-sysadmin');
 
 INSERT INTO public.mrc_ldap_oauth_config
 (item_id, app_id, context_pattern, client_id, client_secret, "scope")
-VALUES('002', 'mercury-ws-app', '/rest/**', 'GIUSoapUIClient', 'sEcrEt367GBPM', 'mrc-user,mrc-useradmin');
+VALUES('002', 'mercury-ws-app', '/rest/service/**', 'GIUSoapUIClient', 'sEcrEt367GBPM', 'mrc-user,mrc-useradmin,mrc-sysadmin');
 
 INSERT INTO public.mrc_ldap_oauth_config
 (item_id, app_id, context_pattern, client_id, client_secret, "scope")
-VALUES('003', 'mercury-ws-app', '/xml/**', 'GIUSoapUIClient', 'sEcrEt367GBPM', 'mrc-user,mrc-useradmin');
+VALUES('003', 'mercury-ws-app', '/xml/**', 'GIUSoapUIClient', 'sEcrEt367GBPM', 'mrc-user,mrc-useradmin,mrc-sysadmin');
 
 INSERT INTO public.mrc_ldap_oauth_config
 (item_id, app_id, context_pattern, client_id, client_secret, "scope")
-VALUES('004', 'mercury-gui-registry', '/rest/**', 'GIUSoapUIClient', 'sEcrEt367GBPM', 'mrc-user,mrc-useradmin');
+VALUES('004', 'mercury-gui-registry', '/rest/**', 'GIUSoapUIClient', 'sEcrEt367GBPM', 'mrc-user,mrc-useradmin,mrc-sysadmin');
 
 INSERT INTO public.mrc_ldap_oauth_config
 (item_id, app_id, context_pattern, client_id, client_secret, "scope")
-VALUES('005', 'mercury-gui-registry', '/rest/**', 'GIUPortalClient', 'sEcrEt367GBPM', 'mrc-user,mrc-useradmin');
+VALUES('005', 'mercury-gui-registry', '/rest/**', 'GIUPortalClient', 'sEcrEt367GBPM', 'mrc-user,mrc-useradmin,mrc-sysadmin');
 
 INSERT INTO public.mrc_ldap_oauth_service
 (client_id, client_secret, access_token_expiry, refresh_token_expiry, refresh_token_max, access_token_uri)
