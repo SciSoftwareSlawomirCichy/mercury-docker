@@ -17,7 +17,7 @@ ENV LANG=pl_PL.UTF-8
 ENV HGDB_NODE node1
 ENV HOST_NAME mercury-node1
 ENV HGDB_HOME /opt/mercury-3.0
-ENV HGDB_VERSION 3.0.4.14.POSTGRESQL.20261105
+ENV HGDB_VERSION 3.0.4.15.POSTGRESQL.20261105
 ENV HGDB_IS_CLUSTER false 
 ENV HGDB_ROLE MASTER
 ENV HGDB_HA_GROUP hgdbsample 
@@ -42,7 +42,7 @@ ENV EHCACHE_TERRACOTA_CONNECTION=ehcache-node1:9410/clustered
 # Źródło pakietów (Tomcat, JDK, pakiet instalacyjny): repozytorium raw w Nexusie albo hgdb.org (--build-arg PACKAGES_URL=...).
 # curl -f przerywa budowę przy błędzie HTTP (bez -f strona błędu zostałaby zapisana jako plik archiwum).
 ARG PACKAGES_URL=http://nexus.scisoftware.local:8081/repository/mercury-docker-packages
-RUN mkdir -p $HGDB_HOME/poi-data \
+RUN mkdir -p $HGDB_HOME/poi-data $HGDB_HOME/upload \
  && curl -fSL $PACKAGES_URL/apache-tomcat-${TOMCAT_VERSION}.tar.gz -o $HGDB_HOME/apache-tomcat-${TOMCAT_VERSION}.tar.gz \
  && curl -fSL $PACKAGES_URL/$JAVA_PACKAGE -o $HGDB_HOME/$JAVA_PACKAGE \
  && curl -fSL $PACKAGES_URL/mercury-install-package-${HGDB_VERSION}.zip -o $HGDB_HOME/mercury-install-package-${HGDB_VERSION}.zip

@@ -91,7 +91,10 @@ init()
 initLucene() 
 {
 	DIR=$MERCURY_HOME/lucene
-	if [ "$(ls -A $DIR)" ]; then
+	# Indeks uznajemy za zainicjowany, gdy katalog index/Case ma zawartość (po udanym -gl jest tam co najmniej plik segments_N).
+	# Samo niepuste lucene nie wystarcza: tworzą w nim pliki także inne elementy (np. LicenseKey.txt), a nieudane
+	# pierwsze uruchomienie (np. awaria mercury-cmd) zostawiałoby puste katalogi i indeks nigdy nie powstałby.
+	if [ -d "$DIR/index/Case" ] && [ "$(ls -A $DIR/index/Case)" ]; then
 		echo "Lucene index initialized."
 	else
 	    echo "Lucene index initialization START"
