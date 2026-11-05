@@ -86,6 +86,10 @@ services:
       mercury-node2:
         condition: service_healthy
     image: ${HGDB_REGISTRY:-}ibpm/mercury-lb:mercury-hgdb-3.0
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
     networks:
       - mercury-network
     build:
@@ -130,6 +134,10 @@ services:
       retries: 60
       start_period: 10s
     image: ${HGDB_REGISTRY:-}ibpm/postgres:mercury-hgdb-3.0
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
     networks:
       - mercury-network
     environment:
@@ -149,6 +157,10 @@ services:
       retries: 60
       start_period: 20s
     image: ${HGDB_REGISTRY:-}ibpm/activemq:mercury-hgdb-3.0
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
     networks:
       - mercury-network
     environment:
@@ -171,6 +183,10 @@ services:
       retries: 60
       start_period: 15s
     image: ${HGDB_REGISTRY:-}scisoftware/openldap:ubuntu-24.04
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
     networks:
       - mercury-network
     environment:
@@ -201,6 +217,10 @@ services:
     networks:
       - mercury-network
     image: ${HGDB_REGISTRY:-}ibpm/ehcache:mercury-hgdb-3.0
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
     environment:
       - HGDB_NODES=${HGDB_NODES}
       - HGDB_NODE=${HGDB_NODE_1}
@@ -215,6 +235,10 @@ services:
     networks:
       - mercury-network
     image: ${HGDB_REGISTRY:-}ibpm/ehcache:mercury-hgdb-3.0
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
     environment:
       - HGDB_NODES=${HGDB_NODES}
       - HGDB_NODE=${HGDB_NODE_2}
@@ -230,6 +254,10 @@ services:
       retries: 60
       start_period: 20s
     image: ${HGDB_REGISTRY:-}ibpm/poi-server:mercury-hgdb-3.0
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
     networks:
       - mercury-network
     environment:
@@ -254,6 +282,10 @@ services:
       retries: 60
       start_period: 20s
     image: ${HGDB_REGISTRY:-}ibpm/poi-server:mercury-hgdb-3.0
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
     networks:
       - mercury-network
     environment:
@@ -280,6 +312,10 @@ services:
     networks:
       - mercury-network
     image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.14
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
     environment:
       - HGDB_NODE=${HGDB_NODE_1}
       - HOST_NAME=mercury-node1
@@ -325,6 +361,10 @@ services:
     networks:
       - mercury-network
     image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.14
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
     environment:
       - HGDB_NODE=${HGDB_NODE_2}
       - HOST_NAME=mercury-node2
