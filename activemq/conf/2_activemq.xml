@@ -133,72 +133,20 @@
 	    <bean xmlns="http://www.springframework.org/schema/beans" class="org.apache.activemq.hooks.SpringContextHook" />
 	</shutdownHooks>
 
+	<!--
+		Komunikacja między węzłami klastra przez Virtual Topic. Aplikacja publikuje na temacie "VirtualTopic.<nazwa>",
+		a każdy węzeł czyta własną kolejkę "Consumer.<węzeł>.VirtualTopic.<nazwa>", którą broker tworzy, gdy węzeł się
+		zgłosi. Nowy węzeł nie wymaga zmiany tej konfiguracji ani restartu brokera: nazwa węzła to wartość
+		mercury.node.name. selectorAware="false": wiadomość trafia do kolejki każdego węzła, także nieaktywnego (zostaje
+		do jego powrotu); wiadomości własne węzeł pomija w aplikacji. Tematy używane przez Mercury DB:
+		mrc-pram-definition-registry-changes, mrc-type-case-registry-changes, mrc-type-param-registry-changes,
+		mrc-case-attribute-registry-changes, mrc-lucene-document-registry-changes, mrc-lucene-wakeup-registry-changes,
+		mrc-heartbeat-registry-changes.
+	-->
 	<destinationInterceptors>
 		<virtualDestinationInterceptor>
 			<virtualDestinations>
-				<!-- kolejka zmian definicji parametrów (ParameterDefiniction) -->
-				<compositeQueue name="mrc-pram-definition-registry-changes">
-					<forwardTo>
-						<queue physicalName="mrc-pram-definition-registry-changes-node1" />
-						<!-- Konfiguracja kolejnych węzłów - START  -->
-						<queue physicalName="mrc-pram-definition-registry-changes-node2" />
-						<!-- Konfiguracja kolejnych węzłów - KONIEC  -->
-					</forwardTo>
-				</compositeQueue>
-				<!-- kolejka zmian typów (TypeCase) -->
-				<compositeQueue name="mrc-type-case-registry-changes">
-					<forwardTo>
-						<queue physicalName="mrc-type-case-registry-changes-node1" />
-						<!-- Konfiguracja kolejnych węzłów - START  -->
-						<queue physicalName="mrc-type-case-registry-changes-node2" />
-						<!-- Konfiguracja kolejnych węzłów - KONIEC  -->
-					</forwardTo>
-				</compositeQueue>
-				<!-- kolejka zmian parametrów typów (TypeParam) -->
-				<compositeQueue name="mrc-type-param-registry-changes">
-					<forwardTo>
-						<queue physicalName="mrc-type-param-registry-changes-node1" />
-						<!-- Konfiguracja kolejnych węzłów - START  -->
-						<queue physicalName="mrc-type-param-registry-changes-node2" />
-						<!-- Konfiguracja kolejnych węzłów - KONIEC  -->
-					</forwardTo>
-				</compositeQueue>
-				<!-- kolejka zmian parametrów sprawy (CaseAttribute) -->
-				<compositeQueue name="mrc-case-attribute-registry-changes">
-					<forwardTo>
-						<queue physicalName="mrc-case-attribute-registry-changes-node1" />
-						<!-- Konfiguracja kolejnych węzłów - START  -->
-						<queue physicalName="mrc-case-attribute-registry-changes-node2" />
-						<!-- Konfiguracja kolejnych węzłów - KONIEC  -->
-					</forwardTo>
-				</compositeQueue>
-				<!-- kolejka zmian związanych z zaindeksowanymi dokumentami Lucene -->
-				<compositeQueue name="mrc-lucene-document-registry-changes">
-					<forwardTo>
-						<filteredDestination selector="sender &lt;&gt; 'node1'" queue="mrc-lucene-document-registry-changes-node1" />
-						<!-- Konfiguracja kolejnych węzłów - START  -->
-						<filteredDestination selector="sender &lt;&gt; 'node2'" queue="mrc-lucene-document-registry-changes-node2" />
-						<!-- Konfiguracja kolejnych węzłów - KONIEC  -->
-					</forwardTo>
-				</compositeQueue>
-				<!-- kolejka budząca sekretarza indeksu Lucene -->
-				<compositeQueue name="mrc-lucene-wakeup-registry-changes">
-					<forwardTo>
-						<filteredDestination selector="sender &lt;&gt; 'node1'" queue="mrc-lucene-wakeup-registry-changes-node1" />
-						<!-- Konfiguracja kolejnych węzłów - START  -->
-						<filteredDestination selector="sender &lt;&gt; 'node2'" queue="mrc-lucene-wakeup-registry-changes-node2" />
-						<!-- Konfiguracja kolejnych węzłów - KONIEC  -->
-					</forwardTo>
-				</compositeQueue>					
-				<!-- kolejka monitorująca życie poszczególnych node'serwerów -->
-				<compositeQueue name="mrc-heartbeat-registry-changes">
-					<forwardTo>
-						<filteredDestination selector="sender &lt;&gt; 'node1'" queue="mrc-heartbeat-registry-changes-node1" />
-						<!-- Konfiguracja kolejnych węzłów - START  -->
-						<filteredDestination selector="sender &lt;&gt; 'node2'" queue="mrc-heartbeat-registry-changes-node2" />
-						<!-- Konfiguracja kolejnych węzłów - KONIEC  -->
-					</forwardTo>
-				</compositeQueue>
+				<virtualTopic name="VirtualTopic.>" prefix="Consumer.*." selectorAware="false" />
 			</virtualDestinations>
 		</virtualDestinationInterceptor>
 	</destinationInterceptors>
