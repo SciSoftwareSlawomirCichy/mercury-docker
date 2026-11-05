@@ -279,7 +279,7 @@ services:
       start_period: 90s
     networks:
       - mercury-network
-    image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.13
+    image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.14
     environment:
       - HGDB_NODE=${HGDB_NODE_1}
       - HOST_NAME=mercury-node1
@@ -324,7 +324,7 @@ services:
       start_period: 90s
     networks:
       - mercury-network
-    image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.13
+    image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.14
     environment:
       - HGDB_NODE=${HGDB_NODE_2}
       - HOST_NAME=mercury-node2
