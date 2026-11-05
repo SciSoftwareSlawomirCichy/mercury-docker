@@ -13,7 +13,11 @@
 #   3. punkt tokenu <baza>/rest/token odpowiada (200/400/401/403; 404 i 5xx to błąd),
 #   4. w logach nie ma błędów krytycznych (InvalidServerStoreConfigurationException, NoClassDefFoundError,
 #      ClassNotFoundException, "Context initialization failed", "Initialize failed"),
-#   5. w logu Terracotty nie ma błędów zasobów (OffHeap, "Unable to allocate").
+#   5. w logu Terracotty nie ma błędów zasobów (OffHeap, "Unable to allocate"),
+#   6. kompozycje wielowęzłowe: do kolejki każdego węzła (Consumer.<węzeł>.VirtualTopic.mrc-heartbeat-registry-changes)
+#      docierają heartbeaty (wstawione i odebrane > 0; konsola ActiveMQ, obserwacja 149). Brak heartbeatów oznacza,
+#      że węzły nie widzą się nawzajem i kilka z nich ogłasza się masterem indeksu Lucene. Zmienne kompozycji bierze
+#      z .env albo z mercury-hgdb.env (kopiowanego do izolowanej kopii).
 #
 # Użycie: smoke-test.sh [--compose katalog] [--data-root katalog] [--port-offset N] [--base URL] [--wait sekundy]
 #                       [--keep] [--registry host:port]
@@ -36,7 +40,7 @@ while [ $# -gt 0 ]; do
 	--wait) wait_s="$2"; shift 2 ;;
 	--keep) keep=1; shift ;;
 	--registry) export HGDB_REGISTRY="${2%/}/"; shift 2 ;;
-	-h | --help) sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+	-h | --help) sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
 	*) echo "Nieznana opcja: $1"; exit 2 ;;
 	esac
 done
@@ -49,6 +53,8 @@ work=$(mktemp -d)
 cp -r "$compose_dir" "$work/mercury-smoke"
 cd "$work/mercury-smoke" || exit 2
 compose_file=docker-compose.yml
+# kompozycje wielowęzłowe nie mają wartości domyślnych zmiennych (mercury-hgdb.env); własny .env autora ma pierwszeństwo
+if [ ! -f .env ] && [ -f mercury-hgdb.env ]; then cp mercury-hgdb.env .env; fi
 
 # katalogi danych: device -> <data-root>/<nazwa wolumenu>
 first_device=$(sed -n 's/^ *device: *\([^ \r]*\).*/\1/p' "$compose_file" | head -1)
@@ -138,6 +144,36 @@ if [ -f "$sql" ]; then
 			-H 'Content-Type: application/json;charset=UTF-8' -d '{}')
 		[ "$scode" = "200" ] && ok "usługa REST z tokenem: 200" || fail "usługa REST z tokenem: HTTP $scode (oczekiwano 200)"
 		[ "$ncode" = "401" ] && ok "usługa REST bez tokenu: 401" || fail "usługa REST bez tokenu: HTTP $ncode (oczekiwano 401)"
+	fi
+fi
+
+# 3c. klaster: heartbeaty węzłów docierają do kolejek Virtual Topic (obserwacja 149)
+nodes=$(grep -c '^  mercury-node[0-9]*:' "$compose_file")
+if [ "$nodes" -gt 1 ]; then
+	mqport=$(docker compose port activemq 8161 2>/dev/null | sed 's/.*://')
+	mq_user=$(sed -n 's/^MQ_ADMIN_USER=//p' .env 2>/dev/null | tr -d '\r'); mq_user=${mq_user:-admin}
+	mq_pw=$(sed -n 's/^MQ_ADMIN_PASSWORD=//p' .env 2>/dev/null | tr -d '\r')
+	if [ -z "$mqport" ]; then
+		fail "nie znalazłem opublikowanego portu 8161 usługi activemq (kontrola heartbeatów węzłów)"
+	else
+		for i in $(seq 1 "$nodes"); do
+			name=$(sed -n "s/^HGDB_NODE_$i=//p" .env 2>/dev/null | tr -d '\r'); name=${name:-node$i}
+			q="Consumer.$name.VirtualTopic.mrc-heartbeat-registry-changes"
+			enq=0; deq=0
+			for _ in $(seq 1 18); do
+				stats=$(curl -s -m 10 -u "$mq_user:$mq_pw" "http://localhost:$mqport/admin/xml/queues.jsp" | tr -d '\n' \
+					| grep -o "<queue name=\"$q\">[^<]*<stats[^>]*>")
+				enq=$(echo "$stats" | sed -n 's/.*enqueueCount="\([0-9]*\)".*/\1/p'); enq=${enq:-0}
+				deq=$(echo "$stats" | sed -n 's/.*dequeueCount="\([0-9]*\)".*/\1/p'); deq=${deq:-0}
+				[ "$enq" -gt 0 ] && [ "$deq" -gt 0 ] && break
+				sleep 5
+			done
+			if [ "$enq" -gt 0 ] && [ "$deq" -gt 0 ]; then
+				ok "heartbeaty węzła $name dochodzą (kolejka $q: wstawione $enq, odebrane $deq)"
+			else
+				fail "do kolejki $q nie docierają heartbeaty (wstawione $enq, odebrane $deq): węzły nie widzą się nawzajem, a Virtual Topic nie jest skonfigurowany w ActiveMQ (zob. obserwacja 149)"
+			fi
+		done
 	fi
 fi
 
