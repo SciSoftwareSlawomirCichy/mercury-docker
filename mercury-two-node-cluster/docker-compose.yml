@@ -335,6 +335,8 @@ services:
       - POSTGRESQL_PASSWD=${HGDB_USER_PASSWORD}
       - ACTIVEMQ_TCP_CONNECTION=activemq:61616
       - SECURITY_TOKEN=${SECURITY_TOKEN}
+      - CMIS_OAUTH_CLIENT_ID=${CMIS_OAUTH_CLIENT_ID:-}
+      - CMIS_OAUTH_CLIENT_SECRET=${CMIS_OAUTH_CLIENT_SECRET:-}
       - EHCACHE_TERRACOTA_CONNECTION=ehcache-node1:9410/clustered,ehcache-node2:9410/clustered
     depends_on:
       poi-server-node1:
@@ -384,6 +386,8 @@ services:
       - POSTGRESQL_PASSWD=${HGDB_USER_PASSWORD}
       - ACTIVEMQ_TCP_CONNECTION=activemq:61616
       - SECURITY_TOKEN=${SECURITY_TOKEN}
+      - CMIS_OAUTH_CLIENT_ID=${CMIS_OAUTH_CLIENT_ID:-}
+      - CMIS_OAUTH_CLIENT_SECRET=${CMIS_OAUTH_CLIENT_SECRET:-}
       - EHCACHE_TERRACOTA_CONNECTION=ehcache-node1:9410/clustered,ehcache-node2:9410/clustered
     depends_on:
       poi-server-node2:

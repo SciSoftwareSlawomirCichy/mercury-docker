@@ -25,6 +25,8 @@ data:
   MQ_ADMIN_PASSWORD: "{{ .Values.credentials.mqAdminPassword }}"
   MQ_USER_PASSWORD: "{{ .Values.credentials.mqUserPassword }}"
   SECURITY_TOKEN: "{{ .Values.credentials.securityToken }}"
+  CMIS_OAUTH_CLIENT_ID: "{{ .Values.credentials.cmisOauthClientId }}"
+  CMIS_OAUTH_CLIENT_SECRET: "{{ .Values.credentials.cmisOauthClientSecret }}"
   # System credentials - END
   # LDAP init data - START
   LDAP_ORG_DC: "{{ .Values.ldap.orgDC }}"

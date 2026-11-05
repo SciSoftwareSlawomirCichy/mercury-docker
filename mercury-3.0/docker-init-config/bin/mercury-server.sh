@@ -55,6 +55,16 @@ init()
 	sed -i "s|HGDB_WEB_URL|${HGDB_WEB_URL}|g" $MERCURY_PROPS
 	sed -i "s|SECURITY_TOKEN|${SECURITY_TOKEN}|g" $MERCURY_PROPS
 
+	# Uwierzytelnianie CMIS (Basic): klient OAuth, w którego realmie sprawdzane są nazwa i hasło. Bez obu zmiennych Basic
+	# w CMIS zostaje wyłączone (szablon ma te wpisy w komentarzu); token Bearer działa zawsze.
+	if [ -n "${CMIS_OAUTH_CLIENT_ID:-}" ] && [ -n "${CMIS_OAUTH_CLIENT_SECRET:-}" ]; then
+		echo "Init CMIS OAuth client (${CMIS_OAUTH_CLIENT_ID})..."
+		# znaki specjalne sed (&, |, \) w wartościach trzeba poprzedzić ukośnikiem
+		cmis_esc() { printf '%s' "$1" | sed 's/[&|\\]/\\&/g'; }
+		sed -i "s|^#\?mercury.cmis.security.oauthClientId=.*|mercury.cmis.security.oauthClientId=$(cmis_esc "$CMIS_OAUTH_CLIENT_ID")|" $MERCURY_PROPS
+		sed -i "s|^#\?mercury.cmis.security.oauthClientSecret=.*|mercury.cmis.security.oauthClientSecret=$(cmis_esc "$CMIS_OAUTH_CLIENT_SECRET")|" $MERCURY_PROPS
+	fi
+
 	echo "Init context.xml..."
 	CONTEXT_FILE=$TOMCAT_HOME/conf/context.xml
 	cp -f $TOMCAT_HOME/conf/context.xml.docker-init $CONTEXT_FILE 

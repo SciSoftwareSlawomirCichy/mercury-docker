@@ -94,6 +94,16 @@ spec:
                 configMapKeyRef:
                   name: mercury-hgdb #Read from a configmap called oradb
                   key: SECURITY_TOKEN #Read the key
+            - name: CMIS_OAUTH_CLIENT_ID
+              valueFrom:
+                configMapKeyRef:
+                  name: mercury-hgdb
+                  key: CMIS_OAUTH_CLIENT_ID
+            - name: CMIS_OAUTH_CLIENT_SECRET
+              valueFrom:
+                configMapKeyRef:
+                  name: mercury-hgdb
+                  key: CMIS_OAUTH_CLIENT_SECRET
           ports:
             - containerPort: 8080
           resources: {}

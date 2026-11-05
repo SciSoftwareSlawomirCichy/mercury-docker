@@ -14,6 +14,7 @@
 #   4. w logach nie ma błędów krytycznych (InvalidServerStoreConfigurationException, NoClassDefFoundError,
 #      ClassNotFoundException, "Context initialization failed", "Initialize failed"),
 #   5. w logu Terracotty nie ma błędów zasobów (OffHeap, "Unable to allocate"),
+#   5b. gdy ustawiono CMIS_OAUTH_CLIENT_ID i CMIS_OAUTH_CLIENT_SECRET: CMIS z Basic zwraca 200, bez uwierzytelnienia 401,
 #   6. kompozycje wielowęzłowe: do kolejki każdego węzła (Consumer.<węzeł>.VirtualTopic.mrc-heartbeat-registry-changes)
 #      docierają heartbeaty (wstawione i odebrane > 0; konsola ActiveMQ, obserwacja 149). Brak heartbeatów oznacza,
 #      że węzły nie widzą się nawzajem i kilka z nich ogłasza się masterem indeksu Lucene. Zmienne kompozycji bierze
@@ -40,7 +41,7 @@ while [ $# -gt 0 ]; do
 	--wait) wait_s="$2"; shift 2 ;;
 	--keep) keep=1; shift ;;
 	--registry) export HGDB_REGISTRY="${2%/}/"; shift 2 ;;
-	-h | --help) sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+	-h | --help) sed -n '2,29p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
 	*) echo "Nieznana opcja: $1"; exit 2 ;;
 	esac
 done
@@ -145,6 +146,20 @@ if [ -f "$sql" ]; then
 		[ "$scode" = "200" ] && ok "usługa REST z tokenem: 200" || fail "usługa REST z tokenem: HTTP $scode (oczekiwano 200)"
 		[ "$ncode" = "401" ] && ok "usługa REST bez tokenu: 401" || fail "usługa REST bez tokenu: HTTP $ncode (oczekiwano 401)"
 	fi
+fi
+
+# 3b2. CMIS z uwierzytelnianiem Basic (obserwacja 152): sprawdzane tylko, gdy kompozycja dostała klienta OAuth
+# (CMIS_OAUTH_CLIENT_ID i CMIS_OAUTH_CLIENT_SECRET ze środowiska powłoki albo z .env). Bez niego Basic jest wyłączone.
+cmis_id="${CMIS_OAUTH_CLIENT_ID:-$(sed -n 's/^CMIS_OAUTH_CLIENT_ID=//p' .env 2>/dev/null | tr -d '\r')}"
+cmis_secret="${CMIS_OAUTH_CLIENT_SECRET:-$(sed -n 's/^CMIS_OAUTH_CLIENT_SECRET=//p' .env 2>/dev/null | tr -d '\r')}"
+if [ -n "$cmis_id" ] && [ -n "$cmis_secret" ]; then
+	ccode=$(curl -s -m 30 -o /dev/null -w '%{http_code}' -u "${SMOKE_USER:-admin}:${SMOKE_PASSWORD:-admin}" \
+		"${base}/browser/documents/root?cmisselector=object&succinct=true")
+	ncode=$(curl -s -m 30 -o /dev/null -w '%{http_code}' "${base}/browser/documents/root?cmisselector=object&succinct=true")
+	[ "$ccode" = "200" ] && ok "CMIS z uwierzytelnianiem Basic: 200" || fail "CMIS z uwierzytelnianiem Basic: HTTP $ccode (oczekiwano 200; sprawdź CMIS_OAUTH_CLIENT_ID i CMIS_OAUTH_CLIENT_SECRET)"
+	[ "$ncode" = "401" ] && ok "CMIS bez uwierzytelnienia: 401" || fail "CMIS bez uwierzytelnienia: HTTP $ncode (oczekiwano 401)"
+else
+	echo "POMINIĘTO: kontrola CMIS Basic (brak CMIS_OAUTH_CLIENT_ID i CMIS_OAUTH_CLIENT_SECRET)"
 fi
 
 # 3c. klaster: heartbeaty węzłów docierają do kolejek Virtual Topic (obserwacja 149)
