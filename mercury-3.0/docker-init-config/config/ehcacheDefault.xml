@@ -12,7 +12,7 @@
 	<eh:service>
 		<terracotta:cluster>
 			<terracotta:connection
-			        url="terracotta://EHCACHE_TERRACOTA_CONNECTION" />	
+			        url="terracotta://EHCACHE_TERRACOTA_CONNECTION" />
 			<terracotta:server-side-config
 				auto-create="true">
 				<terracotta:default-resource from="primary-server-resource" />
@@ -27,6 +27,7 @@
 			<eh:class>pl.slawas.common.cache.ehcache.CustomExpiryPolicy</eh:class>
 		</eh:expiry>
 		<eh:heap unit="entries">1000</eh:heap>
+		<terracotta:clustered-store consistency="strong"/>
 	</eh:cache-template>
 
 	<!-- szablon pamięci wartości słownikowych atrybutów (pamięć na definicję parametru); lokalny. Aby współdzielić w klastrze,
@@ -47,6 +48,7 @@
 			<eh:heap unit="entries">1000</eh:heap>
 			<eh:offheap unit="MB">10</eh:offheap>
 		</eh:resources>
+		<terracotta:clustered-store consistency="strong"/>
 	</eh:cache>
 
 	<eh:cache alias="default-update-timestamps-region">
@@ -66,6 +68,7 @@
 			<eh:heap unit="entries">1000</eh:heap>
 			<eh:offheap unit="MB">10</eh:offheap>
 		</eh:resources>
+		<terracotta:clustered-store consistency="strong"/>
 	</eh:cache>
 
 	<eh:cache alias="org.hibernate.cache.StandardQueryCache">
@@ -75,6 +78,280 @@
 			<eh:heap unit="entries">1000</eh:heap>
 			<eh:offheap unit="MB">10</eh:offheap>
 		</eh:resources>
+		<terracotta:clustered-store consistency="strong"/>
+	</eh:cache>
+
+	<eh:cache alias="QueryResultsManager_ExecuteSubPlanResult">
+		<eh:key-type>java.lang.String</eh:key-type>
+		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
+		<eh:expiry>
+			<!-- ustawiam na 5 minut -->
+			<eh:ttl unit="seconds">300</eh:ttl>
+		</eh:expiry>
+		<eh:resources>
+			<eh:heap unit="entries">5000</eh:heap>
+		</eh:resources>
+		<terracotta:clustered-store consistency="strong"/>
+	</eh:cache>
+	
+	<eh:cache alias="QueryResultsManager_DocDateValueHits">
+		<eh:key-type>java.lang.String</eh:key-type>
+		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
+		<eh:expiry>
+			<!-- ustawiam na 20 minut -->
+			<eh:ttl unit="seconds">1200</eh:ttl>
+		</eh:expiry>
+		<eh:resources>
+			<eh:heap unit="entries">5000</eh:heap>
+		</eh:resources>
+		<terracotta:clustered-store consistency="strong"/>
+	</eh:cache>
+	
+	<eh:cache alias="HttpResponseCache_FIND_BY_GROUP_CASE_IDS">
+		<eh:key-type>java.lang.String</eh:key-type>
+		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
+		<eh:expiry>
+			<!-- ustawiam na 2 minuty -->
+			<eh:ttl unit="seconds">120</eh:ttl>
+		</eh:expiry>
+		<eh:resources>
+			<eh:heap unit="entries">5000</eh:heap>
+		</eh:resources>
+		<terracotta:clustered-store consistency="strong"/>
+	</eh:cache>
+	
+	<eh:cache alias="HttpResponseCache_FIND_BY_ID_LIST">
+		<eh:key-type>java.lang.String</eh:key-type>
+		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
+		<eh:expiry>
+			<!-- ustawiam na 2 minuty -->
+			<eh:ttl unit="seconds">120</eh:ttl>
+		</eh:expiry>
+		<eh:resources>
+			<eh:heap unit="entries">5000</eh:heap>
+		</eh:resources>
+		<terracotta:clustered-store consistency="strong"/>
+	</eh:cache>
+	
+	<eh:cache alias="HttpResponseCache_FIND_BY_PK_PROPERTY">
+		<eh:key-type>java.lang.String</eh:key-type>
+		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
+		<eh:expiry>
+			<!-- ustawiam na 2 minuty -->
+			<eh:ttl unit="seconds">120</eh:ttl>
+		</eh:expiry>
+		<eh:resources>
+			<eh:heap unit="entries">5000</eh:heap>
+		</eh:resources>
+		<terracotta:clustered-store consistency="strong"/>
+	</eh:cache>
+		
+	<eh:cache alias="HttpResponseCache_FIND_FIRST">
+		<eh:key-type>java.lang.String</eh:key-type>
+		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
+		<eh:expiry>
+			<!-- ustawiam na 2 minuty -->
+			<eh:ttl unit="seconds">120</eh:ttl>
+		</eh:expiry>
+		<eh:resources>
+			<eh:heap unit="entries">5000</eh:heap>
+		</eh:resources>
+		<terracotta:clustered-store consistency="strong"/>
+	</eh:cache>
+		
+	<eh:cache alias="HttpResponseCache_FIND_LAST_BY_BPM_ID">
+		<eh:key-type>java.lang.String</eh:key-type>
+		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
+		<eh:expiry>
+			<!-- ustawiam na 2 minuty -->
+			<eh:ttl unit="seconds">120</eh:ttl>
+		</eh:expiry>
+		<eh:resources>
+			<eh:heap unit="entries">5000</eh:heap>
+		</eh:resources>
+		<terracotta:clustered-store consistency="strong"/>
+	</eh:cache>
+		
+	<eh:cache alias="HttpResponseCache_FIND">
+		<eh:key-type>java.lang.String</eh:key-type>
+		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
+		<eh:expiry>
+			<!-- ustawiam na 2 minuty -->
+			<eh:ttl unit="seconds">120</eh:ttl>
+		</eh:expiry>
+		<eh:resources>
+			<eh:heap unit="entries">5000</eh:heap>
+		</eh:resources>
+		<terracotta:clustered-store consistency="strong"/>
+	</eh:cache>
+		
+	<eh:cache alias="HttpResponseCache_LOAD_SUB_CASE_LIST">
+		<eh:key-type>java.lang.String</eh:key-type>
+		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
+		<eh:expiry>
+			<!-- ustawiam na 2 minuty -->
+			<eh:ttl unit="seconds">120</eh:ttl>
+		</eh:expiry>
+		<eh:resources>
+			<eh:heap unit="entries">5000</eh:heap>
+		</eh:resources>
+		<terracotta:clustered-store consistency="strong"/>
+	</eh:cache>
+		
+	<eh:cache alias="HttpResponseCache_LOAD_SUB_CASE">
+		<eh:key-type>java.lang.String</eh:key-type>
+		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
+		<eh:expiry>
+			<!-- ustawiam na 2 minuty -->
+			<eh:ttl unit="seconds">120</eh:ttl>
+		</eh:expiry>
+		<eh:resources>
+			<eh:heap unit="entries">5000</eh:heap>
+		</eh:resources>
+		<terracotta:clustered-store consistency="strong"/>
+	</eh:cache>
+		
+	<eh:cache alias="HttpResponseCache_SERACH_IN_DB">
+		<eh:key-type>java.lang.String</eh:key-type>
+		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
+		<eh:expiry>
+			<!-- ustawiam na 2 minuty -->
+			<eh:ttl unit="seconds">120</eh:ttl>
+		</eh:expiry>
+		<eh:resources>
+			<eh:heap unit="entries">5000</eh:heap>
+		</eh:resources>
+		<terracotta:clustered-store consistency="strong"/>
+	</eh:cache>
+		
+	<eh:cache alias="HttpResponseCache_SERACH_LUCENE_BY_ID">
+		<eh:key-type>java.lang.String</eh:key-type>
+		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
+		<eh:expiry>
+			<!-- ustawiam na 2 minuty -->
+			<eh:ttl unit="seconds">120</eh:ttl>
+		</eh:expiry>
+		<eh:resources>
+			<eh:heap unit="entries">5000</eh:heap>
+		</eh:resources>
+		<terracotta:clustered-store consistency="strong"/>
+	</eh:cache>
+		
+	<eh:cache alias="HttpResponseCache_SERACH_LUCENE_BY_INVENTORY_CODE">
+		<eh:key-type>java.lang.String</eh:key-type>
+		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
+		<eh:expiry>
+			<!-- ustawiam na 2 minuty -->
+			<eh:ttl unit="seconds">120</eh:ttl>
+		</eh:expiry>
+		<eh:resources>
+			<eh:heap unit="entries">5000</eh:heap>
+		</eh:resources>
+		<terracotta:clustered-store consistency="strong"/>
+	</eh:cache>
+		
+	<eh:cache alias="HttpResponseCache_SERACH_LUCENE_BY_PARAMS">
+		<eh:key-type>java.lang.String</eh:key-type>
+		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
+		<eh:expiry>
+			<!-- ustawiam na 2 minuty -->
+			<eh:ttl unit="seconds">120</eh:ttl>
+		</eh:expiry>
+		<eh:resources>
+			<eh:heap unit="entries">5000</eh:heap>
+		</eh:resources>
+		<terracotta:clustered-store consistency="strong"/>
+	</eh:cache>
+		
+	<eh:cache alias="HttpResponseCache_SERACH_LUCENE_BY_QUERY">
+		<eh:key-type>java.lang.String</eh:key-type>
+		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
+		<eh:expiry>
+			<!-- ustawiam na 2 minuty -->
+			<eh:ttl unit="seconds">120</eh:ttl>
+		</eh:expiry>
+		<eh:resources>
+			<eh:heap unit="entries">5000</eh:heap>
+		</eh:resources>
+	</eh:cache>
+
+	<eh:cache alias="HttpResponseCache_SERACH_LUCENE_WITH_QUERIES">
+		<eh:key-type>java.lang.String</eh:key-type>
+		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
+		<eh:expiry>
+			<!-- ustawiam na 2 minuty -->
+			<eh:ttl unit="seconds">120</eh:ttl>
+		</eh:expiry>
+		<eh:resources>
+			<eh:heap unit="entries">5000</eh:heap>
+		</eh:resources>
+		<terracotta:clustered-store consistency="strong"/>
+	</eh:cache>
+		
+	<eh:cache alias="HttpResponseCache_LOAD_SAMPLE_BY_TYPE_CODE">
+		<eh:key-type>java.lang.String</eh:key-type>
+		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
+		<eh:expiry>
+			<!-- ustawiam na 2 minuty -->
+			<eh:ttl unit="seconds">120</eh:ttl>
+		</eh:expiry>
+		<eh:resources>
+			<eh:heap unit="entries">5000</eh:heap>
+		</eh:resources>
+		<terracotta:clustered-store consistency="strong"/>
+	</eh:cache>
+		
+	<eh:cache alias="HttpResponseCache_LOAD_SAMPLE_BY_TYPE_NAME">
+		<eh:key-type>java.lang.String</eh:key-type>
+		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
+		<eh:expiry>
+			<!-- ustawiam na 2 minuty -->
+			<eh:ttl unit="seconds">120</eh:ttl>
+		</eh:expiry>
+		<eh:resources>
+			<eh:heap unit="entries">5000</eh:heap>
+		</eh:resources>
+		<terracotta:clustered-store consistency="strong"/>
+	</eh:cache>
+		
+	<eh:cache alias="HttpResponseCache_CS_SEARCH_BY_QUERY">
+		<eh:key-type>java.lang.String</eh:key-type>
+		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
+		<eh:expiry>
+			<!-- ustawiam na 2 minuty -->
+			<eh:ttl unit="seconds">120</eh:ttl>
+		</eh:expiry>
+		<eh:resources>
+			<eh:heap unit="entries">5000</eh:heap>
+		</eh:resources>
+		<terracotta:clustered-store consistency="strong"/>
+	</eh:cache>
+	
+		
+	<eh:cache alias="HttpResponseCache_CS_SEARCH_BY_QUERY_WITH_RESULT_TYPE">
+		<eh:key-type>java.lang.String</eh:key-type>
+		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
+		<eh:expiry>
+			<!-- ustawiam na 2 minuty -->
+			<eh:ttl unit="seconds">120</eh:ttl>
+		</eh:expiry>
+		<eh:resources>
+			<eh:heap unit="entries">5000</eh:heap>
+		</eh:resources>
+		<terracotta:clustered-store consistency="strong"/>
+	</eh:cache>
+
+	<eh:cache alias="HttpResponseCache_CS_GROUP_BY_QUERY">
+		<eh:key-type>java.lang.String</eh:key-type>
+		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
+		<eh:expiry>
+			<!-- ustawiam na 2 minuty -->
+			<eh:ttl unit="seconds">120</eh:ttl>
+		</eh:expiry>
+		<eh:resources>
+			<eh:heap unit="entries">5000</eh:heap>
+		</eh:resources>
+		<terracotta:clustered-store consistency="strong"/>
 	</eh:cache>
 
 	<eh:cache alias="CaseGlobalTransactionCache">
@@ -100,8 +377,61 @@
 			<eh:heap unit="entries">10000</eh:heap>
 			<eh:offheap unit="MB">50</eh:offheap>
 		</eh:resources>
+		<terracotta:clustered-store consistency="strong"/>
 	</eh:cache>
-	
+
+	<eh:cache alias="BQueryManager">
+		<eh:key-type>java.lang.String</eh:key-type>
+		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
+		<eh:expiry>
+			<!-- ustawiam na 5min -->
+			<eh:ttl unit="seconds">300</eh:ttl>
+		</eh:expiry>
+		<eh:resources>
+			<eh:heap unit="entries">15000</eh:heap>
+		</eh:resources>
+		<terracotta:clustered-store consistency="strong"/>
+	</eh:cache>
+
+	<eh:cache alias="MQueryManager">
+		<eh:key-type>java.lang.String</eh:key-type>
+		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
+		<eh:expiry>
+			<!-- ustawiam na 5min -->
+			<eh:ttl unit="seconds">300</eh:ttl>
+		</eh:expiry>
+		<eh:resources>
+			<eh:heap unit="entries">15000</eh:heap>
+		</eh:resources>
+		<terracotta:clustered-store consistency="strong"/>
+	</eh:cache>
+
+	<eh:cache alias="LuceneQueryManager">
+		<eh:key-type>java.lang.String</eh:key-type>
+		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
+		<eh:expiry>
+			<!-- ustawiam na 5min -->
+			<eh:ttl unit="seconds">300</eh:ttl>
+		</eh:expiry>
+		<eh:resources>
+			<eh:heap unit="entries">15000</eh:heap>
+		</eh:resources>
+		<terracotta:clustered-store consistency="strong"/>
+	</eh:cache>
+
+	<eh:cache alias="CaseMapper">
+		<eh:key-type>java.lang.String</eh:key-type>
+		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
+		<eh:expiry>
+			<!-- ustawiam na 5min -->
+			<eh:tti unit="seconds">3600</eh:tti>
+		</eh:expiry>
+		<eh:resources>
+			<eh:heap unit="entries">150000</eh:heap>
+		</eh:resources>
+		<terracotta:clustered-store consistency="strong"/>
+	</eh:cache>
+
 	<eh:cache alias="CaseMetadataCache">
 		<eh:key-type>java.lang.String</eh:key-type>
 		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
@@ -148,266 +478,26 @@
 		<eh:key-type>java.lang.String</eh:key-type>
 		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
 		<eh:expiry>
-			<!-- ustawiam na 5 minut -->
-			<eh:ttl unit="seconds">300</eh:ttl>
+			<!-- ustawiam na 5min -->
+			<eh:tti unit="seconds">3600</eh:tti>
+		</eh:expiry>
+		<eh:resources>
+			<eh:heap unit="entries">150000</eh:heap>
+		</eh:resources>
+		<terracotta:clustered-store consistency="strong"/>
+	</eh:cache>
+
+	<eh:cache alias="SystemUserCache">
+		<eh:key-type>java.lang.String</eh:key-type>
+		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
+		<eh:expiry>
+			<!-- ustawiam na 24h -->
+			<eh:ttl unit="seconds">86400</eh:ttl>
 		</eh:expiry>
 		<eh:resources>
 			<eh:heap unit="entries">15000</eh:heap>
 		</eh:resources>
+		<terracotta:clustered-store consistency="strong"/>
 	</eh:cache>
-	
-	<eh:cache alias="QueryResultsManager_ExecuteSubPlanResult">
-		<eh:key-type>java.lang.String</eh:key-type>
-		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
-		<eh:expiry>
-			<!-- ustawiam na 5 minut -->
-			<eh:ttl unit="seconds">300</eh:ttl>
-		</eh:expiry>
-		<eh:resources>
-			<eh:heap unit="entries">5000</eh:heap>
-		</eh:resources>
-	</eh:cache>
-	
-	<eh:cache alias="QueryResultsManager_DocDateValueHits">
-		<eh:key-type>java.lang.String</eh:key-type>
-		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
-		<eh:expiry>
-			<!-- ustawiam na 20 minut -->
-			<eh:ttl unit="seconds">1200</eh:ttl>
-		</eh:expiry>
-		<eh:resources>
-			<eh:heap unit="entries">5000</eh:heap>
-		</eh:resources>
-	</eh:cache>
-	
-	<eh:cache alias="HttpResponseCache_FIND_BY_GROUP_CASE_IDS">
-		<eh:key-type>java.lang.String</eh:key-type>
-		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
-		<eh:expiry>
-			<!-- ustawiam na 2 minuty -->
-			<eh:ttl unit="seconds">120</eh:ttl>
-		</eh:expiry>
-		<eh:resources>
-			<eh:heap unit="entries">5000</eh:heap>
-		</eh:resources>
-	</eh:cache>
-	
-	<eh:cache alias="HttpResponseCache_FIND_BY_ID_LIST">
-		<eh:key-type>java.lang.String</eh:key-type>
-		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
-		<eh:expiry>
-			<!-- ustawiam na 2 minuty -->
-			<eh:ttl unit="seconds">120</eh:ttl>
-		</eh:expiry>
-		<eh:resources>
-			<eh:heap unit="entries">5000</eh:heap>
-		</eh:resources>
-	</eh:cache>
-	
-	<eh:cache alias="HttpResponseCache_FIND_BY_PK_PROPERTY">
-		<eh:key-type>java.lang.String</eh:key-type>
-		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
-		<eh:expiry>
-			<!-- ustawiam na 2 minuty -->
-			<eh:ttl unit="seconds">120</eh:ttl>
-		</eh:expiry>
-		<eh:resources>
-			<eh:heap unit="entries">5000</eh:heap>
-		</eh:resources>
-	</eh:cache>
-		
-	<eh:cache alias="HttpResponseCache_FIND_FIRST">
-		<eh:key-type>java.lang.String</eh:key-type>
-		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
-		<eh:expiry>
-			<!-- ustawiam na 2 minuty -->
-			<eh:ttl unit="seconds">120</eh:ttl>
-		</eh:expiry>
-		<eh:resources>
-			<eh:heap unit="entries">5000</eh:heap>
-		</eh:resources>
-	</eh:cache>
-		
-	<eh:cache alias="HttpResponseCache_FIND_LAST_BY_BPM_ID">
-		<eh:key-type>java.lang.String</eh:key-type>
-		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
-		<eh:expiry>
-			<!-- ustawiam na 2 minuty -->
-			<eh:ttl unit="seconds">120</eh:ttl>
-		</eh:expiry>
-		<eh:resources>
-			<eh:heap unit="entries">5000</eh:heap>
-		</eh:resources>
-	</eh:cache>
-		
-	<eh:cache alias="HttpResponseCache_FIND">
-		<eh:key-type>java.lang.String</eh:key-type>
-		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
-		<eh:expiry>
-			<!-- ustawiam na 2 minuty -->
-			<eh:ttl unit="seconds">120</eh:ttl>
-		</eh:expiry>
-		<eh:resources>
-			<eh:heap unit="entries">5000</eh:heap>
-		</eh:resources>
-	</eh:cache>
-		
-	<eh:cache alias="HttpResponseCache_LOAD_SUB_CASE_LIST">
-		<eh:key-type>java.lang.String</eh:key-type>
-		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
-		<eh:expiry>
-			<!-- ustawiam na 2 minuty -->
-			<eh:ttl unit="seconds">120</eh:ttl>
-		</eh:expiry>
-		<eh:resources>
-			<eh:heap unit="entries">5000</eh:heap>
-		</eh:resources>
-	</eh:cache>
-		
-	<eh:cache alias="HttpResponseCache_LOAD_SUB_CASE">
-		<eh:key-type>java.lang.String</eh:key-type>
-		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
-		<eh:expiry>
-			<!-- ustawiam na 2 minuty -->
-			<eh:ttl unit="seconds">120</eh:ttl>
-		</eh:expiry>
-		<eh:resources>
-			<eh:heap unit="entries">5000</eh:heap>
-		</eh:resources>
-	</eh:cache>
-		
-	<eh:cache alias="HttpResponseCache_SERACH_IN_DB">
-		<eh:key-type>java.lang.String</eh:key-type>
-		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
-		<eh:expiry>
-			<!-- ustawiam na 2 minuty -->
-			<eh:ttl unit="seconds">120</eh:ttl>
-		</eh:expiry>
-		<eh:resources>
-			<eh:heap unit="entries">5000</eh:heap>
-		</eh:resources>
-	</eh:cache>
-		
-	<eh:cache alias="HttpResponseCache_SERACH_LUCENE_BY_ID">
-		<eh:key-type>java.lang.String</eh:key-type>
-		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
-		<eh:expiry>
-			<!-- ustawiam na 2 minuty -->
-			<eh:ttl unit="seconds">120</eh:ttl>
-		</eh:expiry>
-		<eh:resources>
-			<eh:heap unit="entries">5000</eh:heap>
-		</eh:resources>
-	</eh:cache>
-		
-	<eh:cache alias="HttpResponseCache_SERACH_LUCENE_BY_INVENTORY_CODE">
-		<eh:key-type>java.lang.String</eh:key-type>
-		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
-		<eh:expiry>
-			<!-- ustawiam na 2 minuty -->
-			<eh:ttl unit="seconds">120</eh:ttl>
-		</eh:expiry>
-		<eh:resources>
-			<eh:heap unit="entries">5000</eh:heap>
-		</eh:resources>
-	</eh:cache>
-		
-	<eh:cache alias="HttpResponseCache_SERACH_LUCENE_BY_PARAMS">
-		<eh:key-type>java.lang.String</eh:key-type>
-		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
-		<eh:expiry>
-			<!-- ustawiam na 2 minuty -->
-			<eh:ttl unit="seconds">120</eh:ttl>
-		</eh:expiry>
-		<eh:resources>
-			<eh:heap unit="entries">5000</eh:heap>
-		</eh:resources>
-	</eh:cache>
-		
-	<eh:cache alias="HttpResponseCache_SERACH_LUCENE_BY_QUERY">
-		<eh:key-type>java.lang.String</eh:key-type>
-		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
-		<eh:expiry>
-			<!-- ustawiam na 2 minuty -->
-			<eh:ttl unit="seconds">120</eh:ttl>
-		</eh:expiry>
-		<eh:resources>
-			<eh:heap unit="entries">5000</eh:heap>
-		</eh:resources>
-	</eh:cache>
-
-	<eh:cache alias="HttpResponseCache_SERACH_LUCENE_WITH_QUERIES">
-		<eh:key-type>java.lang.String</eh:key-type>
-		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
-		<eh:expiry>
-			<!-- ustawiam na 2 minuty -->
-			<eh:ttl unit="seconds">120</eh:ttl>
-		</eh:expiry>
-		<eh:resources>
-			<eh:heap unit="entries">5000</eh:heap>
-		</eh:resources>
-	</eh:cache>
-		
-	<eh:cache alias="HttpResponseCache_LOAD_SAMPLE_BY_TYPE_CODE">
-		<eh:key-type>java.lang.String</eh:key-type>
-		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
-		<eh:expiry>
-			<!-- ustawiam na 2 minuty -->
-			<eh:ttl unit="seconds">120</eh:ttl>
-		</eh:expiry>
-		<eh:resources>
-			<eh:heap unit="entries">5000</eh:heap>
-		</eh:resources>
-	</eh:cache>
-		
-	<eh:cache alias="HttpResponseCache_LOAD_SAMPLE_BY_TYPE_NAME">
-		<eh:key-type>java.lang.String</eh:key-type>
-		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
-		<eh:expiry>
-			<!-- ustawiam na 2 minuty -->
-			<eh:ttl unit="seconds">120</eh:ttl>
-		</eh:expiry>
-		<eh:resources>
-			<eh:heap unit="entries">5000</eh:heap>
-		</eh:resources>
-	</eh:cache>
-		
-	<eh:cache alias="HttpResponseCache_CS_SEARCH_BY_QUERY">
-		<eh:key-type>java.lang.String</eh:key-type>
-		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
-		<eh:expiry>
-			<!-- ustawiam na 2 minuty -->
-			<eh:ttl unit="seconds">120</eh:ttl>
-		</eh:expiry>
-		<eh:resources>
-			<eh:heap unit="entries">5000</eh:heap>
-		</eh:resources>
-	</eh:cache>
-	
-		
-	<eh:cache alias="HttpResponseCache_CS_SEARCH_BY_QUERY_WITH_RESULT_TYPE">
-		<eh:key-type>java.lang.String</eh:key-type>
-		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
-		<eh:expiry>
-			<!-- ustawiam na 2 minuty -->
-			<eh:ttl unit="seconds">120</eh:ttl>
-		</eh:expiry>
-		<eh:resources>
-			<eh:heap unit="entries">5000</eh:heap>
-		</eh:resources>
-	</eh:cache>
-
-	<eh:cache alias="HttpResponseCache_CS_GROUP_BY_QUERY">
-		<eh:key-type>java.lang.String</eh:key-type>
-		<eh:value-type>pl.slawas.common.cache.ehcache.Element</eh:value-type>
-		<eh:expiry>
-			<!-- ustawiam na 2 minuty -->
-			<eh:ttl unit="seconds">120</eh:ttl>
-		</eh:expiry>
-		<eh:resources>
-			<eh:heap unit="entries">5000</eh:heap>
-		</eh:resources>
-	</eh:cache>
-
 
 </eh:config>
