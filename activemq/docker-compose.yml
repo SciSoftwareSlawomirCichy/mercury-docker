@@ -15,7 +15,7 @@ volumes:
 services:
 
   activemq:
-    image: ibpm/activemq:mercury-hgdb-3.0
+    image: ${HGDB_REGISTRY:-}ibpm/activemq:mercury-hgdb-3.0
     networks:
       - activemq-network
     links:
@@ -32,7 +32,7 @@ services:
       - "18161:8161"
 
   postgres-db:
-    image: ibpm/postgres:mercury-hgdb-3.0
+    image: ${HGDB_REGISTRY:-}ibpm/postgres:mercury-hgdb-3.0
     networks:
       - activemq-network
     environment:

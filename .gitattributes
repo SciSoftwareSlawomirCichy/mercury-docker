@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Skrypty powłoki muszą mieć LF także po checkoucie na Windowsie (CRLF psuje je w kontenerze: błąd "command not found")
+*.sh text eol=lf
+*.docker-init text eol=lf

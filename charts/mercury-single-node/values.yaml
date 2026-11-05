@@ -3,7 +3,9 @@ image:
   pullSecret: docker-hub
   registry: ibpm/
   mainTag: mercury-hgdb-3.0
-  hgdbTag: mercury-hgdb-3.0.3.2.11
+  hgdbTag: mercury-hgdb-3.0.4.14
+  # OpenLDAP: utrzymywany obraz Ubuntu z repozytorium docker-openldap (zastępuje ibpm/openldap oparty na CentOS 8)
+  openldap: scisoftware/openldap:ubuntu-24.04
 
 # Image repository data - END
 

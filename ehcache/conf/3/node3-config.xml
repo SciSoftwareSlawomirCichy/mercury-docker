@@ -12,7 +12,7 @@
   <plugins>
     <config>
       <ohr:offheap-resources>
-        <ohr:resource name="primary-server-resource" unit="MB">512</ohr:resource>
+        <ohr:resource name="primary-server-resource" unit="MB">1024</ohr:resource>
         <ohr:resource name="secondary-server-resource" unit="MB">96</ohr:resource>
       </ohr:offheap-resources>
     </config>

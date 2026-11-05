@@ -1,19 +1,11 @@
-FROM centos:8
-ENV container docker
-RUN (cd /lib/systemd/system/sysinit.target.wants/; for i in *; do [ $i == \
-systemd-tmpfiles-setup.service ] || rm -f $i; done); \
-rm -f /lib/systemd/system/multi-user.target.wants/*;\
-rm -f /etc/systemd/system/*.wants/*;\
-rm -f /lib/systemd/system/local-fs.target.wants/*; \
-rm -f /lib/systemd/system/sockets.target.wants/*udev*; \
-rm -f /lib/systemd/system/sockets.target.wants/*initctl*; \
-rm -f /lib/systemd/system/basic.target.wants/*;\
-rm -f /lib/systemd/system/anaconda.target.wants/*;
+# Obraz bazowy: AlmaLinux 9 (zgodny z RHEL 9, wspierany do 2032, aktualizowany co miesiąc). CentOS 8 jest po końcu wsparcia.
+# Inny obraz bazowy (np. z lokalnego rejestru): docker build --build-arg BASE_IMAGE=...
+ARG BASE_IMAGE=almalinux:9
+FROM ${BASE_IMAGE}
 
-RUN cd /etc/yum.repos.d/ \
- && sed -i 's/mirrorlist/#mirrorlist/g' /etc/yum.repos.d/CentOS-* \
- && sed -i 's|#baseurl=http://mirror.centos.org|baseurl=http://vault.centos.org|g' /etc/yum.repos.d/CentOS-* \
- && dnf install unzip sudo net-tools -y
+RUN dnf install -y unzip sudo net-tools tar gzip hostname shadow-utils glibc-langpack-pl \
+ && dnf clean all \
+ && rm -rf /var/cache/dnf
 
 ENV LANG=pl_PL.UTF-8
 
@@ -25,7 +17,7 @@ ENV LANG=pl_PL.UTF-8
 ENV HGDB_NODE node1
 ENV HOST_NAME mercury-node1
 ENV HGDB_HOME /opt/mercury-3.0
-ENV HGDB_VERSION 3.0.3.2.11.POSTGRESQL.20221006
+ENV HGDB_VERSION 3.0.4.14.POSTGRESQL.20261105
 ENV HGDB_IS_CLUSTER false 
 ENV HGDB_ROLE MASTER
 ENV HGDB_HA_GROUP hgdbsample 
@@ -35,7 +27,7 @@ ENV HGDB_URL_PORT 8080
 
 ENV POI_SERVER_NAME poi-server-node1
 ENV TOMCAT_HOME /opt/mercury-3.0/apache-tomcat
-ENV TOMCAT_VERSION 8.5.82
+ENV TOMCAT_VERSION 9.0.123
 ENV JAVA_HOME /opt/mercury-3.0/java
 ENV JAVA_VERSION 1.8.0_202
 ENV JAVA_PACKAGE jdk-8u202-linux-x64.tar.gz
@@ -47,10 +39,13 @@ ENV ACTIVEMQ_TCP_CONNECTION="activemq:61616"
 ENV SECURITY_TOKEN=3e6769457de88565bfdeb3ba3765bec2
 ENV EHCACHE_TERRACOTA_CONNECTION=ehcache-node1:9410/clustered
 
+# Źródło pakietów (Tomcat, JDK, pakiet instalacyjny): repozytorium raw w Nexusie albo hgdb.org (--build-arg PACKAGES_URL=...).
+# curl -f przerywa budowę przy błędzie HTTP (bez -f strona błędu zostałaby zapisana jako plik archiwum).
+ARG PACKAGES_URL=http://nexus.scisoftware.local:8081/repository/mercury-docker-packages
 RUN mkdir -p $HGDB_HOME/poi-data \
- && curl https://hgdb.org/mercury-docker-packages/apache-tomcat-${TOMCAT_VERSION}.tar.gz -o $HGDB_HOME/apache-tomcat-${TOMCAT_VERSION}.tar.gz \
- && curl https://hgdb.org/mercury-docker-packages/$JAVA_PACKAGE -o $HGDB_HOME/$JAVA_PACKAGE \
- && curl https://hgdb.org/mercury-docker-packages/mercury-install-package-${HGDB_VERSION}.zip -o $HGDB_HOME/mercury-install-package-${HGDB_VERSION}.zip
+ && curl -fSL $PACKAGES_URL/apache-tomcat-${TOMCAT_VERSION}.tar.gz -o $HGDB_HOME/apache-tomcat-${TOMCAT_VERSION}.tar.gz \
+ && curl -fSL $PACKAGES_URL/$JAVA_PACKAGE -o $HGDB_HOME/$JAVA_PACKAGE \
+ && curl -fSL $PACKAGES_URL/mercury-install-package-${HGDB_VERSION}.zip -o $HGDB_HOME/mercury-install-package-${HGDB_VERSION}.zip
 ADD docker-init-config $HGDB_HOME/docker-init-config
 
 WORKDIR $HGDB_HOME

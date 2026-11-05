@@ -1,5 +1,5 @@
-# https://hub.docker.com/_/postgres
-FROM postgres:14.12
+# https://hub.docker.com/_/postgres (PostgreSQL 14 kończy wsparcie 2026-11-12; przejście na nowszą wersję główną wymaga decyzji, zob. zadanie 211)
+FROM postgres:14.24
 
 # dla tej DB kontener przy pierwszym uruchomieniu utworzy schematy
 ENV POSTGRES_DB postgres

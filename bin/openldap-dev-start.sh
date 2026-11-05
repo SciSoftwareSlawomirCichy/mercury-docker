@@ -1,26 +1,22 @@
 #!/bin/bash
-# Uruchamia przykładowy OpenLDAP (mercury-docker/openldap) do testów deweloperskich.
+# Uruchamia przykładowy OpenLDAP do testów deweloperskich. Obraz scisoftware/openldap:ubuntu-24.04 (Ubuntu, pakiet slapd
+# z dystrybucji) pochodzi z repozytorium docker-openldap; tu nie jest budowany.
 #
 # Użycie:
-#   openldap-dev-start.sh            buduje obraz, jeśli go nie ma; tworzy lub uruchamia kontener
-#   openldap-dev-start.sh --rebuild  przebudowuje obraz (--no-cache) i tworzy kontener od nowa
+#   openldap-dev-start.sh            pobiera obraz, jeśli go nie ma; tworzy lub uruchamia kontener
+#   openldap-dev-start.sh --pull     pobiera obraz ponownie i tworzy kontener od nowa (dane zostają w wolumenach)
 #   openldap-dev-start.sh --reset    usuwa kontener i wolumeny (dane LDAP) i tworzy je od nowa
 #   openldap-dev-start.sh --stop     zatrzymuje kontener (dane zostają)
 #
-# Parametry można nadpisać zmiennymi środowiskowymi (wartości domyślne pochodzą z Dockerfile i README):
+# Parametry można nadpisać zmiennymi środowiskowymi (wartości domyślne jak w obrazie i w docker-openldap):
 #   LDAP_ORG_DC, LDAP_OLC_SUFFIX, LDAP_ROOT_CN, LDAP_ROOT_PASSWD, LDAP_TECHNICAL_USER_PASSWD,
-#   LDAP_PORT (389), LDAPS_PORT (636), LDAP_CONTAINER (openldap), LDAP_IMAGE (ibpm/openldap:mercury-hgdb-3.0)
+#   LDAP_PORT (389), LDAPS_PORT (636), LDAP_CONTAINER (openldap), LDAP_IMAGE (scisoftware/openldap:ubuntu-24.04),
+#   LDAP_IMAGE_SOURCE (skąd pobrać obraz, np. nexus.scisoftware.local:5001/scisoftware/openldap:ubuntu-24.04 przez proxy
+#   Docker Hub w Nexusie; pobrany obraz dostaje tag LDAP_IMAGE)
 
 set -o pipefail
 # Git Bash na Windows nie może zamieniać ścieżek w poleceniach docker exec.
 export MSYS_NO_PATHCONV=1
-
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-LDAP_DIR="$(cd "$SCRIPT_DIR/../openldap" && pwd)"
-# Docker jest programem Windows, więc w Cygwin i Git Bash ścieżki muszą mieć postać Windows (D:/...).
-if command -v cygpath >/dev/null 2>&1; then
-	LDAP_DIR="$(cygpath -m "$LDAP_DIR")"
-fi
 
 LDAP_ORG_DC="${LDAP_ORG_DC:-sample}"
 LDAP_OLC_SUFFIX="${LDAP_OLC_SUFFIX:-dc=${LDAP_ORG_DC},dc=example,dc=com}"
@@ -31,17 +27,19 @@ LDAP_TECHNICAL_USER_PASSWD="${LDAP_TECHNICAL_USER_PASSWD:-secret}"
 LDAP_PORT="${LDAP_PORT:-389}"
 LDAPS_PORT="${LDAPS_PORT:-636}"
 CONTAINER="${LDAP_CONTAINER:-openldap}"
-IMAGE="${LDAP_IMAGE:-ibpm/openldap:mercury-hgdb-3.0}"
-VOLUME_DB="${CONTAINER}_database"
-VOLUME_CONFIG="${CONTAINER}_config"
+IMAGE="${LDAP_IMAGE:-scisoftware/openldap:ubuntu-24.04}"
+IMAGE_SOURCE="${LDAP_IMAGE_SOURCE:-$IMAGE}"
+# osobne nazwy wolumenów niż dawne ${CONTAINER}_database i ${CONTAINER}_config (inny układ katalogów w obrazie CentOS)
+VOLUME_DB="${CONTAINER}_ldap"
+VOLUME_CONFIG="${CONTAINER}_slapd-d"
 
 MODE="start"
 case "$1" in
-	--rebuild) MODE="rebuild" ;;
+	--pull | --rebuild) MODE="pull" ;;
 	--reset) MODE="reset" ;;
 	--stop) MODE="stop" ;;
 	"") ;;
-	*) echo "Nieznany parametr: $1"; sed -n '2,10p' "$0"; exit 1 ;;
+	*) echo "Nieznany parametr: $1"; sed -n '2,12p' "$0"; exit 1 ;;
 esac
 
 if ! docker info >/dev/null 2>&1; then
@@ -65,14 +63,19 @@ if [ "$MODE" = "stop" ]; then
 	exit 0
 fi
 
-if [ "$MODE" = "rebuild" ] || ! image_exists; then
-	echo "Budowanie obrazu $IMAGE (kompilacja OpenLDAP, kilka minut)..."
-	BUILD_ARGS=""
-	[ "$MODE" = "rebuild" ] && BUILD_ARGS="--no-cache"
-	if ! docker build $BUILD_ARGS -f "$LDAP_DIR/Dockerfile" -t "$IMAGE" "$LDAP_DIR"; then
-		echo "BŁĄD: budowanie obrazu nie powiodło się."
+if [ "$MODE" = "pull" ] || ! image_exists; then
+	echo "Pobieranie obrazu $IMAGE_SOURCE..."
+	pulled=0
+	for attempt in 1 2 3; do
+		# pierwsze pobranie przez proxy Nexusa bywa wolne, więc ponawiam
+		if docker pull "$IMAGE_SOURCE"; then pulled=1; break; fi
+		echo "Pobranie nie powiodło się (próba $attempt z 3)."
+	done
+	if [ "$pulled" -ne 1 ]; then
+		echo "BŁĄD: nie udało się pobrać obrazu $IMAGE_SOURCE."
 		exit 1
 	fi
+	[ "$IMAGE_SOURCE" = "$IMAGE" ] || docker tag "$IMAGE_SOURCE" "$IMAGE"
 	remove_container
 fi
 
@@ -96,8 +99,8 @@ else
 		--env LDAP_ROOT_DN="$LDAP_ROOT_DN" \
 		--env LDAP_ROOT_PASSWD="$LDAP_ROOT_PASSWD" \
 		--env LDAP_TECHNICAL_USER_PASSWD="$LDAP_TECHNICAL_USER_PASSWD" \
-		--volume "$VOLUME_DB":/var/lib/openldap \
-		--volume "$VOLUME_CONFIG":/etc/openldap/slapd.d \
+		--volume "$VOLUME_DB":/var/lib/ldap \
+		--volume "$VOLUME_CONFIG":/etc/ldap/slapd.d \
 		--detach "$IMAGE" >/dev/null || exit 1
 fi
 
