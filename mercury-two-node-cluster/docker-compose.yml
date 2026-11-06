@@ -137,6 +137,9 @@ services:
       nofile:
         soft: 65536
         hard: 65536
+    # klaster: pule JDBC węzłów (do 200 połączeń na węzeł) przekraczają domyślne 100 połączeń PostgreSQL;
+    # 400 wystarcza dla 3 węzłów (zob. workspace: docs/postgresql-max-connections-klaster.md)
+    command: ["postgres", "-c", "max_connections=400"]
     networks:
       - mercury-network
     environment:

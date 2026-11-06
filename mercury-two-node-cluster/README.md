@@ -28,6 +28,10 @@ The composition consists of the following images:
 | postgres-db-1 | ibpm/postgres:mercury-hgdb-3.0 | - |PostgreSQL Database (Backend service) |
 | openldap-1 | scisoftware/openldap:ubuntu-24.04 | - | OpenLDAP (Backend service) |
 
+## PostgreSQL connection limit
+
+The Mercury nodes keep JDBC connection pools (up to 200 connections per node, see `mercury-3.0/docker-init-config/apache-tomcat/conf/context.xml`), which exceeds the default PostgreSQL limit of 100 connections. The compose file therefore starts the `postgres-db` service with `max_connections=400` (`command: ["postgres", "-c", "max_connections=400"]`). It covers three nodes under heavy concurrent writes; with more nodes raise it (rule: number of nodes x sum of `maxTotal` of the pools, or lower `maxTotal`). Without this limit, concurrent writes on several nodes end with `FATAL: sorry, too many clients already`.
+
 ## Run compose step-by-step
 
 Sample definition of compose is in file [docker-compose.yml](docker-compose.yml).
