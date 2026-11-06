@@ -17,7 +17,7 @@ ENV LANG=pl_PL.UTF-8
 ENV HGDB_NODE node1
 ENV HOST_NAME mercury-node1
 ENV HGDB_HOME /opt/mercury-3.0
-ENV HGDB_VERSION 3.0.4.19.POSTGRESQL.20261106
+ENV HGDB_VERSION 3.0.4.20.POSTGRESQL.20261106
 ENV HGDB_IS_CLUSTER false 
 ENV HGDB_ROLE MASTER
 ENV HGDB_HA_GROUP hgdbsample 
@@ -54,6 +54,9 @@ RUN tar xzf jdk-8u202-linux-x64.tar.gz \
  && tar xzf apache-tomcat-${TOMCAT_VERSION}.tar.gz \
  && mv apache-tomcat-${TOMCAT_VERSION} apache-tomcat \
  && unzip mercury-install-package-${HGDB_VERSION}.zip \
+ && rm -f $HGDB_HOME/lib/postgresql-*.jar $HGDB_HOME/jdbcdrivers/postgresql-*.jar \
+ && cp $HGDB_HOME/docker-init-config/jdbcdrivers/postgresql-42.7.14.jar $HGDB_HOME/lib/ \
+ && cp $HGDB_HOME/docker-init-config/jdbcdrivers/postgresql-42.7.14.jar $HGDB_HOME/jdbcdrivers/ \
  && mkdir -p JNDI-Directory/jdbc \
  && mkdir -p JNDI-Directory/jms
 

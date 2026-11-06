@@ -18,12 +18,16 @@ The composition consists of the following images:
 | Name     | Image | Depends on | Component | 
 |------------|-------------|-------------|-------------|
 | mercury-1 | ibpm/mercury-lb:mercury-hgdb-3.0 | mercury-node1-1 | IBPM Mercury LoadBalancer |
-| mercury-node1-1 | ibpm/mercury:mercury-hgdb-3.0.4.19 | activemq&#8209;1<br/>poi&#8209;server&#8209;node1&#8209;1<br/>ehcache&#8209;node1&#8209;1<br/>postgres&#8209;db&#8209;1<br/>openldap&#8209;1  | IBPM Mercury (HgDB) (Single Node1) |
+| mercury-node1-1 | ibpm/mercury:mercury-hgdb-3.0.4.20 | activemq&#8209;1<br/>poi&#8209;server&#8209;node1&#8209;1<br/>ehcache&#8209;node1&#8209;1<br/>postgres&#8209;db&#8209;1<br/>openldap&#8209;1  | IBPM Mercury (HgDB) (Single Node1) |
 | poi-server-node1-1 | ibpm/poi-server:mercury-hgdb-3.0 | activemq&#8209;1 | Iron POI Excel Server (Single Node1) |
 | ehcache-node1-1 | ibpm/ehcache:mercury-hgdb-3.0 | - | Ehcache Cluster (Single Node1) |
 | activemq-1 | ibpm/activemq:mercury-hgdb-3.0 | postgres&#8209;db&#8209;1 |Apache Active MQ (Backend service) |
 | postgres-db-1 | ibpm/postgres:mercury-hgdb-3.0 | - |PostgreSQL Database (Backend service) |
 | openldap-1 | scisoftware/openldap:ubuntu-24.04 | - | OpenLDAP (Backend service) |
+
+## PostgreSQL version and upgrading existing data
+
+The PostgreSQL container of this composition is **PostgreSQL 17** (Mercury 3.0.4.20 and later; earlier releases used PostgreSQL 14). The data directory is not compatible between major versions, so an existing installation must migrate its data before the first start on the new images; see [PostgreSQL: upgrading the data](../postgresql/README.md#upgrading-the-data-from-postgresql-14) and the script `bin/postgres-migrate.sh`. A new installation needs no action.
 
 ## Run compose step-by-step
 

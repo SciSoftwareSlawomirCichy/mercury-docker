@@ -18,10 +18,10 @@ The composition consists of the following images:
 | Name     | Image | Depends on | Component | 
 |------------|-------------|-------------|-------------|
 | mercury-1 | ibpm/mercury-lb:mercury-hgdb-3.0 | mercury-node1-1<br/>mercury-node2-1 | IBPM Mercury LoadBalancer |
-| mercury-node1-1 | ibpm/mercury:mercury-hgdb-3.0.4.19 | activemq&#8209;1<br/>poi&#8209;server&#8209;node1&#8209;1<br/>ehcache&#8209;node1&#8209;1<br/>postgres&#8209;db&#8209;1<br/>openldap&#8209;1  | IBPM Mercury (HgDB) (Node1) |
+| mercury-node1-1 | ibpm/mercury:mercury-hgdb-3.0.4.20 | activemq&#8209;1<br/>poi&#8209;server&#8209;node1&#8209;1<br/>ehcache&#8209;node1&#8209;1<br/>postgres&#8209;db&#8209;1<br/>openldap&#8209;1  | IBPM Mercury (HgDB) (Node1) |
 | poi-server-node1-1 | ibpm/poi-server:mercury-hgdb-3.0 | activemq&#8209;1 | Iron POI Excel Server (Node1) |
 | ehcache-node1-1 | ibpm/ehcache:mercury-hgdb-3.0 | - | Ehcache Cluster (Node1) |
-| mercury-node2-1 | ibpm/mercury:mercury-hgdb-3.0.4.19 | activemq&#8209;1<br/>poi&#8209;server&#8209;node2&#8209;1<br/>ehcache&#8209;node2&#8209;1<br/>postgres&#8209;db&#8209;1<br/>openldap&#8209;1  | IBPM Mercury (HgDB) (Node2) |
+| mercury-node2-1 | ibpm/mercury:mercury-hgdb-3.0.4.20 | activemq&#8209;1<br/>poi&#8209;server&#8209;node2&#8209;1<br/>ehcache&#8209;node2&#8209;1<br/>postgres&#8209;db&#8209;1<br/>openldap&#8209;1  | IBPM Mercury (HgDB) (Node2) |
 | poi-server-node2-1 | ibpm/poi-server:mercury-hgdb-3.0 | activemq&#8209;1 | Iron POI Excel Server (Node2) |
 | ehcache-node2-1 | ibpm/ehcache:mercury-hgdb-3.0 | - | Ehcache Cluster (Node2) |
 | activemq-1 | ibpm/activemq:mercury-hgdb-3.0 | postgres&#8209;db&#8209;1 |Apache Active MQ (Backend service) |
@@ -31,6 +31,10 @@ The composition consists of the following images:
 ## PostgreSQL connection limit
 
 The Mercury nodes keep JDBC connection pools (up to 200 connections per node, see `mercury-3.0/docker-init-config/apache-tomcat/conf/context.xml`), which exceeds the default PostgreSQL limit of 100 connections. The compose file therefore starts the `postgres-db` service with `max_connections=400` (`command: ["postgres", "-c", "max_connections=400"]`). It covers three nodes under heavy concurrent writes; with more nodes raise it (rule: number of nodes x sum of `maxTotal` of the pools, or lower `maxTotal`). Without this limit, concurrent writes on several nodes end with `FATAL: sorry, too many clients already`.
+
+## PostgreSQL version and upgrading existing data
+
+The PostgreSQL container of this composition is **PostgreSQL 17** (Mercury 3.0.4.20 and later; earlier releases used PostgreSQL 14). The data directory is not compatible between major versions, so an existing installation must migrate its data before the first start on the new images; see [PostgreSQL: upgrading the data](../postgresql/README.md#upgrading-the-data-from-postgresql-14) and the script `bin/postgres-migrate.sh`. A new installation needs no action.
 
 ## Run compose step-by-step
 
