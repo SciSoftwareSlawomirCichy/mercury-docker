@@ -25,6 +25,10 @@ The composition consists of the following images:
 | postgres-db-1 | ibpm/postgres:mercury-hgdb-3.0 | - |PostgreSQL Database (Backend service) |
 | openldap-1 | scisoftware/openldap:ubuntu-24.04 | - | OpenLDAP (Backend service) |
 
+## PostgreSQL version and upgrading existing data
+
+The PostgreSQL container of this composition is **PostgreSQL 17** (Mercury 3.0.4.20 and later; earlier releases used PostgreSQL 14). The data directory is not compatible between major versions, so an existing installation must migrate its data before the first start on the new images; see [PostgreSQL: upgrading the data](../postgresql/README.md#upgrading-the-data-from-postgresql-14) and the script `bin/postgres-migrate.sh`. A new installation needs no action.
+
 ## Run compose step-by-step
 
 Sample definition of compose is in file [docker-compose.yml](docker-compose.yml).

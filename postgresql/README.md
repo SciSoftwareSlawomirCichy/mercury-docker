@@ -21,6 +21,48 @@ The compose of IBPM Mercury (HgDB) cluster requires that the necessary databases
 
 When initializing the database, the user ``mercury`` will be created with password defined in environment variable ``HGDB_USER_PASSWORD`` (default value ``mercury01``).
 
+## PostgreSQL version
+
+The image is based on **PostgreSQL 17** (`ARG POSTGRES_VERSION`, default `17.11`). To build the image on another version use the build argument:
+
+```
+docker build --build-arg POSTGRES_VERSION=17.11 -f Dockerfile -t ibpm/postgres:mercury-hgdb-3.0 .
+```
+
+PostgreSQL 14 (the base of the images published before Mercury 3.0.4.20) ends its community support on 2026-11-12. The JDBC drivers used by the images are PostgreSQL JDBC 42.7.14 (the server image and `mercury-cmd` in the image, Apache ActiveMQ).
+
+## Upgrading the data from PostgreSQL 14
+
+**The data directory of PostgreSQL is not compatible between major versions.** The new image started on a data directory created by PostgreSQL 14 does not start (`database files are incompatible with server`). Migrate the data **before** the first start of the composition on the new images. The script [`bin/postgres-migrate.sh`](../bin/postgres-migrate.sh) migrates a directory of data with the dump and restore method.
+
+What the script does:
+
+1. starts a temporary container of the old version on the old data directory and saves `pg_dumpall` (roles with passwords and all databases) and the number of rows of every table,
+2. moves the old data directory aside (`<directory>.pg14-<time>`, it stays for rollback),
+3. starts a temporary container of the new version (the official `postgres` image, without the initialization scripts of the product) on a new empty directory and restores the dump,
+4. compares the numbers of rows of all tables in the old and the new database and runs `vacuumdb --all --analyze-in-stages` (the dump does not carry planner statistics).
+
+Procedure for the compositions of this repository (the volume `postgres-db` is a directory of the host):
+
+1. **Back up** the directory of the data (a copy of the directory with the composition stopped is the safest backup) and note the version of the images in use.
+2. **Stop the whole composition**: `docker compose down` (no application may use the database).
+3. **Run the script** (as a user who can rename the data directory, e.g. `root` on Linux):
+   ```
+   ./bin/postgres-migrate.sh --data-dir /opt/mercury/postgres-db --backup-dir /opt/mercury/postgres-migration
+   ```
+   The script pulls `postgres:14.24` and `postgres:17.11` when they are missing (options `--old-image`, `--new-image`, `--pgdata-subdir`). The exit code `0` means that the restore had no unexpected errors and the row counts of all tables are equal.
+4. **Update the composition** to the new images (`docker compose pull`, then `docker compose up -d`). The composition keeps the same data directory.
+5. **Check** the system: a login, a read and a write through REST, `docker compose exec postgres-db psql -U postgres -c "select version()"`.
+6. **After the retention period** delete the old data directory (`<directory>.pg14-<time>`) and the dump from the backup directory.
+
+Rollback: stop the composition, delete the new data directory, move the old one back (`<directory>.pg14-<time>` to `<directory>`) and start the composition on the images of the old version.
+
+Notes:
+
+- The time of the unavailability of the system is the time of the dump and the restore, so it depends on the size of the database (a database with 145 thousand rows of the index archive and the test data takes seconds; for a database of tens of gigabytes consider `pg_upgrade --link`, which needs both versions of the binaries and is not covered by the script).
+- Lucene indexes and files of the application are not touched by the migration.
+- Kubernetes (Helm chart): the data are on a persistent volume. The same method applies: scale the database down, restore the dump into a new volume with the new version (for example in a one-off `Job`), then switch the claim of the chart. The procedure was not tested.
+
 ## Build image
 For building the image you should use docker command:
 

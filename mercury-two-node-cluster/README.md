@@ -32,6 +32,10 @@ The composition consists of the following images:
 
 The Mercury nodes keep JDBC connection pools (up to 200 connections per node, see `mercury-3.0/docker-init-config/apache-tomcat/conf/context.xml`), which exceeds the default PostgreSQL limit of 100 connections. The compose file therefore starts the `postgres-db` service with `max_connections=400` (`command: ["postgres", "-c", "max_connections=400"]`). It covers three nodes under heavy concurrent writes; with more nodes raise it (rule: number of nodes x sum of `maxTotal` of the pools, or lower `maxTotal`). Without this limit, concurrent writes on several nodes end with `FATAL: sorry, too many clients already`.
 
+## PostgreSQL version and upgrading existing data
+
+The PostgreSQL container of this composition is **PostgreSQL 17** (Mercury 3.0.4.20 and later; earlier releases used PostgreSQL 14). The data directory is not compatible between major versions, so an existing installation must migrate its data before the first start on the new images; see [PostgreSQL: upgrading the data](../postgresql/README.md#upgrading-the-data-from-postgresql-14) and the script `bin/postgres-migrate.sh`. A new installation needs no action.
+
 ## Run compose step-by-step
 
 Sample definition of compose is in file [docker-compose.yml](docker-compose.yml).

@@ -41,7 +41,7 @@ COPY conf/jetty.xml /opt/$ACTIVEMQ/conf/jetty.xml
 COPY conf/jetty-realm.properties.init /opt/$ACTIVEMQ/conf/jetty-realm.properties.init
 COPY bin/startServer.sh /opt/$ACTIVEMQ/startServer.sh
 RUN chmod a+x /opt/$ACTIVEMQ/startServer.sh
-COPY lib/postgresql-42.2.23.jar /opt/$ACTIVEMQ/lib/postgresql-42.2.23.jar
+COPY lib/postgresql-42.7.14.jar /opt/$ACTIVEMQ/lib/postgresql-42.7.14.jar
 RUN chown -R activemq:activemq /opt/$ACTIVEMQ && \
     chown -h activemq:activemq $ACTIVEMQ_HOME
 

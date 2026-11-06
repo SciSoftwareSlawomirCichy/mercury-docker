@@ -1,5 +1,8 @@
-# https://hub.docker.com/_/postgres (PostgreSQL 14 kończy wsparcie 2026-11-12; przejście na nowszą wersję główną wymaga decyzji, zob. zadanie 211)
-FROM postgres:14.24
+# https://hub.docker.com/_/postgres
+# Wersja główna PostgreSQL 17 (zadanie 232; PostgreSQL 14 kończy wsparcie 2026-11-12). Katalog danych nie jest zgodny między
+# wersjami głównymi: istniejące instalacje wymagają migracji (zob. README.md w tym katalogu).
+ARG POSTGRES_VERSION=17.11
+FROM postgres:${POSTGRES_VERSION}
 
 # dla tej DB kontener przy pierwszym uruchomieniu utworzy schematy
 ENV POSTGRES_DB postgres
