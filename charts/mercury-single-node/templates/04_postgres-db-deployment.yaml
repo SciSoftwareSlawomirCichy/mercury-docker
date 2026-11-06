@@ -26,6 +26,9 @@ spec:
       containers:
         - name: postgres-db
           image: "{{ .Values.image.registry }}postgres:{{ .Values.image.mainTag }}"
+          {{- if .Values.postgres.maxConnections }}
+          args: ["postgres", "-c", "max_connections={{ .Values.postgres.maxConnections }}"]
+          {{- end }}
           env:
             - name: HGDB_USER_PASSWORD
               valueFrom:

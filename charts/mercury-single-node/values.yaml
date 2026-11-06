@@ -3,7 +3,7 @@ image:
   pullSecret: docker-hub
   registry: ibpm/
   mainTag: mercury-hgdb-3.0
-  hgdbTag: mercury-hgdb-3.0.4.15
+  hgdbTag: mercury-hgdb-3.0.4.19
   # OpenLDAP: utrzymywany obraz Ubuntu z repozytorium docker-openldap (zastępuje ibpm/openldap oparty na CentOS 8)
   openldap: scisoftware/openldap:ubuntu-24.04
 
@@ -38,6 +38,13 @@ credentials:
   cmisOauthClientId: ""
   cmisOauthClientSecret: ""
 # System credentials - END
+
+# PostgreSQL: limit połączeń (max_connections); puste = domyślny limit PostgreSQL (100).
+# Pule JDBC jednego węzła Mercury mają łącznie do 200 połączeń (context.xml: 140 + 40 + 20), więc 200 wystarcza dla jednego
+# węzła. Dla klastra (kilka węzłów, każdy do 200 połączeń) ustaw min. 400 (zob. kompozycje dwu- i trzywęzłowa,
+# workspace: docs/postgresql-max-connections-klaster.md).
+postgres:
+  maxConnections: 200
 
 # LDAP init data - START
 ldap:
