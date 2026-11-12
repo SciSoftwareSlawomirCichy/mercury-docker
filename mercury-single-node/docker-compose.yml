@@ -114,6 +114,9 @@ services:
       nofile:
         soft: 65536
         hard: 65536
+    # pule JDBC węzła (POSTGRESQL_POOL_*_MAX_TOTAL: 140 + 40 + 20 = 200 połączeń) przekraczają domyślne 100 połączeń PostgreSQL;
+    # 250 daje zapas na ActiveMQ i połączenia administracyjne
+    command: ["postgres", "-c", "max_connections=250"]
     networks:
       - mercury-network
     environment:
