@@ -413,6 +413,9 @@ services:
       - CMIS_OAUTH_CLIENT_ID=${CMIS_OAUTH_CLIENT_ID:-}
       - CMIS_OAUTH_CLIENT_SECRET=${CMIS_OAUTH_CLIENT_SECRET:-}
       - EHCACHE_TERRACOTA_CONNECTION=ehcache-node1:9410/clustered,ehcache-node2:9410/clustered,ehcache-node3:9410/clustered
+      - POSTGRESQL_POOL_MAX_TOTAL=${POSTGRESQL_POOL_MAX_TOTAL:-85}
+      - POSTGRESQL_POOL_COMMON_MAX_TOTAL=${POSTGRESQL_POOL_COMMON_MAX_TOTAL:-25}
+      - POSTGRESQL_POOL_LDAP_MAX_TOTAL=${POSTGRESQL_POOL_LDAP_MAX_TOTAL:-15}
     depends_on:
       poi-server-node1:
         condition: service_healthy
@@ -464,6 +467,9 @@ services:
       - CMIS_OAUTH_CLIENT_ID=${CMIS_OAUTH_CLIENT_ID:-}
       - CMIS_OAUTH_CLIENT_SECRET=${CMIS_OAUTH_CLIENT_SECRET:-}
       - EHCACHE_TERRACOTA_CONNECTION=ehcache-node1:9410/clustered,ehcache-node2:9410/clustered,ehcache-node3:9410/clustered
+      - POSTGRESQL_POOL_MAX_TOTAL=${POSTGRESQL_POOL_MAX_TOTAL:-85}
+      - POSTGRESQL_POOL_COMMON_MAX_TOTAL=${POSTGRESQL_POOL_COMMON_MAX_TOTAL:-25}
+      - POSTGRESQL_POOL_LDAP_MAX_TOTAL=${POSTGRESQL_POOL_LDAP_MAX_TOTAL:-15}
     depends_on:
       poi-server-node2:
         condition: service_healthy
@@ -517,6 +523,9 @@ services:
       - CMIS_OAUTH_CLIENT_ID=${CMIS_OAUTH_CLIENT_ID:-}
       - CMIS_OAUTH_CLIENT_SECRET=${CMIS_OAUTH_CLIENT_SECRET:-}
       - EHCACHE_TERRACOTA_CONNECTION=ehcache-node1:9410/clustered,ehcache-node2:9410/clustered,ehcache-node3:9410/clustered
+      - POSTGRESQL_POOL_MAX_TOTAL=${POSTGRESQL_POOL_MAX_TOTAL:-85}
+      - POSTGRESQL_POOL_COMMON_MAX_TOTAL=${POSTGRESQL_POOL_COMMON_MAX_TOTAL:-25}
+      - POSTGRESQL_POOL_LDAP_MAX_TOTAL=${POSTGRESQL_POOL_LDAP_MAX_TOTAL:-15}
     depends_on:
       poi-server-node3:
         condition: service_healthy
