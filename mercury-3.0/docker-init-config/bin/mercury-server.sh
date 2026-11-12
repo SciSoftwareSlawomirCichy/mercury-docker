@@ -71,6 +71,14 @@ init()
 	sed -i "s|POSTGRESQL_CONNECTION|${POSTGRESQL_CONNECTION}|g" $CONTEXT_FILE
 	sed -i "s|POSTGRESQL_USER|${POSTGRESQL_USER}|g" $CONTEXT_FILE
 	sed -i "s|POSTGRESQL_PASSWD|${POSTGRESQL_PASSWD}|g" $CONTEXT_FILE
+	# limity pul JDBC (maxTotal); suma pul wszystkich węzłów nie powinna przekraczać max_connections bazy
+	for pool_var in POSTGRESQL_POOL_MAX_TOTAL POSTGRESQL_POOL_COMMON_MAX_TOTAL POSTGRESQL_POOL_LDAP_MAX_TOTAL; do
+		pool_val="${!pool_var:-}"
+		case "$pool_val" in
+			''|0|*[!0-9]*) echo "ERROR: $pool_var must be a positive integer, got '$pool_val'"; exit 1 ;;
+		esac
+		sed -i "s|$pool_var|$pool_val|g" $CONTEXT_FILE
+	done
 	sed -i "s|ACTIVEMQ_TCP_CONNECTION|${ACTIVEMQ_TCP_CONNECTION}|g" $CONTEXT_FILE
 	
 	echo "Init server.xml..."

@@ -63,6 +63,9 @@ Environment variables in composition:
 | LDAP_CONNECTION_PASSWD | mercury&#8209;node1 | Password of technical user for connection definition  between IBPM Mercury (HgDB) and LDAP. Sample: "secret" |
 | POSTGRESQL_CONNECTION | mercury&#8209;node1 | PostgreSQL database connection definition. Value by pattern: <db_host_name>:<db_port>, e.g. "postgres-db:5432" |
 | POSTGRESQL_PASSWD | mercury&#8209;node1 | password technical user for IBPM Mercury (HgDB) system |
+| POSTGRESQL_POOL_MAX_TOTAL | 140 | `maxTotal` of the main JDBC pool (`jdbc/MercuryDB`, database `mercury-db`) per node |
+| POSTGRESQL_POOL_COMMON_MAX_TOTAL | 40 | `maxTotal` of the JDBC pool of the common elements (`jdbc/MercuryDBCommon`) per node |
+| POSTGRESQL_POOL_LDAP_MAX_TOTAL | 20 | `maxTotal` of the JDBC pool of the authentication (`jdbc/MercuryLdapDBPoSql`) per node. The sum of the pools of all nodes should not exceed `max_connections` of PostgreSQL (see the page "Database connection pools" in the documentation) |
 | ACTIVEMQ_TCP_CONNECTION | mercury&#8209;node1 | Apache ActiveMQ TCP connection definition. Value by pattern: <mq_host_name>:<mq_port>, e.g. "activemq:61616"|
 | SECURITY_TOKEN | mercury&#8209;node1 | Security token for authentication SOAP requests |
 | CMIS_OAUTH_CLIENT_ID | (empty) | OAuth client (from MRC_LDAP_OAUTH_CONFIG) whose realm verifies Basic authentication in CMIS. Empty: CMIS Basic is disabled (Bearer token always works) |

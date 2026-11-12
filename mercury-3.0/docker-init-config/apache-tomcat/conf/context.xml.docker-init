@@ -29,19 +29,19 @@
 	<!-- podstawowe źródło danych -->
  	<Resource name="jdbc/MercuryDB" auth="Container" type="javax.sql.DataSource"
 		driverClassName="org.postgresql.Driver" url="jdbc:postgresql://POSTGRESQL_CONNECTION/mercury-db"
-		username="POSTGRESQL_USER" password="POSTGRESQL_PASSWD" maxTotal="140" maxIdle="100"
+		username="POSTGRESQL_USER" password="POSTGRESQL_PASSWD" maxTotal="POSTGRESQL_POOL_MAX_TOTAL" maxIdle="100"
 		minIdle="30" maxWaitMillis="1200000" defaultAutoCommit="false" />
 
 	<!-- źródło danych elementów wspólnych -->
 	<Resource name="jdbc/MercuryDBCommon" auth="Container" type="javax.sql.DataSource"
 		driverClassName="org.postgresql.Driver" url="jdbc:postgresql://POSTGRESQL_CONNECTION/mercury-common"
-		username="POSTGRESQL_USER" password="POSTGRESQL_PASSWD" maxTotal="40" maxIdle="10"
+		username="POSTGRESQL_USER" password="POSTGRESQL_PASSWD" maxTotal="POSTGRESQL_POOL_COMMON_MAX_TOTAL" maxIdle="10"
 		minIdle="5" maxWaitMillis="1200000" defaultAutoCommit="false" />
 
 	<!-- źródło danych dla mechanizmów uwierzytelniania -->
 	<Resource name="jdbc/MercuryLdapDBPoSql" auth="Container" type="javax.sql.DataSource"
 		driverClassName="org.postgresql.Driver" url="jdbc:postgresql://POSTGRESQL_CONNECTION/mercury-ldap"
-		username="POSTGRESQL_USER" password="POSTGRESQL_PASSWD" maxTotal="20" maxIdle="5"
+		username="POSTGRESQL_USER" password="POSTGRESQL_PASSWD" maxTotal="POSTGRESQL_POOL_LDAP_MAX_TOTAL" maxIdle="5"
 		minIdle="1" minEvictableIdleTimeMillis="6000" removeAbandonedOnBorrow="true"
 		removeAbandonedTimeout="60" maxWaitMillis="1200000" logAbandoned="true" />
 
