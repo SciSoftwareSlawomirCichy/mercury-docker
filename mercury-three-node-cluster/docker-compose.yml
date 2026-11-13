@@ -386,7 +386,7 @@ services:
       start_period: 90s
     networks:
       - mercury-network
-    image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.23
+    image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.24
     ulimits:
       nofile:
         soft: 65536
@@ -396,6 +396,8 @@ services:
       - HOST_NAME=mercury-node1
       - HGDB_ROLE=MASTER
       - HGDB_IS_CLUSTER=true
+      # replikacja sesji HTTP (Tomcat Cluster), żeby logowanie do GUI działało przy round-robin na load balancerze
+      - TOMCAT_CLUSTER_MEMBERS=${TOMCAT_CLUSTER_MEMBERS:-mercury-node1,mercury-node2,mercury-node3}
       - HGDB_HA_GROUP=three
       - HGDB_URL_SCHEMA=${HGDB_URL_SCHEMA}
       - HGDB_URL_HOST=${HGDB_URL_HOST}
@@ -440,7 +442,7 @@ services:
       start_period: 90s
     networks:
       - mercury-network
-    image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.23
+    image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.24
     ulimits:
       nofile:
         soft: 65536
@@ -450,6 +452,8 @@ services:
       - HOST_NAME=mercury-node2
       - HGDB_ROLE=SLAVE
       - HGDB_IS_CLUSTER=true
+      # replikacja sesji HTTP (Tomcat Cluster), żeby logowanie do GUI działało przy round-robin na load balancerze
+      - TOMCAT_CLUSTER_MEMBERS=${TOMCAT_CLUSTER_MEMBERS:-mercury-node1,mercury-node2,mercury-node3}
       - HGDB_HA_GROUP=three
       - HGDB_URL_SCHEMA=${HGDB_URL_SCHEMA}
       - HGDB_URL_HOST=${HGDB_URL_HOST}
@@ -496,7 +500,7 @@ services:
       start_period: 90s
     networks:
       - mercury-network
-    image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.23
+    image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.24
     ulimits:
       nofile:
         soft: 65536
@@ -506,6 +510,8 @@ services:
       - HOST_NAME=mercury-node3
       - HGDB_ROLE=SLAVE
       - HGDB_IS_CLUSTER=true
+      # replikacja sesji HTTP (Tomcat Cluster), żeby logowanie do GUI działało przy round-robin na load balancerze
+      - TOMCAT_CLUSTER_MEMBERS=${TOMCAT_CLUSTER_MEMBERS:-mercury-node1,mercury-node2,mercury-node3}
       - HGDB_HA_GROUP=three
       - HGDB_URL_SCHEMA=${HGDB_URL_SCHEMA}
       - HGDB_URL_HOST=${HGDB_URL_HOST}
