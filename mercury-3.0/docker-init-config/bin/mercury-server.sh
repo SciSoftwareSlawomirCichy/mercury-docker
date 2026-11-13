@@ -93,7 +93,70 @@ init()
 	sed -i "s|HGDB_URL_SCHEMA|${HGDB_URL_SCHEMA}|g" $SERVER_FILE
 	sed -i "s|HGDB_URL_HOST|${HGDB_URL_HOST}|g" $SERVER_FILE
 	sed -i "s|HGDB_URL_PORT|${HGDB_URL_PORT}|g" $SERVER_FILE
+	initTomcatCluster
 	echo "Initialized" > $TOMCAT_HOME/logs/catalina.out
+}
+
+# Tomcat Cluster (zadanie 227): replikacja sesji HTTP, żeby logowanie FORM działało przy round-robin na load balancerze.
+# Włączany zmienną TOMCAT_CLUSTER_MEMBERS (nazwy hostów wszystkich węzłów po przecinku, razem z tym węzłem, np.
+# "mercury-node1,mercury-node2,mercury-node3"); HOST_NAME musi być jedną z nich. Puste = klaster wyłączony (jeden węzeł).
+# Port replikacji: TOMCAT_CLUSTER_PORT (domyślnie 4000, między węzłami, nie publikować na hoście).
+initTomcatCluster()
+{
+	DESCRIPTORS_DIR=$TOMCAT_HOME/conf/Catalina/localhost
+	mkdir -p $DESCRIPTORS_DIR
+	# deskryptory z poprzedniego startu (kontener może być restartowany z inną konfiguracją)
+	rm -f $DESCRIPTORS_DIR/mercury-gui-registry.xml $DESCRIPTORS_DIR/mercury-ws-app.xml
+	if [ -z "${TOMCAT_CLUSTER_MEMBERS:-}" ]; then
+		echo "Tomcat Cluster: disabled (TOMCAT_CLUSTER_MEMBERS is empty)."
+		return 0
+	fi
+	echo "Init Tomcat Cluster (${TOMCAT_CLUSTER_MEMBERS})..."
+	CLUSTER_PORT="${TOMCAT_CLUSTER_PORT:-4000}"
+	case "$CLUSTER_PORT" in
+		''|0|*[!0-9]*) echo "ERROR: TOMCAT_CLUSTER_PORT must be a positive integer, got '$CLUSTER_PORT'"; exit 1 ;;
+	esac
+	# Authenticator musi być w common.loader Tomcata (jar mercury-gui-core w $HGDB_HOME/lib). Gdyby go zabrakło, Tomcat nie
+	# zgłosiłby błędu, tylko uruchomiłby aplikacje BEZ uwierzytelniania, więc przerywamy start.
+	CORE_JAR=$(ls $HGDB_HOME/lib/mercury-gui-core-*.jar 2>/dev/null | head -1)
+	if [ -z "$CORE_JAR" ] || ! unzip -l "$CORE_JAR" | grep -q "org/mercury/gui/auth/ClusterFormAuthenticator.class"; then
+		echo "ERROR: ClusterFormAuthenticator not found in $HGDB_HOME/lib/mercury-gui-core-*.jar (requires mercury 3.0.4.24 or later)."
+		exit 1
+	fi
+	LOCAL_ID=""
+	OTHER_MEMBERS_FILE=$(mktemp)
+	INDEX=0
+	for member in $(echo "$TOMCAT_CLUSTER_MEMBERS" | tr ',' ' '); do
+		INDEX=$(expr $INDEX + 1)
+		case "$member" in
+			*[!A-Za-z0-9._-]*) echo "ERROR: invalid host name '$member' in TOMCAT_CLUSTER_MEMBERS"; exit 1 ;;
+		esac
+		UNIQUE_ID=$(printf '{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,%d}' $INDEX)
+		if [ "$member" = "$HOST_NAME" ]; then
+			LOCAL_ID="$UNIQUE_ID"
+		else
+			echo "          <Member className=\"org.apache.catalina.tribes.membership.StaticMember\" host=\"$member\" port=\"$CLUSTER_PORT\" uniqueId=\"$UNIQUE_ID\"/>" >> $OTHER_MEMBERS_FILE
+		fi
+	done
+	if [ -z "$LOCAL_ID" ]; then
+		echo "ERROR: HOST_NAME='$HOST_NAME' is not on the TOMCAT_CLUSTER_MEMBERS list ($TOMCAT_CLUSTER_MEMBERS)."
+		exit 1
+	fi
+	CLUSTER_FILE=$(mktemp)
+	cp -f $TOMCAT_HOME/conf/cluster.xml.docker-init $CLUSTER_FILE
+	sed -i "s|TOMCAT_CLUSTER_LOCAL_ID|${LOCAL_ID}|g; s|TOMCAT_CLUSTER_PORT|${CLUSTER_PORT}|g" $CLUSTER_FILE
+	sed -i -e "/TOMCAT_CLUSTER_OTHER_MEMBERS/{r $OTHER_MEMBERS_FILE" -e "d}" $CLUSTER_FILE
+	sed -i "/<Engine name=\"Catalina\" defaultHost=\"localhost\">/r $CLUSTER_FILE" $SERVER_FILE
+	rm -f $OTHER_MEMBERS_FILE $CLUSTER_FILE
+	if [ "$(grep -c StaticMembershipService $SERVER_FILE)" != "1" ]; then
+		echo "ERROR: could not insert the Cluster element into $SERVER_FILE."
+		exit 1
+	fi
+	# aplikacje z logowaniem FORM: authenticator i strona startowa po zalogowaniu
+	for app in "mercury-gui-registry|/registry/mercury-registry" "mercury-ws-app|/swagger-ui/types.html"; do
+		cp -f $TOMCAT_HOME/conf/context-form-cluster.xml.docker-init $DESCRIPTORS_DIR/${app%%|*}.xml
+		sed -i "s|LANDING_PAGE|${app##*|}|g" $DESCRIPTORS_DIR/${app%%|*}.xml
+	done
 }
 
 initLucene() 

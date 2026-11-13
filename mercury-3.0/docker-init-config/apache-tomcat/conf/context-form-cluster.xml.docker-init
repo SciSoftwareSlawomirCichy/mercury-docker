@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Deskryptor kontekstu aplikacji z logowaniem FORM w klastrze Tomcata (zadanie 227). Generowany przez mercury-server.sh
+     (initTomcatCluster) do conf/Catalina/localhost/<aplikacja>.xml, tylko gdy ustawiono TOMCAT_CLUSTER_MEMBERS.
+     ClusterFormAuthenticator (mercury-gui-core, common.loader Tomcata) zastępuje standardowy FormAuthenticator;
+     landingPage: strona, na którą wraca użytkownik po zalogowaniu (zapisane żądanie nie jest replikowane). -->
+<Context>
+  <Valve className="org.mercury.gui.auth.ClusterFormAuthenticator" landingPage="LANDING_PAGE"/>
+</Context>

@@ -160,8 +160,9 @@ services:
       nofile:
         soft: 65536
         hard: 65536
-    # klaster: pule JDBC węzłów (do 200 połączeń na węzeł) przekraczają domyślne 100 połączeń PostgreSQL;
-    # 400 wystarcza dla 3 węzłów (zob. workspace: docs/postgresql-max-connections-klaster.md)
+    # klaster: pule JDBC węzłów (POSTGRESQL_POOL_*_MAX_TOTAL, 85 + 25 + 15 = 125 połączeń na węzeł, razem 375 dla 3 węzłów)
+    # przekraczają domyślne 100 połączeń PostgreSQL; 400 daje zapas na ActiveMQ i połączenia administracyjne
+    # (zob. workspace: docs/postgresql-max-connections-klaster.md)
     command: ["postgres", "-c", "max_connections=400"]
     networks:
       - mercury-network
@@ -385,7 +386,7 @@ services:
       start_period: 90s
     networks:
       - mercury-network
-    image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.23
+    image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.25
     ulimits:
       nofile:
         soft: 65536
@@ -395,6 +396,8 @@ services:
       - HOST_NAME=mercury-node1
       - HGDB_ROLE=MASTER
       - HGDB_IS_CLUSTER=true
+      # replikacja sesji HTTP (Tomcat Cluster), żeby logowanie do GUI działało przy round-robin na load balancerze
+      - TOMCAT_CLUSTER_MEMBERS=${TOMCAT_CLUSTER_MEMBERS:-mercury-node1,mercury-node2,mercury-node3}
       - HGDB_HA_GROUP=three
       - HGDB_URL_SCHEMA=${HGDB_URL_SCHEMA}
       - HGDB_URL_HOST=${HGDB_URL_HOST}
@@ -439,7 +442,7 @@ services:
       start_period: 90s
     networks:
       - mercury-network
-    image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.23
+    image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.25
     ulimits:
       nofile:
         soft: 65536
@@ -449,6 +452,8 @@ services:
       - HOST_NAME=mercury-node2
       - HGDB_ROLE=SLAVE
       - HGDB_IS_CLUSTER=true
+      # replikacja sesji HTTP (Tomcat Cluster), żeby logowanie do GUI działało przy round-robin na load balancerze
+      - TOMCAT_CLUSTER_MEMBERS=${TOMCAT_CLUSTER_MEMBERS:-mercury-node1,mercury-node2,mercury-node3}
       - HGDB_HA_GROUP=three
       - HGDB_URL_SCHEMA=${HGDB_URL_SCHEMA}
       - HGDB_URL_HOST=${HGDB_URL_HOST}
@@ -495,7 +500,7 @@ services:
       start_period: 90s
     networks:
       - mercury-network
-    image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.23
+    image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.25
     ulimits:
       nofile:
         soft: 65536
@@ -505,6 +510,8 @@ services:
       - HOST_NAME=mercury-node3
       - HGDB_ROLE=SLAVE
       - HGDB_IS_CLUSTER=true
+      # replikacja sesji HTTP (Tomcat Cluster), żeby logowanie do GUI działało przy round-robin na load balancerze
+      - TOMCAT_CLUSTER_MEMBERS=${TOMCAT_CLUSTER_MEMBERS:-mercury-node1,mercury-node2,mercury-node3}
       - HGDB_HA_GROUP=three
       - HGDB_URL_SCHEMA=${HGDB_URL_SCHEMA}
       - HGDB_URL_HOST=${HGDB_URL_HOST}

@@ -17,9 +17,9 @@ The image defined in this project is a part of docker composes:
 For building the image you should use docker command:
 
 ```
-docker build -f Dockerfile --no-cache -t ibpm/mercury:mercury-hgdb-3.0.4.23 .
+docker build -f Dockerfile --no-cache -t ibpm/mercury:mercury-hgdb-3.0.4.25 .
 ```
-where ``mercury-hgdb-3.0.4.23`` tag name is required by compositions (see composes definitions).
+where ``mercury-hgdb-3.0.4.25`` tag name is required by compositions (see composes definitions).
 
 ## Run compose
 Launching the container is possible only within the compose together with:
@@ -66,6 +66,8 @@ Environment variables in composition:
 | POSTGRESQL_POOL_MAX_TOTAL | 140 | `maxTotal` of the main JDBC pool (`jdbc/MercuryDB`, database `mercury-db`) per node |
 | POSTGRESQL_POOL_COMMON_MAX_TOTAL | 40 | `maxTotal` of the JDBC pool of the common elements (`jdbc/MercuryDBCommon`) per node |
 | POSTGRESQL_POOL_LDAP_MAX_TOTAL | 20 | `maxTotal` of the JDBC pool of the authentication (`jdbc/MercuryLdapDBPoSql`) per node. The sum of the pools of all nodes should not exceed `max_connections` of PostgreSQL (see the page "Database connection pools" in the documentation) |
+| TOMCAT_CLUSTER_MEMBERS | (empty) | Host names of **all** nodes of the cluster separated by commas, including this node (e.g. "mercury&#8209;node1,mercury&#8209;node2,mercury&#8209;node3"); `HOST_NAME` must be on the list. Enables the Tomcat Cluster (replication of HTTP sessions), so that the login to GUI (FORM) works behind a load balancer with round-robin. Empty: disabled (a single node) |
+| TOMCAT_CLUSTER_PORT | 4000 | Port of the replication of sessions between the nodes (do not publish it on the host) |
 | ACTIVEMQ_TCP_CONNECTION | mercury&#8209;node1 | Apache ActiveMQ TCP connection definition. Value by pattern: <mq_host_name>:<mq_port>, e.g. "activemq:61616"|
 | SECURITY_TOKEN | mercury&#8209;node1 | Security token for authentication SOAP requests |
 | CMIS_OAUTH_CLIENT_ID | (empty) | OAuth client (from MRC_LDAP_OAUTH_CONFIG) whose realm verifies Basic authentication in CMIS. Empty: CMIS Basic is disabled (Bearer token always works) |
