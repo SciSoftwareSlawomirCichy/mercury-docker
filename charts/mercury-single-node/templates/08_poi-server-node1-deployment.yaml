@@ -23,6 +23,8 @@ spec:
       hostname: poi-server-node1
       imagePullSecrets:
         - name: "{{ .Values.image.pullSecret }}"
+      initContainers:
+        {{- include "mercury.waitFor" (dict "image" (printf "%spoi-server:%s" .Values.image.registry .Values.image.mainTag) "targets" (list "activemq:61616" "ehcache-node1:9410" "openldap:389")) | nindent 8 }}
       containers:
         - name: poi-server-node1
           image: "{{ .Values.image.registry }}poi-server:{{ .Values.image.mainTag }}"
@@ -34,7 +36,8 @@ spec:
                   key: HGDB_NODE #Read the key
           ports:
             - containerPort: 10090
-          resources: {}
+          resources:
+            {{- toYaml .Values.resources.poiServer | nindent 12 }}
           volumeMounts:
             - name: mercurysinglenode-poi-server 
               mountPath: /opt/poi-server/data

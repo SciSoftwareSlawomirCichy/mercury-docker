@@ -74,7 +74,8 @@ spec:
           ports:
             - containerPort: 80
             - containerPort: 443
-          resources: {}
+          resources:
+            {{- toYaml .Values.resources.mercuryLb | nindent 12 }}
           securityContext:
             capabilities:
               add:

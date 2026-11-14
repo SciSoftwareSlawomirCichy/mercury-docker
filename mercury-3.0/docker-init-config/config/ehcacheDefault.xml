@@ -58,7 +58,7 @@
 			<eh:heap unit="entries">1000</eh:heap>
 			<terracotta:clustered-dedicated unit="MB">4</terracotta:clustered-dedicated>
 		</eh:resources>
-		<terracotta:clustered-store consistency="strong"/>
+		<terracotta:clustered-store consistency="eventual"/>
 	</eh:cache>
 
 	<eh:cache alias="default-query-results-region">
