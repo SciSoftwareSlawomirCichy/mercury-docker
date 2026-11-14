@@ -10,6 +10,11 @@
   -->
 
   <plugins>
+    <service xmlns:lease="http://www.terracotta.org/service/lease">
+      <lease:connection-leasing>
+        <lease:lease-length unit="seconds">20</lease:lease-length>
+      </lease:connection-leasing>
+    </service>
     <config>
       <ohr:offheap-resources>
         <ohr:resource name="primary-server-resource" unit="MB">1024</ohr:resource>
