@@ -44,7 +44,8 @@ spec:
                   key: POSTGRES_PASSWORD #Read the key 
           ports:
             - containerPort: 5432
-          resources: {}
+          resources:
+            {{- toYaml .Values.resources.postgresDb | nindent 12 }}
           volumeMounts:
             - name: mercurysinglenode-postgres-db
               mountPath: /var/lib/postgresql/data

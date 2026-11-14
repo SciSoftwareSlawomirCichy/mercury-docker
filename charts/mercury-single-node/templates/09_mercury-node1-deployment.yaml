@@ -23,6 +23,8 @@ spec:
       hostname: mercury-node1
       imagePullSecrets:
         - name: "{{ .Values.image.pullSecret }}"
+      initContainers:
+        {{- include "mercury.waitFor" (dict "image" (printf "%smercury:%s" .Values.image.registry .Values.image.hgdbTag) "targets" (list "postgres-db:5432" "activemq:61616" "ehcache-node1:9410" "openldap:389" "poi-server-node1:10090")) | nindent 8 }}
       containers:
         - name: mercury-node1
           image: "{{ .Values.image.registry }}mercury:{{ .Values.image.hgdbTag }}"
@@ -106,7 +108,8 @@ spec:
                   key: CMIS_OAUTH_CLIENT_SECRET
           ports:
             - containerPort: 8080
-          resources: {}
+          resources:
+            {{- toYaml .Values.resources.mercuryNode | nindent 12 }}
           volumeMounts:
             - name: mercurysinglenode-poi-server
               mountPath: /opt/mercury-3.0/poi-data

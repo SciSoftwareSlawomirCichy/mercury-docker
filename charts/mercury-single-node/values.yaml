@@ -46,6 +46,26 @@ credentials:
 postgres:
   maxConnections: 200
 
+# Zasoby pamięci (requests) kontenerów. Wartości wg pomiaru na Kubernetesie (2026-11-14, jeden węzeł Mercury):
+# mercury-node1 (JVM -Xmx4098m) zajmuje ok. 3,9 GB, pozostałe pody razem ok. 1,2 GB. Bez requests scheduler potrafił upakować
+# kilka podów na jednym workerze (5,4 GB), a węzeł Mercury był zabijany przez OOM (OOMKilled). Limitów (limits) nie ustawiamy celowo:
+# limit zabiłby JVM przy skoku pamięci. Puste `{}` wyłącza requests dla danego komponentu.
+resources:
+  postgresDb:
+    requests: {memory: 256Mi}
+  openldap:
+    requests: {memory: 64Mi}
+  ehcache:
+    requests: {memory: 640Mi}
+  activemq:
+    requests: {memory: 512Mi}
+  poiServer:
+    requests: {memory: 128Mi}
+  mercuryNode:
+    requests: {memory: 4Gi}
+  mercuryLb:
+    requests: {memory: 32Mi}
+
 # LDAP init data - START
 ldap:
   orgDC: scisoftware

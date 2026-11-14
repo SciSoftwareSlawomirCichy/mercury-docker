@@ -65,7 +65,8 @@ spec:
           ports:
             - containerPort: 389
             - containerPort: 636
-          resources: {}
+          resources:
+            {{- toYaml .Values.resources.openldap | nindent 12 }}
           volumeMounts:
             - name: mercurysinglenode-openldap
               mountPath: /var/lib/ldap

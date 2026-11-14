@@ -39,7 +39,8 @@ spec:
           ports:
             - containerPort: 9410
             - containerPort: 9430                  
-          resources: {}
+          resources:
+            {{- toYaml .Values.resources.ehcache | nindent 12 }}
       restartPolicy: Always
 status: {}
 ---
