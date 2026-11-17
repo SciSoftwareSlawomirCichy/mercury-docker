@@ -46,25 +46,62 @@ credentials:
 postgres:
   maxConnections: 200
 
-# Zasoby pamięci (requests) kontenerów. Wartości wg pomiaru na Kubernetesie (2026-11-14, jeden węzeł Mercury):
-# mercury-node1 (JVM -Xmx4098m) zajmuje ok. 3,9 GB, pozostałe pody razem ok. 1,2 GB. Bez requests scheduler potrafił upakować
-# kilka podów na jednym workerze (5,4 GB), a węzeł Mercury był zabijany przez OOM (OOMKilled). Limitów (limits) nie ustawiamy celowo:
-# limit zabiłby JVM przy skoku pamięci. Puste `{}` wyłącza requests dla danego komponentu.
+# Zasoby pamięci kontenerów (requests i limits). Przyjęte założenie: dwa węzły robocze po 8 GB RAM (ok. 7,1 GiB do
+# przydziału); dla mniejszych węzłów trzeba zmniejszyć wartości i -Xmx w obrazie (mercury-3.0: -Xmx4098m).
+#
+# Pomiar na Kubernetesie (2026-11-14 i 2026-11-17): mercury-node1 po załadowaniu ok. 67 000 spraw zajmował 3,8 GiB (JVM
+# -Xms1536m -Xmx4098m, G1), ehcache (Terracotta: -Xmx2049m i 1024 MB pamięci poza stertą) 0,65 GiB, ActiveMQ 0,55 GiB,
+# PostgreSQL 0,43 GiB, serwer POI 0,14 GiB. Przy ładowaniu 200 000 spraw węzeł Mercury został zabity przez OOM
+# (OOMKilled) na węźle roboczym 6,4 GB, gdzie obok niego działały PostgreSQL i ehcache.
+#
+# requests decydują o rozmieszczeniu podów, limits chronią sąsiadów: kontener, który przekroczy limit, jest zabijany sam,
+# a nie przypadkowy pod na przeciążonym węźle. Limit Mercury = Xmx + ok. 1,9 GiB na pamięć spoza sterty (metaspace, wątki,
+# bufory bezpośrednie, odwzorowane pliki indeksu Lucene).
+# Puste `{}` wyłącza zasoby dla danego komponentu.
 resources:
   postgresDb:
-    requests: {memory: 256Mi}
+    requests: {memory: 1Gi}
+    limits: {memory: 1536Mi}
   openldap:
     requests: {memory: 64Mi}
+    limits: {memory: 256Mi}
   ehcache:
-    requests: {memory: 640Mi}
+    requests: {memory: 1536Mi}
+    limits: {memory: 3Gi}
   activemq:
-    requests: {memory: 512Mi}
+    requests: {memory: 768Mi}
+    limits: {memory: 1536Mi}
   poiServer:
-    requests: {memory: 128Mi}
+    requests: {memory: 768Mi}
+    limits: {memory: 2Gi}
   mercuryNode:
-    requests: {memory: 4Gi}
+    requests: {memory: 5Gi}
+    limits: {memory: 6Gi}
   mercuryLb:
     requests: {memory: 32Mi}
+    limits: {memory: 128Mi}
+
+# Opcje JVM przekazywane przez zmienną JAVA_TOOL_OPTIONS. Serwer POI nie ma w obrazie ustawionego -Xmx, a JVM z limitem
+# pamięci przyjmuje domyślnie 25% limitu na stertę (512 MiB dla 2 GiB), co nie wystarcza na eksport 200 000 wierszy
+# (zapis trzyma wszystkie wiersze w pamięci, ok. 640 MB). W Javie 8 wartość procentowa musi mieć część dziesiętną (65.0).
+# Wartość pusta: bez zmiennej.
+javaOptions:
+  poiServer: "-XX:MaxRAMPercentage=65.0"
+
+# Rozmieszczenie podów (affinity). Domyślnie węzeł Mercury unika węzła roboczego, na którym działają PostgreSQL i ehcache
+# (preferencja, nie wymóg), bo to właśnie oni razem z Mercury wyczerpali pamięć węzła. Puste `{}` wyłącza.
+affinity:
+  mercuryNode:
+    podAntiAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          podAffinityTerm:
+            topologyKey: kubernetes.io/hostname
+            labelSelector:
+              matchExpressions:
+                - key: io.kompose.service
+                  operator: In
+                  values: [postgres-db, ehcache-node1]
 
 # LDAP init data - START
 ldap:

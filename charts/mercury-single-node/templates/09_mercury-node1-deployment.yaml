@@ -23,6 +23,10 @@ spec:
       hostname: mercury-node1
       imagePullSecrets:
         - name: "{{ .Values.image.pullSecret }}"
+      {{- with .Values.affinity.mercuryNode }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       initContainers:
         {{- include "mercury.waitFor" (dict "image" (printf "%smercury:%s" .Values.image.registry .Values.image.hgdbTag) "targets" (list "postgres-db:5432" "activemq:61616" "ehcache-node1:9410" "openldap:389" "poi-server-node1:10090")) | nindent 8 }}
       containers:

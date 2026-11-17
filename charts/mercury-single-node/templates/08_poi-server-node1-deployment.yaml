@@ -34,6 +34,10 @@ spec:
                 configMapKeyRef:
                   name: mercury-hgdb #Read from a configmap called oradb
                   key: HGDB_NODE #Read the key
+            {{- with .Values.javaOptions.poiServer }}
+            - name: JAVA_TOOL_OPTIONS
+              value: {{ . | quote }}
+            {{- end }}
           ports:
             - containerPort: 10090
           resources:
