@@ -153,7 +153,7 @@ initTomcatCluster()
 		exit 1
 	fi
 	# aplikacje z logowaniem FORM: authenticator i strona startowa po zalogowaniu
-	for app in "mercury-gui-registry|/registry/mercury-registry" "mercury-ws-app|/swagger-ui/types.html"; do
+	for app in "mercury-gui-registry|/registry/mercury-registry" "mercury-ws-app|/"; do
 		cp -f $TOMCAT_HOME/conf/context-form-cluster.xml.docker-init $DESCRIPTORS_DIR/${app%%|*}.xml
 		sed -i "s|LANDING_PAGE|${app##*|}|g" $DESCRIPTORS_DIR/${app%%|*}.xml
 	done
