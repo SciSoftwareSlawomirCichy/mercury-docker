@@ -11,6 +11,36 @@ The image defined in this project is a part of docker composes:
 - [mercury-two-node-cluster](../mercury-two-node-cluster) - compose of two-nodes cluster of IBPM Mercury (HgDB).
 - [mercury-three-node-cluster](../mercury-three-node-cluster) - compose of three-nodes cluster of IBPM Mercury (HgDB).
 
+## Pinning a request to one node (`n=<node>`)
+
+By default Nginx balances the traffic (round robin) between all nodes, so successive requests of one browser reach different nodes. That is
+fine for the services, but not for the pages that describe **one node**: the administration pages (logger levels, index secretaries, Lucene
+queries monitor) show the state of the node that answered, and a change of a logger level applies to that node only.
+
+Every configuration (`1_mercury.conf`, `2_mercury.conf`, `3_mercury.conf`) therefore defines, besides the group `cluster_hgdb`, one upstream
+per node (`cluster_hgdb_node1`, ...) and routes the request by the parameter `n`:
+
+| Request | Effect |
+| :--- | :--- |
+| `https://<host>:1443/mercury-ws-app/?n=node2` | the request goes to `node2` and the cookie `hgdb_node=node2` is set (`Secure`, `HttpOnly`, `SameSite=Lax`), so all following requests of the browser (pages, AJAX calls of the pages, REST) go to `node2` too |
+| `...?n=node3` | switches to another node (the parameter has priority over the cookie) |
+| `...?n=auto` (or `n=all`) | deletes the cookie and goes back to the load balancing |
+| no parameter | the cookie decides; without the cookie the traffic is balanced |
+
+Only the node names of the given configuration are accepted (`node1` in the single-node, `node1`-`node2` in the two-node and `node1`-`node3`
+in the three-node configuration). Any other value of the parameter or of the cookie is ignored (the traffic is balanced). The node pinned for a
+browser is not a security feature: every client can choose a node.
+
+### Upgrading an existing installation
+
+The container creates its configuration (`conf.d/mercury.conf`, certificates) **only when the `nginx-conf` volume is empty** (the log says
+`Alredy configured...` otherwise). A new image on an existing volume (Docker volume, or the persistent volume claim
+`mercurysinglenode-nginx-conf` of the Helm chart) therefore keeps the old configuration, and the `n=<node>` parameter does not work. Choose one:
+
+- empty the `nginx-conf` volume and restart the container (the configuration and the self-signed certificates are generated again), or
+- replace the file by hand: copy `docker-init-config/conf/<N>_mercury.conf` (N = the number of nodes) to `conf.d/mercury.conf` of the volume,
+  replace the words `SERVER_NAME`, `DOMAIN_NAME` and `HTTPS_PORT` by the values of the installation and restart the container.
+
 ## Build image
 For building the image you should use docker command:
 
