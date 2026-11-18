@@ -18,7 +18,7 @@ The chart sets memory `requests` and `limits` for every container (`values.yaml`
 | :--- | :--- | :--- | :--- |
 | `mercury-node1` | 5Gi | 6Gi | JVM `-Xms1536m -Xmx4098m` (G1); the rest of the limit is for the memory outside the heap (metaspace, threads, direct buffers, mapped Lucene index files) |
 | `ehcache-node1` (Terracotta) | 1536Mi | 3Gi | JVM `-Xmx2049m` and 1024 MB of the off-heap `primary-server-resource` |
-| `postgres-db` | 1Gi | 1536Mi | `shared_buffers` 128MB, `max_connections` from `postgres.maxConnections` |
+| `postgres-db` | 1Gi | 2Gi | `shared_buffers` 128MB, `max_connections` from `postgres.maxConnections` |
 | `activemq` | 768Mi | 1536Mi | |
 | `poi-server-node1` | 768Mi | 2Gi | the JVM has no `-Xmx` in the image, so the chart passes `-XX:MaxRAMPercentage=65.0` (about 1.3 GiB of heap); Java 8 requires the decimal part |
 | `openldap`, `mercury` (load balancer) | 64Mi / 32Mi | 256Mi / 128Mi | |

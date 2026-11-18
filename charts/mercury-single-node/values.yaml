@@ -51,7 +51,7 @@ postgres:
 #
 # Pomiar na Kubernetesie (2026-11-14 i 2026-11-17): mercury-node1 po załadowaniu ok. 67 000 spraw zajmował 3,8 GiB (JVM
 # -Xms1536m -Xmx4098m, G1), ehcache (Terracotta: -Xmx2049m i 1024 MB pamięci poza stertą) 0,65 GiB, ActiveMQ 0,55 GiB,
-# PostgreSQL 0,43 GiB, serwer POI 0,14 GiB. Przy ładowaniu 200 000 spraw węzeł Mercury został zabity przez OOM
+# PostgreSQL 0,43 GiB, serwer POI 0,14 GiB (po załadowaniu 200 000 spraw: Mercury 5,1 GiB, PostgreSQL 1,46 GiB razem z pamięcią podręczną plików, ehcache 0,6 GiB). Przy ładowaniu 200 000 spraw węzeł Mercury został zabity przez OOM
 # (OOMKilled) na węźle roboczym 6,4 GB, gdzie obok niego działały PostgreSQL i ehcache.
 #
 # requests decydują o rozmieszczeniu podów, limits chronią sąsiadów: kontener, który przekroczy limit, jest zabijany sam,
@@ -61,7 +61,7 @@ postgres:
 resources:
   postgresDb:
     requests: {memory: 1Gi}
-    limits: {memory: 1536Mi}
+    limits: {memory: 2Gi}
   openldap:
     requests: {memory: 64Mi}
     limits: {memory: 256Mi}

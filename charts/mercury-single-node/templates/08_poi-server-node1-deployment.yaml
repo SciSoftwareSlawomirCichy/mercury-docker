@@ -34,12 +34,19 @@ spec:
                 configMapKeyRef:
                   name: mercury-hgdb #Read from a configmap called oradb
                   key: HGDB_NODE #Read the key
+            # adres w stubach RMI: serwer POI publikuje go klientom (Mercury), więc musi to być nazwa usługi, a nie localhost
+            - name: HOST_NAME
+              value: poi-server-node1
             {{- with .Values.javaOptions.poiServer }}
             - name: JAVA_TOOL_OPTIONS
               value: {{ . | quote }}
             {{- end }}
           ports:
             - containerPort: 10090
+            # RMI: rejestr (10099) oraz usługi load (10100) i write (10101), z których korzysta Mercury (excel.server.rmi.port)
+            - containerPort: 10099
+            - containerPort: 10100
+            - containerPort: 10101
           resources:
             {{- toYaml .Values.resources.poiServer | nindent 12 }}
           volumeMounts:
@@ -68,6 +75,17 @@ spec:
     - name: "https"
       port: 10090
       targetPort: 10090
+    # RMI serwera POI: bez tych portów w usłudze Mercury nie połączy się z serwerem (eksport do Excela zawiesza się na
+    # połączeniu z rejestrem RMI)
+    - name: "rmi"
+      port: 10099
+      targetPort: 10099
+    - name: "rmi-load"
+      port: 10100
+      targetPort: 10100
+    - name: "rmi-write"
+      port: 10101
+      targetPort: 10101
   type: NodePort
 status:
   loadBalancer: {}
