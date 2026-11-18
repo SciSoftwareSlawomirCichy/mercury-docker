@@ -20,7 +20,7 @@ The chart sets memory `requests` and `limits` for every container (`values.yaml`
 | `ehcache-node1` (Terracotta) | 1536Mi | 3Gi | JVM `-Xmx2049m` and 1024 MB of the off-heap `primary-server-resource` |
 | `postgres-db` | 1Gi | 2Gi | `shared_buffers` 128MB, `max_connections` from `postgres.maxConnections` |
 | `activemq` | 768Mi | 1536Mi | |
-| `poi-server-node1` | 768Mi | 4Gi | the JVM has no `-Xmx` in the image, so the chart passes `-XX:MaxRAMPercentage=65.0` (about 2.6 GiB of heap; the server keeps the pages of the whole export in memory until the file is written, 200 000 cases need more than 1.3 GiB); Java 8 requires the decimal part |
+| `poi-server-node1` | 768Mi | 4Gi | the JVM has no `-Xmx` in the image, so the chart passes `-XX:MaxRAMPercentage=50.0` (about 2 GiB of heap; the rest of the limit is for off-heap memory of the cache and the JVM itself). The server keeps the pages of the whole export in memory until the file is written (200 000 cases need more than 1.3 GiB); with 65% the container was killed (`OOMKilled`) by consecutive exports of 200 000 cases, with 50% it stays stable. Java 8 requires the decimal part |
 | `openldap`, `mercury` (load balancer) | 64Mi / 32Mi | 256Mi / 128Mi | |
 
 Why: the memory of the Mercury node grows with the number of saved cases (about 3.8 GiB after 67 000 cases). Without limits, loading 200 000 cases killed the Mercury pod with `OOMKilled` on a 6.4 GB worker that also ran PostgreSQL and the cache server. A limit makes the container that exceeds it the only victim, and `requests` together with the anti-affinity spread the pods over both workers (Mercury alone on one worker, the other components on the second one). An empty `{}` for a component switches its resources off.

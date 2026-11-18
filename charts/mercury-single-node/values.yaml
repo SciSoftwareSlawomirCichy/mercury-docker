@@ -86,7 +86,7 @@ resources:
 # (zapis trzyma wszystkie wiersze w pamięci, ok. 640 MB). W Javie 8 wartość procentowa musi mieć część dziesiętną (65.0).
 # Wartość pusta: bez zmiennej.
 javaOptions:
-  poiServer: "-XX:MaxRAMPercentage=65.0"
+  poiServer: "-XX:MaxRAMPercentage=50.0"
 
 # Rozmieszczenie podów (affinity). Domyślnie węzeł Mercury unika węzła roboczego, na którym działają PostgreSQL i ehcache
 # (preferencja, nie wymóg), bo to właśnie oni razem z Mercury wyczerpali pamięć węzła. Puste `{}` wyłącza.
