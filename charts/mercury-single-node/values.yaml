@@ -73,7 +73,7 @@ resources:
     limits: {memory: 1536Mi}
   poiServer:
     requests: {memory: 768Mi}
-    limits: {memory: 2Gi}
+    limits: {memory: 4Gi}
   mercuryNode:
     requests: {memory: 5Gi}
     limits: {memory: 6Gi}
