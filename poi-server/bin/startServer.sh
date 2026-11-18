@@ -9,10 +9,12 @@ JAVA_CMD=$JAVA_HOME/bin/java
 export JAVA_CMD
 
 STOP_PASSWORD=admin01
-HOST_NAME=localhost
+# nazwa, pod którą serwer jest osiągalny dla klientów RMI (Mercury); stub RMI wskazuje ten adres, więc w sieci kontenerów
+# (Docker, Kubernetes) musi to być nazwa usługi serwera POI (zmienna środowiskowa HOST_NAME), a nie localhost
+HOST_NAME=${HOST_NAME:-localhost}
 HOST_PORT=10090
 APP_HOME=/opt/poi-server
-APP_VERSION=4.0.5-SNAPSHOT
+APP_VERSION=4.1.0.3
 APP_LOGBACK_CONFIG_FILE=$APP_HOME/conf/logback.xml
 export APP_HOME APP_LOGBACK_CONFIG_FILE HOST_NAME HOST_PORT
 cd $APP_HOME/bin
