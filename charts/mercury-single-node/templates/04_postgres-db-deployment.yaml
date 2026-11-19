@@ -26,6 +26,7 @@ spec:
       containers:
         - name: postgres-db
           image: "{{ .Values.image.registry }}postgres:{{ .Values.image.mainTag }}"
+          imagePullPolicy: {{ .Values.image.mainTagPullPolicy | default "Always" }}
           {{- if .Values.postgres.maxConnections }}
           args: ["postgres", "-c", "max_connections={{ .Values.postgres.maxConnections }}"]
           {{- end }}

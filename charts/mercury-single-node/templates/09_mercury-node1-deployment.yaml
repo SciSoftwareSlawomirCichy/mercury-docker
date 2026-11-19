@@ -32,6 +32,7 @@ spec:
       containers:
         - name: mercury-node1
           image: "{{ .Values.image.registry }}mercury:{{ .Values.image.hgdbTag }}"
+          imagePullPolicy: {{ .Values.image.hgdbTagPullPolicy | default "IfNotPresent" }}
           env:
             - name: ACTIVEMQ_TCP_CONNECTION
               value: activemq:61616

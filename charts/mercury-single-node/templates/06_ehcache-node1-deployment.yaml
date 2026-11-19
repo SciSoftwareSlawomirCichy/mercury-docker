@@ -25,6 +25,7 @@ spec:
       containers:
         - name: ehcache-node1
           image: "{{ .Values.image.registry }}ehcache:{{ .Values.image.mainTag }}"
+          imagePullPolicy: {{ .Values.image.mainTagPullPolicy | default "Always" }}
           env:
             - name: HGDB_NODE
               valueFrom:

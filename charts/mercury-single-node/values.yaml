@@ -3,7 +3,12 @@ image:
   pullSecret: docker-hub
   registry: ibpm/
   mainTag: mercury-hgdb-3.0
-  hgdbTag: mercury-hgdb-3.0.4.29
+  # Znacznik mainTag jest ruchomy (nowe wydanie nadpisuje obraz), więc obrazy z tym znacznikiem są zawsze pobierane (bez tego
+  # helm upgrade zostawia na węźle starą kopię obrazu); dla stałego znacznika hgdbTag obowiązuje IfNotPresent.
+  mainTagPullPolicy: Always
+  hgdbTag: mercury-hgdb-3.0.4.30
+  # Stały znacznik wydania: domyślnie IfNotPresent; Always, gdy obraz o tym samym znaczniku został wysłany ponownie.
+  hgdbTagPullPolicy: IfNotPresent
   # OpenLDAP: utrzymywany obraz Ubuntu z repozytorium docker-openldap (zastępuje ibpm/openldap oparty na CentOS 8)
   openldap: scisoftware/openldap:ubuntu-24.04
 
@@ -73,7 +78,7 @@ resources:
     limits: {memory: 1536Mi}
   poiServer:
     requests: {memory: 768Mi}
-    limits: {memory: 4Gi}
+    limits: {memory: 5Gi}
   mercuryNode:
     requests: {memory: 5Gi}
     limits: {memory: 6Gi}
@@ -86,7 +91,7 @@ resources:
 # (zapis trzyma wszystkie wiersze w pamięci, ok. 640 MB). W Javie 8 wartość procentowa musi mieć część dziesiętną (65.0).
 # Wartość pusta: bez zmiennej.
 javaOptions:
-  poiServer: "-XX:MaxRAMPercentage=50.0"
+  poiServer: "-XX:MaxRAMPercentage=60.0"
 
 # Rozmieszczenie podów (affinity). Domyślnie węzeł Mercury unika węzła roboczego, na którym działają PostgreSQL i ehcache
 # (preferencja, nie wymóg), bo to właśnie oni razem z Mercury wyczerpali pamięć węzła. Puste `{}` wyłącza.

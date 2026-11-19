@@ -25,6 +25,7 @@ spec:
       containers:
         - name: mercury
           image: "{{ .Values.image.registry }}mercury-lb:{{ .Values.image.mainTag }}"
+          imagePullPolicy: {{ .Values.image.mainTagPullPolicy | default "Always" }}
           env:
             - name: CITY
               valueFrom:
