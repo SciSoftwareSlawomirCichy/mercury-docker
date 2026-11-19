@@ -13,7 +13,7 @@ RUN microdnf install -y unzip tar gzip shadow-utils procps-ng dejavu-sans-fonts 
 ENV HGDB_NODE=node1
 ENV POI_SERVER_HOME /opt/poi-server
 ENV POI_SERVER_NAME poi-server
-ENV POI_SERVER_VERSION 4.1.0.3
+ENV POI_SERVER_VERSION 4.1.0.4
 # UTF-8 bez pakietu językowego (UBI minimal ma tylko angielskie ustawienia regionalne; C.UTF-8 wystarcza kontenerowi)
 ENV LANG=C.UTF-8 LC_ALL=C.UTF-8
 

@@ -27,6 +27,7 @@ spec:
       containers:
         - name: activemq
           image: "{{ .Values.image.registry }}activemq:{{ .Values.image.mainTag }}"
+          imagePullPolicy: {{ .Values.image.mainTagPullPolicy | default "Always" }}
           env:
             - name: HGDB_NODES
               valueFrom:
