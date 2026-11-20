@@ -135,6 +135,7 @@ services:
       - SERVER_NAME=${SERVER_NAME}
       - DOMAIN_NAME=${DOMAIN_NAME}
       - HTTPS_PORT=${HGDB_URL_PORT}
+      - NGINX_CLIENT_MAX_BODY_SIZE=${NGINX_CLIENT_MAX_BODY_SIZE:-10m}
       - COUNTRY=${COUNTRY}
       - STATE=${STATE}
       - CITY=${CITY}
@@ -301,6 +302,7 @@ services:
       retries: 60
       start_period: 20s
     image: ${HGDB_REGISTRY:-}ibpm/poi-server:mercury-hgdb-3.0
+    user: "poiserver:1000" # grupa główna = gid użytkownika mercury: odczyt plików wgranych do importu (obserwacja 180)
     ulimits:
       nofile:
         soft: 65536
@@ -329,6 +331,7 @@ services:
       retries: 60
       start_period: 20s
     image: ${HGDB_REGISTRY:-}ibpm/poi-server:mercury-hgdb-3.0
+    user: "poiserver:1000" # grupa główna = gid użytkownika mercury: odczyt plików wgranych do importu (obserwacja 180)
     ulimits:
       nofile:
         soft: 65536
@@ -357,6 +360,7 @@ services:
       retries: 60
       start_period: 20s
     image: ${HGDB_REGISTRY:-}ibpm/poi-server:mercury-hgdb-3.0
+    user: "poiserver:1000" # grupa główna = gid użytkownika mercury: odczyt plików wgranych do importu (obserwacja 180)
     ulimits:
       nofile:
         soft: 65536

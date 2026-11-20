@@ -37,6 +37,26 @@ else
     initConf
 fi
 
+# Limit rozmiaru żądania (nginx zwraca HTTP 413 powyżej limitu): zmienna NGINX_CLIENT_MAX_BODY_SIZE (domyślnie 10m).
+# Stosowany przy każdym starcie, bo plik conf.d/proxy.conf leży w woluminie i nie jest odtwarzany po pierwszej inicjalizacji.
+applyClientMaxBodySize() {
+	local size="${NGINX_CLIENT_MAX_BODY_SIZE:-10m}"
+	local proxy_conf="$NGINX_ROOT_DIR/conf/conf.d/proxy.conf"
+	if ! echo "$size" | grep -Eq '^[0-9]+[kKmMgG]?$'; then
+		echo "Niepoprawna wartość NGINX_CLIENT_MAX_BODY_SIZE='$size' (np. 10m, 64m, 1g). Zostaje poprzednia wartość."
+		return
+	fi
+	if [ -f "$proxy_conf" ]; then
+		if grep -q '^client_max_body_size' "$proxy_conf"; then
+			sed -i "s|^client_max_body_size.*|client_max_body_size    ${size};|" "$proxy_conf"
+		else
+			echo "client_max_body_size    ${size};" >> "$proxy_conf"
+		fi
+		echo "client_max_body_size = ${size}"
+	fi
+}
+applyClientMaxBodySize
+
 #touch /var/log/nginx/access.log
 #tail -f /var/log/nginx/access.log
 /usr/sbin/nginx -g "daemon off;"

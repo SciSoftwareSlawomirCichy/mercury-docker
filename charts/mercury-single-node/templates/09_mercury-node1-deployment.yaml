@@ -21,6 +21,9 @@ spec:
         io.kompose.service: mercury-node1
     spec:
       hostname: mercury-node1
+      # wspólna grupa plików wgrywanych do importu (obserwacja 180): proces dostaje ją jako grupę dodatkową
+      securityContext:
+        fsGroup: {{ .Values.fsGroup | default 1000 }}
       imagePullSecrets:
         - name: "{{ .Values.image.pullSecret }}"
       {{- with .Values.affinity.mercuryNode }}

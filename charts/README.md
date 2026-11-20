@@ -24,3 +24,8 @@ The chart sets memory `requests` and `limits` for every container (`values.yaml`
 | `openldap`, `mercury` (load balancer) | 64Mi / 32Mi | 256Mi / 128Mi | |
 
 Why: the memory of the Mercury node grows with the number of saved cases (about 3.8 GiB after 67 000 cases). Without limits, loading 200 000 cases killed the Mercury pod with `OOMKilled` on a 6.4 GB worker that also ran PostgreSQL and the cache server. A limit makes the container that exceeds it the only victim, and `requests` together with the anti-affinity spread the pods over both workers (Mercury alone on one worker, the other components on the second one). An empty `{}` for a component switches its resources off.
+
+## Files uploaded for import (chart `mercury-single-node`)
+
+A file uploaded through `/rest/files/uploadPoiFile` is created by the Mercury server (user `mercury`, uid and gid 1000) with the permissions `rw-r-----` on the volume shared with the Excel (POI) server, which runs as `poiserver` (uid 998). The POI server must therefore use the group of the file. The chart sets for both pods `securityContext.fsGroup` (`fsGroup` in `values.yaml`, default 1000) and, for the POI pod, `runAsGroup` (the same gid) with `runAsUser` (`poiServerUid`, default 998; Kubernetes requires both). The supplementary group from `fsGroup` alone is not enough on an NFS server started with `--manage-gids`, because such a server ignores the supplementary groups sent by the client; the primary group (`runAsGroup`) is always passed. The values must match the user `mercury` (gid 1000) and `poiserver` (uid 998) of the images (the Dockerfiles create them with these fixed ids). In the Docker Compose files the POI service runs as `poiserver:1000` (`user:`).
+

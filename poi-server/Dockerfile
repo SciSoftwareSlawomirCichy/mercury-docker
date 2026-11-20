@@ -38,7 +38,8 @@ COPY conf/node1.properties $POI_SERVER_HOME/conf/node1.properties
 COPY conf/node2.properties $POI_SERVER_HOME/conf/node2.properties
 COPY conf/node3.properties $POI_SERVER_HOME/conf/node3.properties
 
-RUN groupadd -r poiserver && useradd -r -M -g poiserver -d $POI_SERVER_HOME poiserver \
+# stałe uid i gid (998), od których zależy chart (poiServerUid) i uprawnienia do plików importu (obserwacja 180)
+RUN groupadd -r -g 998 poiserver && useradd -r -u 998 -M -g poiserver -d $POI_SERVER_HOME poiserver \
  && chown -R poiserver:poiserver $POI_SERVER_HOME \
  && chown -h poiserver:poiserver $POI_SERVER_HOME \
  && mkdir -p /opt/poi-server/data \

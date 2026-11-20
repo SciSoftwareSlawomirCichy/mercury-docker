@@ -102,6 +102,7 @@ Environment variables in composition:
 | STATE | mercury&#8209;lb | SSL certificate state name |
 | CITY | mercury&#8209;lb | SSL certificate city name |
 | ORG_NAME | mercury&#8209;lb | SSL certificate organization name |
+| NGINX_CLIENT_MAX_BODY_SIZE | mercury&#8209;lb | maximum size of a request body (Nginx `client_max_body_size`), default `10m`. A larger request (for example a `saveList` of several thousand cases or a file uploaded for import) gets `HTTP 413 Request Entity Too Large`. The value is applied at every start of the container, also when the `nginx-conf` volume was initialised earlier. Accepted: a number with the suffix `k`, `m` or `g` (e.g. `64m`) |
 
 Required volumes:
 
