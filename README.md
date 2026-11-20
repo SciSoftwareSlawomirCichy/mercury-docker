@@ -4,7 +4,7 @@
 
 | Project name | Akronym | Last version | Code inspection | 
 |--------------|--------------|--------------|--------------|
-| Mercury DB (HgDB) 3.0 | HgDB | 3.0.4.30 | ![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=io.hgdb%3Amercury&metric=alert_status) | 
+| Mercury DB (HgDB) 3.0 | HgDB | 3.0.4.31 | ![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=io.hgdb%3Amercury&metric=alert_status) | 
 
 :point_right: IBPM Mercury DB (HgDB) was created out of the need to effectively register, search, compare and audit data that is used during the operation of process applications in the company.
 
@@ -65,7 +65,7 @@ docker pull ibpm/ehcache:mercury-hgdb-3.0
 ```
 - the [IBPM Mercury (HgDB)](https://hub.docker.com/repository/docker/ibpm/mercury) container.
 ```
-docker pull ibpm/mercury:mercury-hgdb-3.0.4.30
+docker pull ibpm/mercury:mercury-hgdb-3.0.4.31
 ```
 - the [IBPM Mercury (HgDB) LoadBalancer](https://hub.docker.com/repository/docker/ibpm/mercury-lb) container.
 ```
