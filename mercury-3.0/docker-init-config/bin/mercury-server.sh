@@ -12,7 +12,7 @@ cd $TOMCAT_BIN_DIR
 
 init()
 {
-	POSTGRESQL_CODED_PWD=`$HGDB_HOME/bin/mercury-cmd.sh -ep ${POSTGRESQL_PASSWD} | awk '!/Starting|Hello|Operation|Please/'`
+	POSTGRESQL_CODED_PWD=`$HGDB_HOME/bin/mercury-cmd.sh ep ${POSTGRESQL_PASSWD} | awk '!/Starting|Hello|Operation|Please/'`
 
 	echo "Init commandLine.properties..."
 	COMMAND_LINE_PROPS=$MERCURY_HOME/config/commandLine.properties
@@ -82,7 +82,7 @@ init()
 	sed -i "s|ACTIVEMQ_TCP_CONNECTION|${ACTIVEMQ_TCP_CONNECTION}|g" $CONTEXT_FILE
 	
 	echo "Init server.xml..."
-	LDAP_CONNECTION_CODED_PASSWD=`$HGDB_HOME/bin/mercury-cmd.sh -ep ${LDAP_CONNECTION_PASSWD} | awk '!/Starting|Hello|Operation|Please/'`
+	LDAP_CONNECTION_CODED_PASSWD=`$HGDB_HOME/bin/mercury-cmd.sh ep ${LDAP_CONNECTION_PASSWD} | awk '!/Starting|Hello|Operation|Please/'`
 	SERVER_FILE=$TOMCAT_HOME/conf/server.xml
 	cp -f $TOMCAT_HOME/conf/server.xml.docker-init $SERVER_FILE 
 	sed -i "s|LDAP_CONNECTION_NAME|${LDAP_CONNECTION_NAME}|g" $SERVER_FILE
@@ -162,7 +162,7 @@ initTomcatCluster()
 initLucene() 
 {
 	DIR=$MERCURY_HOME/lucene
-	# Indeks uznajemy za zainicjowany, gdy katalog index/Case ma zawartość (po udanym -gl jest tam co najmniej plik segments_N).
+	# Indeks uznajemy za zainicjowany, gdy katalog index/Case ma zawartość (po udanym gl jest tam co najmniej plik segments_N).
 	# Samo niepuste lucene nie wystarcza: tworzą w nim pliki także inne elementy (np. LicenseKey.txt), a nieudane
 	# pierwsze uruchomienie (np. awaria mercury-cmd) zostawiałoby puste katalogi i indeks nigdy nie powstałby.
 	if [ -d "$DIR/index/Case" ] && [ "$(ls -A $DIR/index/Case)" ]; then
@@ -172,7 +172,7 @@ initLucene()
 	    mkdir -p $MERCURY_HOME/lucene/index/Case
 	    mkdir -p $MERCURY_HOME/lucene/index2/Case
 	    mkdir -p $MERCURY_HOME/lucene/backup
-	    $MERCURY_HOME/bin/mercury-cmd.sh -gl Case
+	    $MERCURY_HOME/bin/mercury-cmd.sh gl Case
 	    echo "Lucene index initialization END"
 	fi
 }

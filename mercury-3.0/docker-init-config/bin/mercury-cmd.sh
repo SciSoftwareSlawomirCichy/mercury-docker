@@ -35,4 +35,4 @@ MERCURY_CLASSPATH="../libExt/*\
 cd $MERCURY_HOME/bin
 echo "Starting Mercury Tool..."
 
-$JAVA_CMD $JAVA_OPTS -cp $MERCURY_CLASSPATH pro.ibpm.mercury.cmd.CommandLine $@
+$JAVA_CMD $JAVA_OPTS -cp $MERCURY_CLASSPATH org.mercury.cmd.MercuryCmd "$@"
