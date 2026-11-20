@@ -77,7 +77,7 @@ RUN cp -f $HGDB_HOME/docker-init-config/bin/* $HGDB_HOME/bin \
  && cp $HGDB_HOME/installableApps/*.war $TOMCAT_HOME/webapps \
  && rm -rf $HGDB_HOME/classes \
  && cp -rf $HGDB_HOME/docker-init-config/classes $HGDB_HOME/classes \
- && groupadd mercury && useradd -g mercury -m -d $HGDB_HOME mercury \
+ && groupadd -g 1000 mercury && useradd -u 1000 -g mercury -m -d $HGDB_HOME mercury \
  && chown -R mercury:mercury $HGDB_HOME \
  && chown -h mercury:mercury $HGDB_HOME
 

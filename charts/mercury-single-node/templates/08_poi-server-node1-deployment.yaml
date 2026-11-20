@@ -21,6 +21,12 @@ spec:
         io.kompose.service: poi-server-node1
     spec:
       hostname: poi-server-node1
+      # wspólna grupa plików wgrywanych do importu (obserwacja 180): grupa główna procesu = grupa użytkownika mercury;
+      # sama grupa dodatkowa (fsGroup) nie wystarcza na NFS z `--manage-gids`, bo serwer NFS ignoruje grupy dodatkowe klienta
+      securityContext:
+        fsGroup: {{ .Values.fsGroup | default 1000 }}
+        runAsUser: {{ .Values.poiServerUid | default 998 }}
+        runAsGroup: {{ .Values.fsGroup | default 1000 }}
       imagePullSecrets:
         - name: "{{ .Values.image.pullSecret }}"
       initContainers:

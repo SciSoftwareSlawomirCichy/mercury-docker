@@ -14,6 +14,15 @@ image:
 
 # Image repository data - END
 
+# Wspólna grupa plików serwera Mercury i serwera POI (obserwacja 180): plik wgrany do importu przez REST ma właściciela
+# `mercury` (uid 1000, gid 1000) i uprawnienia rw-r-----, a serwer POI działa jako `poiserver` (uid 998), więc musi
+# używać grupy gid 1000. Pod POI dostaje ją jako `fsGroup` (grupa dodatkowa) i jako `runAsGroup` (grupa główna): sama grupa
+# dodatkowa nie wystarcza na NFS z `--manage-gids`, bo serwer NFS ignoruje grupy dodatkowe klienta, a grupa główna jest
+# przekazywana zawsze. Wartość musi być równa gid użytkownika `mercury` w obrazie ibpm/mercury.
+fsGroup: 1000
+# uid użytkownika `poiserver` w obrazie ibpm/poi-server (Kubernetes wymaga `runAsUser` razem z `runAsGroup`)
+poiServerUid: 998
+
 # Nginx (mercury-lb) - START
 nginx:
   # Największy rozmiar żądania (HTTP 413 powyżej limitu): zapis list (saveList), plik wgrywany do importu.
