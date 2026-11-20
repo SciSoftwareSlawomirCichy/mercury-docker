@@ -317,7 +317,7 @@ services:
       start_period: 90s
     networks:
       - mercury-network
-    image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.31
+    image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.32
     ulimits:
       nofile:
         soft: 65536
@@ -373,7 +373,7 @@ services:
       start_period: 90s
     networks:
       - mercury-network
-    image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.31
+    image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.32
     ulimits:
       nofile:
         soft: 65536
