@@ -14,6 +14,13 @@ image:
 
 # Image repository data - END
 
+# Nginx (mercury-lb) - START
+nginx:
+  # Największy rozmiar żądania (HTTP 413 powyżej limitu): zapis list (saveList), plik wgrywany do importu.
+  # Przykład: saveList z 1000 spraw płaskich ma ok. 2,5 MB, z ok. 2700 spraw z podsprawami ok. 5 MB.
+  clientMaxBodySize: 10m
+# Nginx (mercury-lb) - END
+
 # URL connection - START
 url:
   schema: https
