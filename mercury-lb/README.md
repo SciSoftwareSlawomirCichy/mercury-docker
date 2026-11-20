@@ -31,6 +31,23 @@ Only the node names of the given configuration are accepted (`node1` in the sing
 in the three-node configuration). Any other value of the parameter or of the cookie is ignored (the traffic is balanced). The node pinned for a
 browser is not a security feature: every client can choose a node.
 
+### Nodes in maintenance (index restore)
+
+While a node restores its Lucene index from a backup (`mercury-cmd index-restore`), its index is out of date, so the node answers client
+requests with `503 Service Unavailable` and the header `Retry-After` (the servlet filter `NodeMaintenanceFilter` of `mercury-ws-app`; the
+administration paths `/rest/token`, `/rest/service/LuceneIndexBackupExtRest` and the traffic between nodes `/remoting/`, `/monitor/` still
+work). The load balancer reacts to it in every configuration:
+
+- the servers of the group `cluster_hgdb` have `max_fails=1 fail_timeout=30s`, so the first `503` marks the node as unavailable for 30 seconds
+  and the following requests go to the other nodes;
+- `proxy_next_upstream http_503 non_idempotent` repeats the request on the next node after a `503`, also a `POST`: the node rejects the
+  request before it starts to process it, so the repetition is safe. `error` and `timeout` are intentionally **not** listed: together with
+  `non_idempotent` they would repeat a `POST` that failed or timed out while it was processed and could execute an operation twice. The
+  consequence: a request that reaches a node that has just stopped (connection refused) is not repeated (the client gets `502`), but the node is
+  skipped from then on.
+
+A client pinned to one node (`?n=node2`) has a single server in the group, so it gets the `503` directly.
+
 ### Upgrading an existing installation
 
 The container creates its configuration (`conf.d/mercury.conf`, certificates) **only when the `nginx-conf` volume is empty** (the log says
