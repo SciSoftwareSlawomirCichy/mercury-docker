@@ -1,0 +1,132 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mercury
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: loadbalancer-nginx
+    io.kompose.name: mercury-three-node-cluster
+    io.kompose.service: mercury
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: mercury
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      creationTimestamp: null
+      labels:
+        io.kompose.service: mercury
+    spec:
+      imagePullSecrets:
+        - name: "{{ .Values.image.pullSecret }}"
+      # nginx (upstream) startuje dopiero, gdy wszystkie trzy węzły Mercury słuchają na porcie 8080 (odpowiednik depends_on
+      # z warunkiem service_healthy w docker-compose)
+      initContainers:
+        {{- include "mercury.waitFor" (dict "image" (printf "%smercury:%s" .Values.image.registry .Values.image.hgdbTag) "targets" (list "mercury-node1:8080" "mercury-node2:8080" "mercury-node3:8080")) | nindent 8 }}
+      containers:
+        - name: mercury
+          image: "{{ .Values.image.registry }}mercury-lb:{{ .Values.image.mainTag }}"
+          imagePullPolicy: {{ .Values.image.mainTagPullPolicy | default "Always" }}
+          env:
+            - name: CITY
+              valueFrom:
+                configMapKeyRef:
+                  name: mercury-hgdb #Read from a configmap called oradb
+                  key: CITY #Read the key
+            - name: COUNTRY
+              valueFrom:
+                configMapKeyRef:
+                  name: mercury-hgdb #Read from a configmap called oradb
+                  key: COUNTRY #Read the key
+            - name: DOMAIN_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: mercury-hgdb #Read from a configmap called oradb
+                  key: DOMAIN_NAME #Read the key
+            - name: EMAIL
+              valueFrom:
+                configMapKeyRef:
+                  name: mercury-hgdb #Read from a configmap called oradb
+                  key: EMAIL #Read the key
+            - name: HGDB_NODES
+              valueFrom:
+                configMapKeyRef:
+                  name: mercury-hgdb #Read from a configmap called oradb
+                  key: HGDB_NODES #Read the key
+            - name: NGINX_CLIENT_MAX_BODY_SIZE
+              value: "{{ .Values.nginx.clientMaxBodySize | default "10m" }}"
+            - name: HTTPS_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: mercury-hgdb #Read from a configmap called oradb
+                  key: HGDB_URL_PORT #Read the key
+            - name: ORG_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: mercury-hgdb #Read from a configmap called oradb
+                  key: ORG_NAME #Read the key
+            - name: SERVER_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: mercury-hgdb #Read from a configmap called oradb
+                  key: SERVER_NAME #Read the key
+            - name: STATE
+              valueFrom:
+                configMapKeyRef:
+                  name: mercury-hgdb #Read from a configmap called oradb
+                  key: STATE #Read the key
+          ports:
+            - containerPort: 80
+            - containerPort: 443
+          resources:
+            {{- toYaml .Values.resources.mercuryLb | nindent 12 }}
+          securityContext:
+            capabilities:
+              add:
+                - SYS_ADMIN
+          volumeMounts:
+            - name: mercurythreenode-nginx-conf
+              mountPath: /opt/nginx/conf
+            - name: mercurythreenode-nginx-html
+              mountPath: /opt/nginx/html
+            - name: mercurythreenode-certificate-center
+              mountPath: /opt/certificate_center
+      restartPolicy: Always
+      volumes:
+        - name: mercurythreenode-nginx-conf
+          persistentVolumeClaim:
+            claimName: mercurythreenode-nginx-conf
+        - name: mercurythreenode-nginx-html
+          persistentVolumeClaim:
+            claimName: mercurythreenode-nginx-html
+        - name: mercurythreenode-certificate-center
+          persistentVolumeClaim:
+            claimName: mercurythreenode-certificate-center
+status: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mercury
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: loadbalancer-nginx
+    io.kompose.name: mercury-three-node-cluster
+    io.kompose.service: mercury
+spec:
+  selector:
+    io.kompose.service: mercury
+  ports:
+    - name: "http"
+      port: 80
+      targetPort: 80
+    - name: "https"
+      nodePort: {{ .Values.url.port }}
+      port: 443
+      targetPort: 443
+  type: NodePort
+status:
+  loadBalancer: {}

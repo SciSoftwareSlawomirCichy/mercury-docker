@@ -1,0 +1,83 @@
+{{- /*
+Serwery Terracotta (ehcache-node1..3), po jednym na węzeł Mercury, tworzące wspólny klaster pamięci podręcznej
+(HGDB_NODES=3). Jak w kompozycji, ehcache-nodeN startuje po ehcache-node(N-1).
+*/ -}}
+{{- range $i := until 3 }}
+{{- $n := add1 $i }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ehcache-node{{ $n }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    app: ehcache
+    io.kompose.name: mercury-three-node-cluster
+    io.kompose.service: ehcache-node{{ $n }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: ehcache-node{{ $n }}
+  strategy: {}
+  template:
+    metadata:
+      creationTimestamp: null
+      labels:
+        app: ehcache
+        io.kompose.service: ehcache-node{{ $n }}
+    spec:
+      hostname: ehcache-node{{ $n }}
+      imagePullSecrets:
+        - name: "{{ $.Values.image.pullSecret }}"
+      {{- with $.Values.affinity.ehcache }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- if gt $n 1 }}
+      initContainers:
+        {{- include "mercury.waitFor" (dict "image" (printf "%sehcache:%s" $.Values.image.registry $.Values.image.mainTag) "targets" (list (printf "ehcache-node%d:9410" $i))) | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: ehcache-node{{ $n }}
+          image: "{{ $.Values.image.registry }}ehcache:{{ $.Values.image.mainTag }}"
+          imagePullPolicy: {{ $.Values.image.mainTagPullPolicy | default "Always" }}
+          env:
+            - name: HGDB_NODE
+              value: node{{ $n }}
+            - name: HGDB_NODES
+              valueFrom:
+                configMapKeyRef:
+                  name: mercury-hgdb
+                  key: HGDB_NODES
+          ports:
+            - containerPort: 9410
+            - containerPort: 9430
+          resources:
+            {{- toYaml $.Values.resources.ehcache | nindent 12 }}
+      restartPolicy: Always
+status: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ehcache-node{{ $n }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    app: ehcache
+    io.kompose.name: mercury-three-node-cluster
+    io.kompose.service: ehcache-node{{ $n }}
+spec:
+  selector:
+    io.kompose.service: ehcache-node{{ $n }}
+  ports:
+    - name: "group"
+      port: 9410
+      targetPort: 9410
+    - name: "node"
+      port: 9430
+      targetPort: 9430
+  type: NodePort
+status:
+  loadBalancer: {}
+---
+{{- end }}

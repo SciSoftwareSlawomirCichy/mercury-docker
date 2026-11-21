@@ -1,0 +1,99 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: activemq
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: activemq
+    io.kompose.name: mercury-three-node-cluster
+    io.kompose.service: activemq
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: activemq
+  strategy: {}
+  template:
+    metadata:
+      creationTimestamp: null
+      labels:
+        io.kompose.service: activemq
+    spec:
+      hostname: activemq
+      imagePullSecrets:
+        - name: "{{ .Values.image.pullSecret }}"
+      initContainers:
+        {{- include "mercury.waitFor" (dict "image" (printf "%sactivemq:%s" .Values.image.registry .Values.image.mainTag) "targets" (list "postgres-db:5432")) | nindent 8 }}
+      containers:
+        - name: activemq
+          image: "{{ .Values.image.registry }}activemq:{{ .Values.image.mainTag }}"
+          imagePullPolicy: {{ .Values.image.mainTagPullPolicy | default "Always" }}
+          env:
+            - name: HGDB_NODES
+              valueFrom:
+                configMapKeyRef:
+                  name: mercury-hgdb #Read from a configmap called oradb
+                  key: HGDB_NODES #Read the key
+            - name: HGDB_USER_PASSWORD
+              valueFrom:
+                configMapKeyRef:
+                  name: mercury-hgdb #Read from a configmap called oradb
+                  key: HGDB_USER_PASSWORD #Read the key 
+            - name: MQ_ADMIN_PASSWORD
+              valueFrom:
+                configMapKeyRef:
+                  name: mercury-hgdb #Read from a configmap called oradb
+                  key: MQ_ADMIN_PASSWORD #Read the key 
+            - name: MQ_USER_PASSWORD
+              valueFrom:
+                configMapKeyRef:
+                  name: mercury-hgdb #Read from a configmap called oradb
+                  key: MQ_USER_PASSWORD #Read the key 
+            - name: POSTGRESQL_SERVER_NAME
+              value: postgres-db
+          ports:
+            - containerPort: 8161
+              name: http
+            - containerPort: 8778
+              name: jolokia
+              protocol: TCP
+            - containerPort: 5672
+              name: amqp
+              protocol: TCP
+            - containerPort: 1883
+              name: mqtt
+              protocol: TCP
+            - containerPort: 61613
+              name: stomp
+              protocol: TCP
+            - containerPort: 61616
+              name: tcp
+              protocol: TCP
+          resources:
+            {{- toYaml .Values.resources.activemq | nindent 12 }}
+      restartPolicy: Always
+status: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: activemq
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: activemq
+    io.kompose.name: mercury-three-node-cluster
+    io.kompose.service: activemq
+spec:
+  selector:
+    io.kompose.service: activemq
+  ports:
+    - name: "http"
+      port: 8161
+      targetPort: 8161
+    - name: tcp
+      port: 61616
+      protocol: TCP
+      targetPort: 61616
+  type: NodePort
+status:
+  loadBalancer: {}
