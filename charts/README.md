@@ -29,3 +29,17 @@ Why: the memory of the Mercury node grows with the number of saved cases (about 
 
 A file uploaded through `/rest/files/uploadPoiFile` is created by the Mercury server (user `mercury`, uid and gid 1000) with the permissions `rw-r-----` on the volume shared with the Excel (POI) server, which runs as `poiserver` (uid 998). The POI server must therefore use the group of the file. The chart sets for both pods `securityContext.fsGroup` (`fsGroup` in `values.yaml`, default 1000) and, for the POI pod, `runAsGroup` (the same gid) with `runAsUser` (`poiServerUid`, default 998; Kubernetes requires both). The supplementary group from `fsGroup` alone is not enough on an NFS server started with `--manage-gids`, because such a server ignores the supplementary groups sent by the client; the primary group (`runAsGroup`) is always passed. The values must match the user `mercury` (gid 1000) and `poiserver` (uid 998) of the images (the Dockerfiles create them with these fixed ids). In the Docker Compose files the POI service runs as `poiserver:1000` (`user:`).
 
+
+## Three-node cluster (chart `mercury-three-node-cluster`)
+
+The chart installs the cluster of the compose [mercury-three-node-cluster](../mercury-three-node-cluster): `mercury-node1` (role `MASTER`), `mercury-node2` and `mercury-node3` (`SLAVE`), each with its own Terracotta server (`ehcache-nodeN`), Iron POI server (`poi-server-nodeN`) and volumes `poi-server-N`, `mercury-upload-N`, `mercury-lucene-N`. PostgreSQL (`max_connections=400`), ActiveMQ, OpenLDAP and the load balancer (`mercury`) are shared. The names of the persistent volumes start with `mercurythreenode-`, so the chart can run next to `mercury-single-node` (use another namespace and another `url.port`).
+
+- The NFS directories must exist before the installation: the paths `nfsVolumes.poiServer.path`, `nfsVolumes.mercury.upload.path` and `nfsVolumes.mercury.lucene.path` are bases, the node `N` uses `<path>-N`.
+- Start order (init containers instead of `depends_on`): `ehcache-nodeN` waits for `ehcache-node(N-1)`, `mercury-nodeN` waits for its dependencies and, for N > 1, for an HTTP answer of `mercury-node1` (the MASTER starts first, the SLAVEs then load in parallel; a TCP check is not enough, Tomcat opens port 8080 long before the application is up), the load balancer waits for all three Mercury nodes (nginx does not start when an upstream does not resolve).
+- The resources (`values.yaml`, `resources`) are per component of one node; the whole cluster needs about 24 GiB of `requests` (3 x 5 GiB Mercury, 3 x 1.5 GiB Terracotta, 3 x 0.75 GiB POI and the shared services), so at least four 8 GB workers.
+- The Services of the Mercury nodes expose the Tomcat Cluster port 4000 (replication of HTTP sessions); without it the sessions are not replicated between the nodes and the GUI asks for the login again after switching the node with `?n=nodeN`.
+- Soft anti-affinity spreads the Mercury nodes and the Terracotta servers over the workers (`affinity.mercuryNode`, `affinity.ehcache`).
+
+```
+helm install mercury ./mercury-three-node-cluster -n mercury-cluster -f values-k8s-test.yaml
+```

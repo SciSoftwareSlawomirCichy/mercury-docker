@@ -1,0 +1,197 @@
+# Chart mercury-three-node-cluster: klaster trzech węzłów Mercury (node1 = MASTER, node2 i node3 = SLAVE) według kompozycji
+# mercury-three-node-cluster z docker-compose. Wspólne: PostgreSQL, ActiveMQ, OpenLDAP, nginx (mercury-lb). Osobne dla węzła N:
+# ehcache-nodeN (Terracotta), poi-server-nodeN, mercury-nodeN oraz wolumeny poi-server, upload i lucene (ścieżka NFS z sufiksem -N).
+
+# Image repository data - START
+image:
+  pullSecret: docker-hub
+  registry: ibpm/
+  mainTag: mercury-hgdb-3.0
+  # Znacznik mainTag jest ruchomy (nowe wydanie nadpisuje obraz), więc obrazy z tym znacznikiem są zawsze pobierane (bez tego
+  # helm upgrade zostawia na węźle starą kopię obrazu); dla stałego znacznika hgdbTag obowiązuje IfNotPresent.
+  mainTagPullPolicy: Always
+  hgdbTag: mercury-hgdb-3.0.4.32
+  # Stały znacznik wydania: domyślnie IfNotPresent; Always, gdy obraz o tym samym znaczniku został wysłany ponownie.
+  hgdbTagPullPolicy: IfNotPresent
+  # OpenLDAP: utrzymywany obraz Ubuntu z repozytorium docker-openldap (zastępuje ibpm/openldap oparty na CentOS 8)
+  openldap: scisoftware/openldap:ubuntu-24.04
+
+# Image repository data - END
+
+# Wspólna grupa plików serwera Mercury i serwera POI (obserwacja 180): plik wgrany do importu przez REST ma właściciela
+# `mercury` (uid 1000, gid 1000) i uprawnienia rw-r-----, a serwer POI działa jako `poiserver` (uid 998), więc musi
+# używać grupy gid 1000. Pod POI dostaje ją jako `fsGroup` (grupa dodatkowa) i jako `runAsGroup` (grupa główna): sama grupa
+# dodatkowa nie wystarcza na NFS z `--manage-gids`, bo serwer NFS ignoruje grupy dodatkowe klienta, a grupa główna jest
+# przekazywana zawsze. Wartość musi być równa gid użytkownika `mercury` w obrazie ibpm/mercury.
+fsGroup: 1000
+# uid użytkownika `poiserver` w obrazie ibpm/poi-server (Kubernetes wymaga `runAsUser` razem z `runAsGroup`)
+poiServerUid: 998
+
+# Nginx (mercury-lb) - START
+nginx:
+  # Największy rozmiar żądania (HTTP 413 powyżej limitu): zapis list (saveList), plik wgrywany do importu.
+  # Przykład: saveList z 1000 spraw płaskich ma ok. 2,5 MB, z ok. 2700 spraw z podsprawami ok. 5 MB.
+  clientMaxBodySize: 10m
+# Nginx (mercury-lb) - END
+
+# URL connection - START
+url:
+  schema: https
+  host: kube-master.hgdb.org
+  port: 31443
+# URL connection - END
+
+# SSL certificate data - START
+sslCertificate:
+  serverName: kube-master
+  domainName: hgdb.org
+  country: PL
+  state: pomorskie
+  city: Bojano
+  org: Sci Software
+  email: info@scisoftware.pl
+# SSL certificate data - END
+
+# System credentials - START
+credentials:
+  postgresqlPassword: secret
+  hgdbUserPassword: mercury01
+  mqAdminPassword: admin
+  mqUserPassword: user
+  securityToken: 3e6769457de88565bfdeb3ba3765bec2
+  # CMIS: klient OAuth do uwierzytelniania Basic (puste = Basic w CMIS wyłączone, token Bearer działa zawsze)
+  cmisOauthClientId: ""
+  cmisOauthClientSecret: ""
+# System credentials - END
+
+# PostgreSQL: limit połączeń (max_connections). Pule JDBC jednego węzła Mercury mają domyślnie do 200 połączeń (context.xml:
+# 140 + 40 + 20); w klastrze trzywęzłowym pule są zmniejszone do 85 + 25 + 15 = 125 na węzeł (poniżej `jdbcPool`), razem 375,
+# więc 400 daje zapas na ActiveMQ i połączenia administracyjne (workspace: docs/postgresql-max-connections-klaster.md).
+postgres:
+  maxConnections: 400
+
+# Maksymalna liczba połączeń pul JDBC węzła Mercury (jak w kompozycji trzywęzłowej)
+jdbcPool:
+  mercury: 85
+  common: 25
+  ldap: 15
+
+# Zasoby pamięci kontenerów (requests i limits); wartości jak w chartcie mercury-single-node (zob. jego values.yaml: pomiary
+# z 2026-11-14 i 2026-11-17), liczone dla JEDNEGO węzła Mercury, jego ehcache i serwera POI. Cały klaster potrzebuje trzech
+# takich zestawów (3 x (5 + 1,5 + 0,75) GiB requests) plus PostgreSQL, ActiveMQ i OpenLDAP, więc na węzłach po 8 GB RAM
+# wymaga co najmniej czterech węzłów roboczych albo mniejszych wartości (i mniejszego -Xmx w obrazie: mercury-3.0 ma -Xmx4098m).
+# Puste `{}` wyłącza zasoby dla danego komponentu.
+resources:
+  postgresDb:
+    requests: {memory: 1Gi}
+    limits: {memory: 2Gi}
+  openldap:
+    requests: {memory: 64Mi}
+    limits: {memory: 256Mi}
+  ehcache:
+    requests: {memory: 1536Mi}
+    limits: {memory: 3Gi}
+  activemq:
+    requests: {memory: 768Mi}
+    limits: {memory: 1536Mi}
+  poiServer:
+    requests: {memory: 768Mi}
+    limits: {memory: 5Gi}
+  mercuryNode:
+    requests: {memory: 5Gi}
+    limits: {memory: 6Gi}
+  mercuryLb:
+    requests: {memory: 32Mi}
+    limits: {memory: 128Mi}
+
+# Opcje JVM przekazywane przez zmienną JAVA_TOOL_OPTIONS (zob. values.yaml chartu mercury-single-node).
+# W Javie 8 wartość procentowa musi mieć część dziesiętną (60.0). Wartość pusta: bez zmiennej.
+javaOptions:
+  poiServer: "-XX:MaxRAMPercentage=60.0"
+
+# Rozmieszczenie podów (affinity). Węzły Mercury rozkładają się na różne węzły robocze (preferencja, nie wymóg) i unikają
+# węzła z PostgreSQL. Serwery ehcache (Terracotta) również rozkładają się po jednym na węzeł roboczy. Puste `{}` wyłącza.
+affinity:
+  mercuryNode:
+    podAntiAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          podAffinityTerm:
+            topologyKey: kubernetes.io/hostname
+            labelSelector:
+              matchExpressions:
+                - key: app
+                  operator: In
+                  values: [mercury]
+        - weight: 50
+          podAffinityTerm:
+            topologyKey: kubernetes.io/hostname
+            labelSelector:
+              matchExpressions:
+                - key: io.kompose.service
+                  operator: In
+                  values: [postgres-db]
+  ehcache:
+    podAntiAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          podAffinityTerm:
+            topologyKey: kubernetes.io/hostname
+            labelSelector:
+              matchExpressions:
+                - key: app
+                  operator: In
+                  values: [ehcache]
+
+# LDAP init data - START
+ldap:
+  orgDC: scisoftware
+  olcSuffix: dc=scisoftware,dc=pl
+  rootCN: manager
+  rootPassword: secret
+  technicalUserCN: FrontendAccount
+  technicalUserPassword: secret
+# LDAP init data - END
+
+# NFS Volumes parameters - START
+# Ścieżki `poiServer.path`, `mercury.upload.path` i `mercury.lucene.path` są podstawą: wolumen węzła N ma ścieżkę
+# `<path>-N` (jak w kompozycji: poi-server-1, mercury-upload-1, mercury-lucene-1 itd.), więc dla N = 1..3 potrzebne są
+# trzy katalogi na każdą z nich. Katalogi muszą istnieć na serwerze NFS.
+nfsVolumes:
+  nginx:
+    server: kube-master.hgdb.org
+    conf:
+      path: /mnt/shared/nginx/conf
+      storage: 10Mi
+    html:
+      path: /mnt/shared/nginx/html
+      storage: 10Mi
+  certificateCenter:
+    server: kube-master.hgdb.org
+    path: /mnt/shared/certificate_center
+    storage: 10Mi
+  postgresDb:
+    server: kube-master.hgdb.org
+    path: /mnt/shared/postgres-db
+    storage: 100Mi
+  openldap:
+    server: kube-master.hgdb.org
+    ldap:
+      path: /mnt/shared/openldap
+      storage: 100Mi
+    slapd:
+      path: /mnt/shared/slapd.d
+      storage: 10Mi
+  poiServer:
+    server: kube-master.hgdb.org
+    path: /mnt/shared/poi-server
+    storage: 50Mi
+  mercury:
+    server: kube-master.hgdb.org
+    upload:
+      path: /mnt/shared/mercury-upload
+      storage: 100Mi
+    lucene:
+      path: /mnt/shared/mercury-lucene
+      storage: 100Mi
+# NFS Volumes parameters - END

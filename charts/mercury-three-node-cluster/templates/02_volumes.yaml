@@ -1,0 +1,56 @@
+{{- /*
+Wolumeny NFS (PersistentVolume + PersistentVolumeClaim). Wspólne: nginx, certificate-center, postgres-db, openldap.
+Osobne dla węzła N (N = 1..3): poi-server-N, mercury-upload-N, mercury-lucene-N (ścieżka NFS = ścieżka bazowa + "-N").
+PersistentVolume jest zasobem globalnym, więc nazwy mają przedrostek "mercurythreenode-" (chart mercury-single-node używa
+"mercurysinglenode-" i może działać obok).
+*/ -}}
+{{- $volumes := list
+  (dict "name" "nginx-conf" "app" "loadbalancer-nginx" "server" .Values.nfsVolumes.nginx.server "path" .Values.nfsVolumes.nginx.conf.path "storage" .Values.nfsVolumes.nginx.conf.storage)
+  (dict "name" "nginx-html" "app" "loadbalancer-nginx" "server" .Values.nfsVolumes.nginx.server "path" .Values.nfsVolumes.nginx.html.path "storage" .Values.nfsVolumes.nginx.html.storage)
+  (dict "name" "certificate-center" "app" "loadbalancer-nginx" "server" .Values.nfsVolumes.certificateCenter.server "path" .Values.nfsVolumes.certificateCenter.path "storage" .Values.nfsVolumes.certificateCenter.storage)
+  (dict "name" "postgres-db" "app" "postgres" "server" .Values.nfsVolumes.postgresDb.server "path" .Values.nfsVolumes.postgresDb.path "storage" .Values.nfsVolumes.postgresDb.storage)
+  (dict "name" "openldap-ldap" "app" "openldap" "server" .Values.nfsVolumes.openldap.server "path" .Values.nfsVolumes.openldap.ldap.path "storage" .Values.nfsVolumes.openldap.ldap.storage)
+  (dict "name" "openldap-slapd" "app" "openldap" "server" .Values.nfsVolumes.openldap.server "path" .Values.nfsVolumes.openldap.slapd.path "storage" .Values.nfsVolumes.openldap.slapd.storage)
+-}}
+{{- range $i := until 3 }}
+{{- $n := add1 $i }}
+{{- $volumes = append $volumes (dict "name" (printf "poi-server-%d" $n) "app" "poiServer" "server" $.Values.nfsVolumes.poiServer.server "path" (printf "%s-%d" $.Values.nfsVolumes.poiServer.path $n) "storage" $.Values.nfsVolumes.poiServer.storage) }}
+{{- $volumes = append $volumes (dict "name" (printf "mercury-upload-%d" $n) "app" "mercury" "server" $.Values.nfsVolumes.mercury.server "path" (printf "%s-%d" $.Values.nfsVolumes.mercury.upload.path $n) "storage" $.Values.nfsVolumes.mercury.upload.storage) }}
+{{- $volumes = append $volumes (dict "name" (printf "mercury-lucene-%d" $n) "app" "mercury" "server" $.Values.nfsVolumes.mercury.server "path" (printf "%s-%d" $.Values.nfsVolumes.mercury.lucene.path $n) "storage" $.Values.nfsVolumes.mercury.lucene.storage) }}
+{{- end }}
+{{- range $v := $volumes }}
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: mercurythreenode-{{ $v.name }}-vol1
+  labels:
+    app: {{ $v.app }}
+    io.kompose.name: mercury-three-node-cluster
+spec:
+  capacity:
+    storage: {{ $v.storage }}
+  accessModes:
+    - ReadWriteMany
+  nfs:
+    server: {{ $v.server }}
+    path: "{{ $v.path }}"
+  mountOptions:
+    - nfsvers=4.2
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mercurythreenode-{{ $v.name }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    app: {{ $v.app }}
+    io.kompose.name: mercury-three-node-cluster
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: {{ $v.storage }}
+  volumeName: mercurythreenode-{{ $v.name }}-vol1
+---
+{{- end }}
