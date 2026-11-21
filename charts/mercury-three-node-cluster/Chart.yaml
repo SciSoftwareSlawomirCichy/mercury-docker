@@ -2,7 +2,7 @@ apiVersion: v2
 name: mercury-three-node-cluster
 type: application
 version: 0.1.0
-appVersion: "3.0.4.32" 
+appVersion: "3.0.4.33" 
 description: Mercury DB (HgDB) is a service server (SOAP and REST) ​​that allows you to manage any objects, also called 
   cases. Its engine is based on the relational SQL model (data is stored in a relational database). The combination of 
   objects and relationships allows you to use Mercury DB as an object database supporting ACID (Atomicity, Consistency, 
@@ -13,7 +13,7 @@ description: Mercury DB (HgDB) is a service server (SOAP and REST) ​​that al
   will include API descriptions, good practices of using the system and news, development plans and interesting facts 
   related to the implementation of both the server and its clients.
 home: https://hgdb.org/
-icon: https://hgdb.org/confluence/download/attachments/557057/MDH3?version=2&modificationDate=1593507708000&api=v2
+icon: https://hgdb.org/pl/img/icononly-for-icon.png
 keywords:
   - mercury-three-node-cluster
   - cluster
