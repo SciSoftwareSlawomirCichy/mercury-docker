@@ -54,6 +54,7 @@ spec:
             - containerPort: 10099
             - containerPort: 10100
             - containerPort: 10101
+          {{- include "mercury.tcpProbes" 10090 | nindent 10 }}
           resources:
             {{- toYaml .Values.resources.poiServer | nindent 12 }}
           volumeMounts:

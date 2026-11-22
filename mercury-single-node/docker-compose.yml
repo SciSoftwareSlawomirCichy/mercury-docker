@@ -61,6 +61,7 @@ volumes:
  
 services:
   mercury:
+    restart: unless-stopped
     depends_on:
       mercury-node1:
         condition: service_healthy
@@ -104,6 +105,7 @@ services:
       - "${HGDB_URL_PORT}:443"
       
   postgres-db:
+    restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres"]
       interval: 5s
@@ -130,6 +132,7 @@ services:
       - "15432:5432"
       
   activemq:
+    restart: unless-stopped
     healthcheck:
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/61616"]
       interval: 5s
@@ -156,6 +159,7 @@ services:
       - "18161:8161"
 
   openldap:
+    restart: unless-stopped
     healthcheck:
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/389"]
       interval: 5s
@@ -188,6 +192,7 @@ services:
       - "636:636"
 
   ehcache-node1:
+    restart: unless-stopped
     healthcheck:
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9410"]
       interval: 5s
@@ -206,6 +211,7 @@ services:
       - HGDB_NODE=${HGDB_NODE}
       
   poi-server-node1:
+    restart: unless-stopped
     healthcheck:
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/10090"]
       interval: 5s
@@ -235,6 +241,7 @@ services:
       - "10090:10090"
     
   mercury-node1:
+    restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "curl -s -o /dev/null --max-time 5 http://127.0.0.1:8080/mercury-ws-app/rest/openapi.json"]
       interval: 10s

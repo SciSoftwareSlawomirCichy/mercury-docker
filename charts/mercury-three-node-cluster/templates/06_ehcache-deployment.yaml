@@ -52,6 +52,7 @@ spec:
           ports:
             - containerPort: 9410
             - containerPort: 9430
+          {{- include "mercury.tcpProbes" 9410 | nindent 10 }}
           resources:
             {{- toYaml $.Values.resources.ehcache | nindent 12 }}
       restartPolicy: Always

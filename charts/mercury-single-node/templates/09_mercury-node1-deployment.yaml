@@ -116,6 +116,7 @@ spec:
                   key: CMIS_OAUTH_CLIENT_SECRET
           ports:
             - containerPort: 8080
+          {{- include "mercury.nodeProbes" . | nindent 10 }}
           resources:
             {{- toYaml .Values.resources.mercuryNode | nindent 12 }}
           volumeMounts:

@@ -69,6 +69,7 @@ spec:
             - containerPort: 61616
               name: tcp
               protocol: TCP
+          {{- include "mercury.tcpProbes" 61616 | nindent 10 }}
           resources:
             {{- toYaml .Values.resources.activemq | nindent 12 }}
       restartPolicy: Always

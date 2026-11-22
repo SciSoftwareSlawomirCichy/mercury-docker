@@ -151,6 +151,7 @@ spec:
                   key: CMIS_OAUTH_CLIENT_SECRET
           ports:
             - containerPort: 8080
+          {{- include "mercury.nodeProbes" . | nindent 10 }}
           resources:
             {{- toYaml $.Values.resources.mercuryNode | nindent 12 }}
           volumeMounts:
@@ -195,6 +196,9 @@ spec:
     - name: "tomcat-cluster"
       port: 4000
       targetPort: 4000
+  # Ruch między węzłami (heartbeat, remoting, replikacja sesji) nie może zależeć od gotowości (readinessProbe), bo węzły
+  # widzą się przez nazwy usług już podczas startu; gotowość pokazuje stan w kubectl.
+  publishNotReadyAddresses: true
   type: NodePort
 status:
   loadBalancer: {}
