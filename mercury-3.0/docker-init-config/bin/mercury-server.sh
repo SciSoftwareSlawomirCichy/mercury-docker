@@ -94,7 +94,26 @@ init()
 	sed -i "s|HGDB_URL_HOST|${HGDB_URL_HOST}|g" $SERVER_FILE
 	sed -i "s|HGDB_URL_PORT|${HGDB_URL_PORT}|g" $SERVER_FILE
 	initTomcatCluster
+	initTomcatSsoValve
 	echo "Initialized" > $TOMCAT_HOME/logs/catalina.out
+}
+
+# SingleSignOn (zadanie 96): wspólne uwierzytelnienie aplikacji z logowaniem FORM (mercury-ws-app, mercury-gui-registry,
+# mercury-gui-auth). Przy włączonym Tomcat Cluster działa ClusterSingleSignOn (stan SSO jest replikowany między węzłami:
+# logowanie i wylogowanie w jednej aplikacji działa w pozostałych, także na innym węźle), inaczej zwykły SingleSignOn.
+# Valve rejestruje własny ClusterListener sam. Nie wpisywać ClusterSingleSignOnListener do server.xml (brak domyślnego
+# konstruktora, Tomcat nie wystartuje).
+initTomcatSsoValve()
+{
+	SSO_VALVE="org.apache.catalina.authenticator.SingleSignOn"
+	if [ -n "${TOMCAT_CLUSTER_MEMBERS:-}" ]; then
+		SSO_VALVE="org.apache.catalina.ha.authenticator.ClusterSingleSignOn"
+	fi
+	sed -i "s|<!-- TOMCAT_SSO_VALVE -->|<Valve className=\"${SSO_VALVE}\"/>|" $SERVER_FILE
+	if ! grep -q "className=\"${SSO_VALVE}\"" $SERVER_FILE; then
+		echo "ERROR: could not insert the SingleSignOn valve into $SERVER_FILE."
+		exit 1
+	fi
 }
 
 # Tomcat Cluster (zadanie 227): replikacja sesji HTTP, żeby logowanie FORM działało przy round-robin na load balancerze.

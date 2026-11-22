@@ -171,12 +171,10 @@
 
       <Host name="localhost"  appBase="webapps"
             unpackWARs="true" autoDeploy="true">
-
-        <!-- SingleSignOn valve, share authentication between web applications
-             Documentation at: /docs/config/valve.html -->
-        <!--
-        <Valve className="org.apache.catalina.authenticator.SingleSignOn" />
-        -->
+        <!-- SingleSignOn: wspólne uwierzytelnienie aplikacji (mercury-ws-app, mercury-gui-registry, mercury-gui-auth).
+             Znacznik TOMCAT_SSO_VALVE podstawia mercury-server.sh (initTomcatSsoValve): ClusterSingleSignOn przy włączonym
+             Tomcat Cluster (TOMCAT_CLUSTER_MEMBERS), inaczej SingleSignOn. Dokumentacja: /docs/config/valve.html -->
+        <!-- TOMCAT_SSO_VALVE -->
 
         <!-- Access log processes all example.
              Documentation at: /docs/config/valve.html
