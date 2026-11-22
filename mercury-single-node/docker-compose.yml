@@ -243,7 +243,7 @@ services:
   mercury-node1:
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "curl -s -o /dev/null --max-time 5 http://127.0.0.1:8080/mercury-ws-app/rest/openapi.json"]
+      test: ["CMD-SHELL", "curl -s -f -o /dev/null --max-time 5 http://127.0.0.1:8080/mercury-ws-app/rest/openapi.json"]
       interval: 10s
       timeout: 10s
       retries: 60

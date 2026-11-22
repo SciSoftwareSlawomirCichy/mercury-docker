@@ -319,7 +319,7 @@ services:
   mercury-node1:
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "curl -s -o /dev/null --max-time 5 http://127.0.0.1:8080/mercury-ws-app/rest/openapi.json"]
+      test: ["CMD-SHELL", "curl -s -f -o /dev/null --max-time 5 http://127.0.0.1:8080/mercury-ws-app/rest/openapi.json"]
       interval: 10s
       timeout: 10s
       retries: 60
@@ -376,7 +376,7 @@ services:
   mercury-node2:
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "curl -s -o /dev/null --max-time 5 http://127.0.0.1:8080/mercury-ws-app/rest/openapi.json"]
+      test: ["CMD-SHELL", "curl -s -f -o /dev/null --max-time 5 http://127.0.0.1:8080/mercury-ws-app/rest/openapi.json"]
       interval: 10s
       timeout: 10s
       retries: 60
@@ -417,6 +417,9 @@ services:
       - POSTGRESQL_POOL_COMMON_MAX_TOTAL=${POSTGRESQL_POOL_COMMON_MAX_TOTAL:-40}
       - POSTGRESQL_POOL_LDAP_MAX_TOTAL=${POSTGRESQL_POOL_LDAP_MAX_TOTAL:-20}
     depends_on:
+      # MASTER (node1) musi być gotowy (aplikacja odpowiada), zanim wystartuje SLAVE: MASTER zapisuje w bazie pierwszy klucz licencji
+      mercury-node1:
+        condition: service_healthy
       poi-server-node2:
         condition: service_healthy
       openldap:

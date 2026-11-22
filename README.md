@@ -84,17 +84,14 @@ In the folders there are README.md files with a described instruction (step by s
 
 ## License key request
 
-With the first launch of the product, a Trial license key is generated, which allows for 30 days of use. If you want to use the product, register it by sending an email to mercury-key-registration@ibpm.pro. Send a message based on the following pattern, providing the necessary registration data:
+With the first launch of the product, a Trial license key is generated, which allows for 30 days of use. The key is stored in the main database, so it is the same on every node of the cluster. In a cluster only the MASTER node (`HGDB_ROLE=MASTER`, `mercury-node1`) creates it, and the SLAVE nodes are started after the MASTER answers (compose: `depends_on` with `service_healthy`; Helm: the `wait-for-master` init container), so they read the key created by the MASTER. If you already have a license key file at `/opt/mercury-3.0/lucene/LicenseKey.txt`, the MASTER imports it into an empty database instead of creating a Trial key. If you want to use the product, register it by sending an email to mercury-key-registration@ibpm.pro. Send a message based on the following pattern, providing the necessary registration data:
 ```
 Name/Company name: Your name or name of your organization (company)
 Technical contact: Name of person and address e-mail for technical contact to you / your organization
 Bill contact: Name of the person and e-mail address to contact you / your organization in order to carry out financial settlements related to the use of the product.
 License type: Choose one of the license types: COMMUNITY, SINGLE_NODE, ENTERPRISE
 ```
-In response, you will receive a license key file. Put the file in the following IBPM Mercury location on all running nodes (IBPM Mercury (HgDB) containers):
-```
-/opt/mercury-3.0/lucene/LicenseKey.txt
-```
+In response, you will receive a license key (a text file). Install it once, for the whole cluster: log in as a user with the `mrc-sysadmin` role, open the page `/mercury-ws-app/admin/license` ("License key"), paste the text of the key and submit. The key is saved in the database, every node reloads it and writes it to its own file `/opt/mercury-3.0/lucene/LicenseKey.txt` (the previous file is kept as a `.bak` copy). The page also shows the history of keys and lets you go back to an earlier key. You do not need to copy the file to the containers or restart them.
 
 # License
 
