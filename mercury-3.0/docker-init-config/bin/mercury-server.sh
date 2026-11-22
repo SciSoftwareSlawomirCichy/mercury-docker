@@ -125,7 +125,7 @@ initTomcatCluster()
 	DESCRIPTORS_DIR=$TOMCAT_HOME/conf/Catalina/localhost
 	mkdir -p $DESCRIPTORS_DIR
 	# deskryptory z poprzedniego startu (kontener może być restartowany z inną konfiguracją)
-	rm -f $DESCRIPTORS_DIR/mercury-gui-registry.xml $DESCRIPTORS_DIR/mercury-ws-app.xml
+	rm -f $DESCRIPTORS_DIR/mercury-gui-registry.xml $DESCRIPTORS_DIR/mercury-gui-auth.xml $DESCRIPTORS_DIR/mercury-ws-app.xml
 	if [ -z "${TOMCAT_CLUSTER_MEMBERS:-}" ]; then
 		echo "Tomcat Cluster: disabled (TOMCAT_CLUSTER_MEMBERS is empty)."
 		return 0
@@ -172,7 +172,7 @@ initTomcatCluster()
 		exit 1
 	fi
 	# aplikacje z logowaniem FORM: authenticator i strona startowa po zalogowaniu
-	for app in "mercury-gui-registry|/registry/mercury-registry" "mercury-ws-app|/"; do
+	for app in "mercury-gui-registry|/registry/mercury-registry" "mercury-gui-auth|/ui/home" "mercury-ws-app|/"; do
 		cp -f $TOMCAT_HOME/conf/context-form-cluster.xml.docker-init $DESCRIPTORS_DIR/${app%%|*}.xml
 		sed -i "s|LANDING_PAGE|${app##*|}|g" $DESCRIPTORS_DIR/${app%%|*}.xml
 	done
