@@ -4,6 +4,11 @@ echo "* HOST_NAME=$HOST_NAME"
 echo "* TOMCAT_HOME=$TOMCAT_HOME"
 echo "**************************"
 
+# Plik z PID-em Tomcata: catalina.sh zapisuje go przy starcie i usuwa przy zatrzymaniu (stop). Po awarii (np. zabicie JVM przez
+# OOM-killera) plik zostaje z martwym PID-em, co wykrywa bin/process.sh i kończy kontener, żeby polityka restartu (Docker
+# `restart`, Kubernetes) uruchomiła go ponownie. Bez tego PID 1 (tail) utrzymywał żywy kontener bez serwera.
+export CATALINA_PID="${TOMCAT_HOME}/temp/tomcat.pid"
+
 export JAVA_OPTS="$JAVA_OPTS\
  -Djavax.management.builder.initial=\
  -Dhttp.socket.timeout=600000\
