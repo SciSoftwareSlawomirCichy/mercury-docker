@@ -17,7 +17,7 @@ ENV LANG=pl_PL.UTF-8
 ENV HGDB_NODE node1
 ENV HOST_NAME mercury-node1
 ENV HGDB_HOME /opt/mercury-3.0
-ENV HGDB_VERSION 3.0.4.33.POSTGRESQL.20261121
+ENV HGDB_VERSION 3.0.4.35.POSTGRESQL.20261122
 ENV HGDB_IS_CLUSTER false 
 # Tomcat Cluster (replikacja sesji HTTP, zadanie 227): lista hostów wszystkich węzłów po przecinku (razem z tym); puste = wyłączony
 ENV TOMCAT_CLUSTER_MEMBERS="" TOMCAT_CLUSTER_PORT=4000
