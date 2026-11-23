@@ -55,8 +55,8 @@ init()
 	sed -i "s|HGDB_WEB_URL|${HGDB_WEB_URL}|g" $MERCURY_PROPS
 	sed -i "s|SECURITY_TOKEN|${SECURITY_TOKEN}|g" $MERCURY_PROPS
 
-	# Uwierzytelnianie CMIS (Basic): klient OAuth, w którego realmie sprawdzane są nazwa i hasło. Bez obu zmiennych Basic
-	# w CMIS zostaje wyłączone (szablon ma te wpisy w komentarzu); token Bearer działa zawsze.
+	# Uwierzytelnianie CMIS (Basic): klient OAuth, w którego realmie sprawdzane są nazwa i hasło. Bez obu zmiennych
+	# obowiązuje klient domyślny z mercury.properties (GIUPortalClient); token Bearer działa zawsze.
 	if [ -n "${CMIS_OAUTH_CLIENT_ID:-}" ] && [ -n "${CMIS_OAUTH_CLIENT_SECRET:-}" ]; then
 		echo "Init CMIS OAuth client (${CMIS_OAUTH_CLIENT_ID})..."
 		# znaki specjalne sed (&, |, \) w wartościach trzeba poprzedzić ukośnikiem

@@ -26,6 +26,9 @@ spec:
     type: Recreate
   template:
     metadata:
+      annotations:
+        # Zmiana w ConfigMapie (zmienne środowiskowe węzła) zmienia sumę i wymusza restart podu przy helm upgrade.
+        checksum/config: {{ include (print $.Template.BasePath "/01_configMap.yaml") $ | sha256sum }}
       creationTimestamp: null
       labels:
         app: mercury

@@ -59,7 +59,8 @@ credentials:
   mqAdminPassword: admin
   mqUserPassword: user
   securityToken: 3e6769457de88565bfdeb3ba3765bec2
-  # CMIS: klient OAuth do uwierzytelniania Basic (puste = Basic w CMIS wyłączone, token Bearer działa zawsze)
+  # CMIS: klient OAuth do uwierzytelniania Basic (puste = klient domyślny GIUPortalClient z mercury.properties obrazu;
+  # obie wartości muszą być podane razem; token Bearer działa zawsze)
   cmisOauthClientId: ""
   cmisOauthClientSecret: ""
 # System credentials - END

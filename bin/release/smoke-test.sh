@@ -149,7 +149,8 @@ if [ -f "$sql" ]; then
 fi
 
 # 3b2. CMIS z uwierzytelnianiem Basic (obserwacja 152): sprawdzane tylko, gdy kompozycja dostała klienta OAuth
-# (CMIS_OAUTH_CLIENT_ID i CMIS_OAUTH_CLIENT_SECRET ze środowiska powłoki albo z .env). Bez niego Basic jest wyłączone.
+# (CMIS_OAUTH_CLIENT_ID i CMIS_OAUTH_CLIENT_SECRET ze środowiska powłoki albo z .env). Bez nich w obrazie obowiązuje
+# klient domyślny GIUPortalClient, ale test go nie zna, więc sprawdzenie jest pomijane.
 cmis_id="${CMIS_OAUTH_CLIENT_ID:-$(sed -n 's/^CMIS_OAUTH_CLIENT_ID=//p' .env 2>/dev/null | tr -d '\r')}"
 cmis_secret="${CMIS_OAUTH_CLIENT_SECRET:-$(sed -n 's/^CMIS_OAUTH_CLIENT_SECRET=//p' .env 2>/dev/null | tr -d '\r')}"
 if [ -n "$cmis_id" ] && [ -n "$cmis_secret" ]; then
