@@ -36,6 +36,10 @@ INSERT INTO public.mrc_ldap_oauth_service
 (client_id, client_secret, access_token_expiry, refresh_token_expiry, refresh_token_max, access_token_uri)
 VALUES('GIUSoapUIClient', 'sEcrEt367GBPM', 7200, 5000, 1000, '/rest/token');
 
+INSERT INTO public.mrc_ldap_oauth_service
+(client_id, client_secret, access_token_expiry, refresh_token_expiry, refresh_token_max, access_token_uri)
+VALUES('GIUPortalClient', 'sEcrEt367GBPM', 7200, 5000, 1000, '/rest/token');
+
 
 DROP TABLE IF EXISTS MRC_LDAP_INT_USERS ;
 create table MRC_LDAP_INT_USERS (user_name varchar(128) not null, full_name varchar(256), passwd varchar(256) not null, expiry_date BIGINT not null, PRIMARY KEY (user_name));

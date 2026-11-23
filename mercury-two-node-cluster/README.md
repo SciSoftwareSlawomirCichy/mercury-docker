@@ -18,10 +18,10 @@ The composition consists of the following images:
 | Name     | Image | Depends on | Component | 
 |------------|-------------|-------------|-------------|
 | mercury-1 | ibpm/mercury-lb:mercury-hgdb-3.0 | mercury-node1-1<br/>mercury-node2-1 | IBPM Mercury LoadBalancer |
-| mercury-node1-1 | ibpm/mercury:mercury-hgdb-3.0.4.33 | activemq&#8209;1<br/>poi&#8209;server&#8209;node1&#8209;1<br/>ehcache&#8209;node1&#8209;1<br/>postgres&#8209;db&#8209;1<br/>openldap&#8209;1  | IBPM Mercury (HgDB) (Node1) |
+| mercury-node1-1 | ibpm/mercury:mercury-hgdb-3.0.4.40 | activemq&#8209;1<br/>poi&#8209;server&#8209;node1&#8209;1<br/>ehcache&#8209;node1&#8209;1<br/>postgres&#8209;db&#8209;1<br/>openldap&#8209;1  | IBPM Mercury (HgDB) (Node1) |
 | poi-server-node1-1 | ibpm/poi-server:mercury-hgdb-3.0 | activemq&#8209;1 | Iron POI Excel Server (Node1) |
 | ehcache-node1-1 | ibpm/ehcache:mercury-hgdb-3.0 | - | Ehcache Cluster (Node1) |
-| mercury-node2-1 | ibpm/mercury:mercury-hgdb-3.0.4.33 | activemq&#8209;1<br/>poi&#8209;server&#8209;node2&#8209;1<br/>ehcache&#8209;node2&#8209;1<br/>postgres&#8209;db&#8209;1<br/>openldap&#8209;1  | IBPM Mercury (HgDB) (Node2) |
+| mercury-node2-1 | ibpm/mercury:mercury-hgdb-3.0.4.40 | activemq&#8209;1<br/>poi&#8209;server&#8209;node2&#8209;1<br/>ehcache&#8209;node2&#8209;1<br/>postgres&#8209;db&#8209;1<br/>openldap&#8209;1  | IBPM Mercury (HgDB) (Node2) |
 | poi-server-node2-1 | ibpm/poi-server:mercury-hgdb-3.0 | activemq&#8209;1 | Iron POI Excel Server (Node2) |
 | ehcache-node2-1 | ibpm/ehcache:mercury-hgdb-3.0 | - | Ehcache Cluster (Node2) |
 | activemq-1 | ibpm/activemq:mercury-hgdb-3.0 | postgres&#8209;db&#8209;1 |Apache Active MQ (Backend service) |
@@ -173,7 +173,7 @@ Protocol and host name definition.
 | MQ_ADMIN_PASSWORD | ActiveMQ 'admin' user password, default value: admin |
 | MQ_USER_PASSWORD | ActiveMQ 'user' user password, default value: user  |
 | SECURITY_TOKEN | Security token for authentication SOAP requests |
-| CMIS_OAUTH_CLIENT_ID | OAuth client (from MRC_LDAP_OAUTH_CONFIG) whose realm verifies Basic authentication in CMIS. Empty: CMIS Basic is disabled (Bearer token always works) |
+| CMIS_OAUTH_CLIENT_ID | OAuth client (from MRC_LDAP_OAUTH_CONFIG) whose realm verifies Basic authentication in CMIS. Empty: the default demo client GIUPortalClient from mercury.properties is used (Bearer token always works). Both values must be set together |
 | CMIS_OAUTH_CLIENT_SECRET | Secret of the OAuth client above. Do not store it in the repository |
 
 #### LDAP init data
@@ -209,7 +209,7 @@ HGDB_USER_PASSWORD=mercury01
 MQ_ADMIN_PASSWORD=admin
 MQ_USER_PASSWORD=user
 SECURITY_TOKEN=3e6769457de88565bfdeb3ba3765bec2
-CMIS_OAUTH_CLIENT_ID=GIUSoapUIClient
+CMIS_OAUTH_CLIENT_ID=
 CMIS_OAUTH_CLIENT_SECRET=
 # System credentials - END
 

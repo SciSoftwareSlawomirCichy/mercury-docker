@@ -17,9 +17,9 @@ The image defined in this project is a part of docker composes:
 For building the image you should use docker command:
 
 ```
-docker build -f Dockerfile --no-cache -t ibpm/mercury:mercury-hgdb-3.0.4.33 .
+docker build -f Dockerfile --no-cache -t ibpm/mercury:mercury-hgdb-3.0.4.40 .
 ```
-where ``mercury-hgdb-3.0.4.33`` tag name is required by compositions (see composes definitions).
+where ``mercury-hgdb-3.0.4.40`` tag name is required by compositions (see composes definitions).
 
 ## Run compose
 Launching the container is possible only within the compose together with:
@@ -70,7 +70,7 @@ Environment variables in composition:
 | TOMCAT_CLUSTER_PORT | 4000 | Port of the replication of sessions between the nodes (do not publish it on the host) |
 | ACTIVEMQ_TCP_CONNECTION | mercury&#8209;node1 | Apache ActiveMQ TCP connection definition. Value by pattern: <mq_host_name>:<mq_port>, e.g. "activemq:61616"|
 | SECURITY_TOKEN | mercury&#8209;node1 | Security token for authentication SOAP requests |
-| CMIS_OAUTH_CLIENT_ID | (empty) | OAuth client (from MRC_LDAP_OAUTH_CONFIG) whose realm verifies Basic authentication in CMIS. Empty: CMIS Basic is disabled (Bearer token always works) |
+| CMIS_OAUTH_CLIENT_ID | (empty) | OAuth client (from MRC_LDAP_OAUTH_CONFIG) whose realm verifies Basic authentication in CMIS. Empty: the default demo client GIUPortalClient from mercury.properties is used (Bearer token always works). Both values must be set together |
 | CMIS_OAUTH_CLIENT_SECRET | (empty) | Secret of the OAuth client above. Do not store it in the repository |
 | EHCACHE_TERRACOTA_CONNECTION | mercury&#8209;node1 | Ehcache connection definition e.g. "ehcache-node1:9410/clustered" |
 
