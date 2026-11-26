@@ -195,4 +195,10 @@ nfsVolumes:
     lucene:
       path: /mnt/shared/mercury-lucene
       storage: 100Mi
+    # Kopie zapasowe indeksu Lucene (index-backup): jeden katalog wspólny dla wszystkich węzłów, zamontowany w każdym
+    # węźle na lucene/backup. Dzięki temu kopię zrobioną na jednym węźle można odtworzyć na pozostałych (index-restore),
+    # czyli skopiować indeks między węzłami bez zatrzymywania ich. Pojemność jest nominalna (NFS).
+    luceneBackup:
+      path: /mnt/shared/mercury-lucene-backup
+      storage: 1Gi
 # NFS Volumes parameters - END

@@ -76,6 +76,12 @@ volumes:
       o: bind
       type: none
       device: /d/mercury/mercury-lucene-2 
+  mercury-lucene-backup:
+    driver: local
+    driver_opts:
+      o: bind
+      type: none
+      device: /d/mercury/mercury-lucene-backup
 
 services:
   mercury:
@@ -370,6 +376,7 @@ services:
       - poi-server-1:/opt/mercury-3.0/poi-data:rw
       - mercury-upload-1:/opt/mercury-3.0/upload:rw
       - mercury-lucene-1:/opt/mercury-3.0/lucene:rw
+      - mercury-lucene-backup:/opt/mercury-3.0/lucene/backup:rw
     ports:
       - "8080:8080"
     
@@ -430,5 +437,6 @@ services:
       - poi-server-2:/opt/mercury-3.0/poi-data:rw
       - mercury-upload-2:/opt/mercury-3.0/upload:rw
       - mercury-lucene-2:/opt/mercury-3.0/lucene:rw
+      - mercury-lucene-backup:/opt/mercury-3.0/lucene/backup:rw
     ports:
       - "8081:8080"

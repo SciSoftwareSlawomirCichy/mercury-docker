@@ -57,6 +57,7 @@ Compose require volumes, where be stored system data. You should prepare follow 
 | poi&#8209;server&#8209;2 | poi&#8209;server&#8209;node2&#8209;1 | /d/mercury/poi&#8209;server&#8209;2 | Iron &#8209; POI Excel Server document repository folder |
 | mercury&#8209;upload&#8209;2 | mercury&#8209;node2&#8209;1 | /d/mercury/mercury&#8209;upload&#8209;2 | IBPM Mercury (HgDB) document repository folder |
 | mercury&#8209;lucene&#8209;2 | mercury&#8209;node2&#8209;1 | /d/mercury/mercury&#8209;lucene&#8209;2 | IBPM Mercury (HgDB) Lucene index data folder |
+| mercury&#8209;lucene&#8209;backup | mercury&#8209;node1&#8209;1, mercury&#8209;node2&#8209;1 | /d/mercury/mercury&#8209;lucene&#8209;backup | Shared Lucene index backups, mounted in every node on `lucene/backup` (used to copy the index between nodes) |
 
 You can create volume following by instruction on docker documentation page [Use volumes](https://docs.docker.com/storage/volumes/) or change volumes definition in file [docker-compose.yml](docker-compose.yml) (see section "volumes" , line 7):
 ```
@@ -133,6 +134,12 @@ volumes:
       o: bind
       type: none
       device: /d/mercury/mercury-lucene-2 
+  mercury-lucene-backup:
+    driver: local
+    driver_opts:
+      o: bind
+      type: none
+      device: /d/mercury/mercury-lucene-backup
 ```
 
 ### Step 2 - set parameters for environment
@@ -237,3 +244,26 @@ Launching the compose by follow command line:
 docker compose --env-file mercury-hgdb.env up
 ```
 
+
+## Copying the Lucene index between nodes
+
+After rebuilding the index (for example with `mercury-cmd.sh generate-lucene Case` on one node) or after a bulk load you do
+not have to build the index on every node. Build it once on one node and copy it to the others with the script
+[bin/copy-lucene-index.sh](../bin/copy-lucene-index.sh).
+
+The script uses the backup mechanism of the server: `index-backup` on the source node, then `index-restore` on every target
+node from the same backup. It works because all nodes mount the shared volume `mercury-lucene-backup` on `lucene/backup`,
+so the backup created by one node is visible to the others. The nodes keep running: for the restore the server cleans the
+unused index directory, copies the backup there, switches the index and aligns it with the archive from the SCN of the backup
+(until it is aligned the node does not send a heartbeat, so the other nodes treat it as `OFFLINE`).
+
+```bash
+bin/copy-lucene-index.sh --mode docker --compose-file mercury-two-node-cluster/docker-compose.yml   --source node1 --targets node2 --user admin
+```
+
+- The login must have the system administrator role (`mrc-sysadmin`). The password is typed on the prompt, or passed by
+  the option `--passwd` or the variable `HGDB_ADMIN_PASSWD`.
+- The commands run inside the container of the source node. Its configuration of REST access (`mercury.cmd.rest.*` in
+  `commandLine.properties`) is generated at start: the address of every node (`http://mercury-nodeN:8080/mercury-ws-app`)
+  and the OAuth client of the server.
+- The directory of the shared volume must exist before the start of the compose (see Step 1).
