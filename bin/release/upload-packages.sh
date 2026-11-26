@@ -6,7 +6,7 @@
 #
 # Domyślnie wysyła pliki, które leżą lokalnie:
 #   - pakiet instalacyjny o wersji z mercury-3.0/Dockerfile (z ../mercury-cmd/mercury-install-package/releases),
-#   - mercury-3.0/install: apache-tomcat-<TOMCAT_VERSION>.tar.gz i jdk-8u202-linux-x64.tar.gz,
+#   - mercury-3.0/install: apache-tomcat-<TOMCAT_VERSION>.tar.gz i JDK (JAVA_PACKAGE z Dockerfile, Java 17),
 #   - ehcache/install: ehcache-clustered-<EHCACHE_VERSION>-kit.zip,
 #   - poi-server/install: poi-toolkit-<POI_SERVER_VERSION>.zip.
 # Plik, który już jest w repozytorium (ten sam rozmiar), jest pomijany, chyba że podano --force.

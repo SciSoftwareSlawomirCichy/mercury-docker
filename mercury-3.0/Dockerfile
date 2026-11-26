@@ -31,8 +31,8 @@ ENV POI_SERVER_NAME poi-server-node1
 ENV TOMCAT_HOME /opt/mercury-3.0/apache-tomcat
 ENV TOMCAT_VERSION 9.0.123
 ENV JAVA_HOME /opt/mercury-3.0/java
-ENV JAVA_VERSION 1.8.0_202
-ENV JAVA_PACKAGE jdk-8u202-linux-x64.tar.gz
+ENV JAVA_VERSION 17.0.21.1+2
+ENV JAVA_PACKAGE OpenJDK17U-jdk_x64_linux_hotspot_17.0.21.1_2.tar.gz
 ENV LDAP_CONNECTION="ldap://openldap:389" LDAP_USERS_DN="ou=People,dc=scisoftware,dc=pl" LDAP_ROLES_DN="ou=Groups,dc=scisoftware,dc=pl"
 ENV LDAP_CONNECTION_NAME cn=FrontendAccount,ou=technical,dc=scisoftware,dc=pl
 ENV LDAP_CONNECTION_PASSWD secret
@@ -52,8 +52,8 @@ RUN mkdir -p $HGDB_HOME/poi-data $HGDB_HOME/upload \
 ADD docker-init-config $HGDB_HOME/docker-init-config
 
 WORKDIR $HGDB_HOME
-RUN tar xzf jdk-8u202-linux-x64.tar.gz \
- && mv jdk${JAVA_VERSION} java \
+RUN tar xzf $JAVA_PACKAGE \
+ && mv jdk-${JAVA_VERSION} java \
  && tar xzf apache-tomcat-${TOMCAT_VERSION}.tar.gz \
  && mv apache-tomcat-${TOMCAT_VERSION} apache-tomcat \
  && unzip mercury-install-package-${HGDB_VERSION}.zip \
