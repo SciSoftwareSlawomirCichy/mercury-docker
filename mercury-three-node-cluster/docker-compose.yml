@@ -133,7 +133,6 @@ services:
       - poi-server-node3
       - ehcache-node1
       - ehcache-node2
-      - ehcache-node3
       - mercury-node1
       - mercury-node2
       - mercury-node3
@@ -260,7 +259,7 @@ services:
         soft: 65536
         hard: 65536
     environment:
-      - HGDB_NODES=${HGDB_NODES}
+      - HGDB_NODES=${EHCACHE_SERVERS:-2}
       - HGDB_NODE=${HGDB_NODE_1}
 
   ehcache-node2:
@@ -279,34 +278,12 @@ services:
         soft: 65536
         hard: 65536
     environment:
-      - HGDB_NODES=${HGDB_NODES}
+      - HGDB_NODES=${EHCACHE_SERVERS:-2}
       - HGDB_NODE=${HGDB_NODE_2}
     depends_on:
       ehcache-node1:
         condition: service_started
 
-  ehcache-node3:
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9410"]
-      interval: 5s
-      timeout: 5s
-      retries: 60
-      start_period: 20s
-    networks:
-      - mercury-network
-    image: ${HGDB_REGISTRY:-}ibpm/ehcache:mercury-hgdb-3.0
-    ulimits:
-      nofile:
-        soft: 65536
-        hard: 65536
-    environment:
-      - HGDB_NODES=${HGDB_NODES}
-      - HGDB_NODE=${HGDB_NODE_3}
-    depends_on:
-      ehcache-node2:
-        condition: service_started
-      
   poi-server-node1:
     restart: unless-stopped
     healthcheck:
@@ -388,7 +365,7 @@ services:
     depends_on:
       openldap:
         condition: service_started
-      ehcache-node3:
+      ehcache-node2:
         condition: service_started
       activemq:
         condition: service_healthy
@@ -436,7 +413,7 @@ services:
       - SECURITY_TOKEN=${SECURITY_TOKEN}
       - CMIS_OAUTH_CLIENT_ID=${CMIS_OAUTH_CLIENT_ID:-}
       - CMIS_OAUTH_CLIENT_SECRET=${CMIS_OAUTH_CLIENT_SECRET:-}
-      - EHCACHE_TERRACOTA_CONNECTION=ehcache-node1:9410/clustered,ehcache-node2:9410/clustered,ehcache-node3:9410/clustered
+      - EHCACHE_TERRACOTA_CONNECTION=ehcache-node1:9410/clustered,ehcache-node2:9410/clustered
       - POSTGRESQL_POOL_MAX_TOTAL=${POSTGRESQL_POOL_MAX_TOTAL:-85}
       - POSTGRESQL_POOL_COMMON_MAX_TOTAL=${POSTGRESQL_POOL_COMMON_MAX_TOTAL:-25}
       - POSTGRESQL_POOL_LDAP_MAX_TOTAL=${POSTGRESQL_POOL_LDAP_MAX_TOTAL:-15}
@@ -494,7 +471,7 @@ services:
       - SECURITY_TOKEN=${SECURITY_TOKEN}
       - CMIS_OAUTH_CLIENT_ID=${CMIS_OAUTH_CLIENT_ID:-}
       - CMIS_OAUTH_CLIENT_SECRET=${CMIS_OAUTH_CLIENT_SECRET:-}
-      - EHCACHE_TERRACOTA_CONNECTION=ehcache-node1:9410/clustered,ehcache-node2:9410/clustered,ehcache-node3:9410/clustered
+      - EHCACHE_TERRACOTA_CONNECTION=ehcache-node1:9410/clustered,ehcache-node2:9410/clustered
       - POSTGRESQL_POOL_MAX_TOTAL=${POSTGRESQL_POOL_MAX_TOTAL:-85}
       - POSTGRESQL_POOL_COMMON_MAX_TOTAL=${POSTGRESQL_POOL_COMMON_MAX_TOTAL:-25}
       - POSTGRESQL_POOL_LDAP_MAX_TOTAL=${POSTGRESQL_POOL_LDAP_MAX_TOTAL:-15}
@@ -555,7 +532,7 @@ services:
       - SECURITY_TOKEN=${SECURITY_TOKEN}
       - CMIS_OAUTH_CLIENT_ID=${CMIS_OAUTH_CLIENT_ID:-}
       - CMIS_OAUTH_CLIENT_SECRET=${CMIS_OAUTH_CLIENT_SECRET:-}
-      - EHCACHE_TERRACOTA_CONNECTION=ehcache-node1:9410/clustered,ehcache-node2:9410/clustered,ehcache-node3:9410/clustered
+      - EHCACHE_TERRACOTA_CONNECTION=ehcache-node1:9410/clustered,ehcache-node2:9410/clustered
       - POSTGRESQL_POOL_MAX_TOTAL=${POSTGRESQL_POOL_MAX_TOTAL:-85}
       - POSTGRESQL_POOL_COMMON_MAX_TOTAL=${POSTGRESQL_POOL_COMMON_MAX_TOTAL:-25}
       - POSTGRESQL_POOL_LDAP_MAX_TOTAL=${POSTGRESQL_POOL_LDAP_MAX_TOTAL:-15}
@@ -568,7 +545,7 @@ services:
         condition: service_started
       openldap:
         condition: service_healthy
-      ehcache-node3:
+      ehcache-node2:
         condition: service_healthy
     volumes: 
       - poi-server-3:/opt/mercury-3.0/poi-data:rw

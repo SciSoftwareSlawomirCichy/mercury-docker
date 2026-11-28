@@ -5,7 +5,8 @@ własny serwer ehcache, serwer POI oraz wolumeny upload i lucene. Węzły SLAVE 
 MASTER-a); potem ładują się równolegle.
 */ -}}
 {{- $members := list "mercury-node1" "mercury-node2" "mercury-node3" }}
-{{- $ehcache := list "ehcache-node1:9410/clustered" "ehcache-node2:9410/clustered" "ehcache-node3:9410/clustered" }}
+{{- $ehcache := list }}
+{{- range $e := until (int $.Values.ehcache.servers) }}{{- $ehcache = append $ehcache (printf "ehcache-node%d:9410/clustered" (add1 $e)) }}{{- end }}
 {{- range $i := until 3 }}
 {{- $n := add1 $i }}
 apiVersion: apps/v1
@@ -45,7 +46,7 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       initContainers:
-        {{- $targets := list "postgres-db:5432" "activemq:61616" (printf "ehcache-node%d:9410" $n) "openldap:389" (printf "poi-server-node%d:10090" $n) }}
+        {{- $targets := list "postgres-db:5432" "activemq:61616" (printf "ehcache-node%d:9410" (min $n (int $.Values.ehcache.servers))) "openldap:389" (printf "poi-server-node%d:10090" $n) }}
         {{- include "mercury.waitFor" (dict "image" (printf "%smercury:%s" $.Values.image.registry $.Values.image.hgdbTag) "targets" $targets) | nindent 8 }}
         {{- if gt $n 1 }}
         # MASTER (node1) musi odpowiadać po HTTP, zanim wystartują pozostałe węzły (SLAVE ładują się potem równolegle).

@@ -18,6 +18,11 @@ image:
 
 # Image repository data - END
 
+# Serwery ehcache (Terracotta): aktywny + pasywny (HA). Liczba jest niezależna od liczby węzłów Mercury; węzły ponad liczbę
+# serwerów czekają na ostatni serwer i łączą się ze wszystkimi.
+ehcache:
+  servers: 2
+
 # Wspólna grupa plików serwera Mercury i serwera POI (obserwacja 180): plik wgrany do importu przez REST ma właściciela
 # `mercury` (uid 1000, gid 1000) i uprawnienia rw-r-----, a serwer POI działa jako `poiserver` (uid 998), więc musi
 # używać grupy gid 1000. Pod POI dostaje ją jako `fsGroup` (grupa dodatkowa) i jako `runAsGroup` (grupa główna): sama grupa

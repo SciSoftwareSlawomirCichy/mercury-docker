@@ -1,8 +1,8 @@
 {{- /*
-Serwery Terracotta (ehcache-node1..3), po jednym na węzeł Mercury, tworzące wspólny klaster pamięci podręcznej
-(HGDB_NODES=3). Jak w kompozycji, ehcache-nodeN startuje po ehcache-node(N-1).
+Serwery Terracotta (ehcache-node1..N, N = ehcache.servers, domyślnie 2: aktywny i pasywny), tworzące wspólny klaster pamięci podręcznej
+(liczba serwerów niezależna od HGDB_NODES, bo ten oznacza liczbę węzłów Mercury). Jak w kompozycji, ehcache-nodeN startuje po ehcache-node(N-1).
 */ -}}
-{{- range $i := until 3 }}
+{{- range $i := until (int $.Values.ehcache.servers) }}
 {{- $n := add1 $i }}
 apiVersion: apps/v1
 kind: Deployment
@@ -45,10 +45,7 @@ spec:
             - name: HGDB_NODE
               value: node{{ $n }}
             - name: HGDB_NODES
-              valueFrom:
-                configMapKeyRef:
-                  name: mercury-hgdb
-                  key: HGDB_NODES
+              value: "{{ $.Values.ehcache.servers }}"
           ports:
             - containerPort: 9410
             - containerPort: 9430

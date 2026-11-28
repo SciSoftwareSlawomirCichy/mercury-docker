@@ -21,10 +21,10 @@ The image contains six predefined configurations to support a single, two and th
 - node2 - node called "node2", required host name of service is ``ehcache-node2``
 - node3 - node called "node3", required host name of service is ``ehcache-node3``
 
-``HGDB_NODES`` environment variable is definition how many nodes of Mercury (HGDB) cluster is used in compose and assume one of values:
-- 1 (default value) - single node, variable ``HGDB_NODE``can only take the value "node1"
-- 2 - two nodes of cluster, variable ``HGDB_NODE`` may take one of the following values: "node1" or "node2"
-- 3 - three nodes of cluster, variable ``HGDB_NODE`` may take one of the following values: "node1", "node2" or "node3"
+``HGDB_NODES`` environment variable is definition how many Terracotta servers form the cache cluster and assume one of values (it is NOT the number of Mercury nodes: the three-node Mercury cluster uses two servers, active and passive, so ``HGDB_NODES=2`` for ``ehcache-node1`` and ``ehcache-node2``):
+- 1 (default value) - single server, variable ``HGDB_NODE``can only take the value "node1"
+- 2 - two servers (active and passive, HA), variable ``HGDB_NODE`` may take one of the following values: "node1" or "node2"
+- 3 - three servers, variable ``HGDB_NODE`` may take one of the following values: "node1", "node2" or "node3"
 
 ## Build image
 For building the image you should use docker command:
