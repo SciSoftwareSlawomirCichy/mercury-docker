@@ -12,7 +12,7 @@ export CATALINA_PID="${TOMCAT_HOME}/temp/tomcat.pid"
 export JAVA_OPTS="$JAVA_OPTS\
  -Djavax.management.builder.initial=\
  -Dhttp.socket.timeout=600000\
- -d64 -server\
+ -server\
 "
 
 # -XX:ParallelCMSThreads=3\
@@ -26,7 +26,8 @@ export CATALINA_OPTS="-Xms1536m -Xmx4098m\
  -XX:+OptimizeStringConcat\
  -XX:+UseG1GC\
  -XX:-UseGCOverheadLimit\
- -Xloggc:${TOMCAT_HOME}/logs/loggc.log -XX:-UseGCLogFileRotation -XX:NumberOfGCLogFiles=10 -XX:GCLogFileSize=10m\
+ -Xlog:gc*:file=${TOMCAT_HOME}/logs/loggc.log:time,uptime:filecount=10,filesize=10m\
+ -Djava.locale.providers=COMPAT\
  -XX:HeapDumpPath=${TOMCAT_HOME}/logs -XX:-HeapDumpOnOutOfMemoryError\
  -Dsun.rmi.dgc.client.gcInterval=1200000 -Dsun.rmi.dgc.server.gcInterval=1200000\
  -Djaxws.share.dynamic.ports.enable=true\

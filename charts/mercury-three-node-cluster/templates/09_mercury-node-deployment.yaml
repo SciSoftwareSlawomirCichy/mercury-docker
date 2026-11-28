@@ -164,6 +164,8 @@ spec:
               mountPath: /opt/mercury-3.0/upload
             - name: mercurythreenode-mercury-lucene
               mountPath: /opt/mercury-3.0/lucene
+            - name: mercurythreenode-mercury-lucene-backup
+              mountPath: /opt/mercury-3.0/lucene/backup
       restartPolicy: Always
       volumes:
         - name: mercurythreenode-poi-server
@@ -175,6 +177,9 @@ spec:
         - name: mercurythreenode-mercury-lucene
           persistentVolumeClaim:
             claimName: mercurythreenode-mercury-lucene-{{ $n }}
+        - name: mercurythreenode-mercury-lucene-backup
+          persistentVolumeClaim:
+            claimName: mercurythreenode-mercury-lucene-backup
 status: {}
 ---
 apiVersion: v1

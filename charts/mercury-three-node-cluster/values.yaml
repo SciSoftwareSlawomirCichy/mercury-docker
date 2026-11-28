@@ -10,7 +10,7 @@ image:
   # Znacznik mainTag jest ruchomy (nowe wydanie nadpisuje obraz), więc obrazy z tym znacznikiem są zawsze pobierane (bez tego
   # helm upgrade zostawia na węźle starą kopię obrazu); dla stałego znacznika hgdbTag obowiązuje IfNotPresent.
   mainTagPullPolicy: Always
-  hgdbTag: mercury-hgdb-3.0.4.40
+  hgdbTag: mercury-hgdb-3.0.4.54
   # Stały znacznik wydania: domyślnie IfNotPresent; Always, gdy obraz o tym samym znaczniku został wysłany ponownie.
   hgdbTagPullPolicy: IfNotPresent
   # OpenLDAP: utrzymywany obraz Ubuntu z repozytorium docker-openldap (zastępuje ibpm/openldap oparty na CentOS 8)
@@ -195,4 +195,10 @@ nfsVolumes:
     lucene:
       path: /mnt/shared/mercury-lucene
       storage: 100Mi
+    # Kopie zapasowe indeksu Lucene (index-backup): jeden katalog wspólny dla wszystkich węzłów, zamontowany w każdym
+    # węźle na lucene/backup. Dzięki temu kopię zrobioną na jednym węźle można odtworzyć na pozostałych (index-restore),
+    # czyli skopiować indeks między węzłami bez zatrzymywania ich. Pojemność jest nominalna (NFS).
+    luceneBackup:
+      path: /mnt/shared/mercury-lucene-backup
+      storage: 1Gi
 # NFS Volumes parameters - END

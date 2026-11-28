@@ -1,6 +1,7 @@
 {{- /*
 Wolumeny NFS (PersistentVolume + PersistentVolumeClaim). Wspólne: nginx, certificate-center, postgres-db, openldap.
 Osobne dla węzła N (N = 1..3): poi-server-N, mercury-upload-N, mercury-lucene-N (ścieżka NFS = ścieżka bazowa + "-N").
+Wspólny dla węzłów: mercury-lucene-backup (kopie zapasowe indeksu Lucene, montowany na lucene/backup w każdym węźle).
 PersistentVolume jest zasobem globalnym, więc nazwy mają przedrostek "mercurythreenode-" (chart mercury-single-node używa
 "mercurysinglenode-" i może działać obok).
 */ -}}
@@ -18,6 +19,8 @@ PersistentVolume jest zasobem globalnym, więc nazwy mają przedrostek "mercuryt
 {{- $volumes = append $volumes (dict "name" (printf "mercury-upload-%d" $n) "app" "mercury" "server" $.Values.nfsVolumes.mercury.server "path" (printf "%s-%d" $.Values.nfsVolumes.mercury.upload.path $n) "storage" $.Values.nfsVolumes.mercury.upload.storage) }}
 {{- $volumes = append $volumes (dict "name" (printf "mercury-lucene-%d" $n) "app" "mercury" "server" $.Values.nfsVolumes.mercury.server "path" (printf "%s-%d" $.Values.nfsVolumes.mercury.lucene.path $n) "storage" $.Values.nfsVolumes.mercury.lucene.storage) }}
 {{- end }}
+{{- /* wspólny wolumen kopii indeksu Lucene (jeden dla wszystkich węzłów, montowany na lucene/backup) */ -}}
+{{- $volumes = append $volumes (dict "name" "mercury-lucene-backup" "app" "mercury" "server" .Values.nfsVolumes.mercury.server "path" .Values.nfsVolumes.mercury.luceneBackup.path "storage" .Values.nfsVolumes.mercury.luceneBackup.storage) }}
 {{- range $v := $volumes }}
 apiVersion: v1
 kind: PersistentVolume

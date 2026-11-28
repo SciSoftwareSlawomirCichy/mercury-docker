@@ -65,6 +65,32 @@ init()
 		sed -i "s|^#\?mercury.cmis.security.oauthClientSecret=.*|mercury.cmis.security.oauthClientSecret=$(cmis_esc "$CMIS_OAUTH_CLIENT_SECRET")|" $MERCURY_PROPS
 	fi
 
+	# Dostęp REST narzędzia mercury-cmd (index-backup, index-restore, index-backups): adres tego węzła, adresy węzłów
+	# klastra (kontenery i usługi mercury-node<N>, N = 1..HGDB_NODES) oraz klient OAuth z mercury.properties. Dzięki temu
+	# z dowolnego węzła działa: mercury-cmd.sh ib --node node1 --user ... oraz ir --node node2 --backup-id ...
+	echo "Init mercury-cmd REST access..."
+	REST_PORT=8080
+	sed -i "s|^#\?mercury.cmd.rest.url=.*|mercury.cmd.rest.url=http://localhost:${REST_PORT}/mercury-ws-app|" $COMMAND_LINE_PROPS
+	if [ -n "${HGDB_NODE:-}" ]; then
+		sed -i "s|^#\?mercury.cmd.rest.node=.*|mercury.cmd.rest.node=${HGDB_NODE}|" $COMMAND_LINE_PROPS
+	fi
+	case "${HGDB_NODES:-}" in
+		''|*[!0-9]*) ;;
+		*) if [ "${HGDB_NODES}" -gt 1 ]; then
+			for n in $(seq 1 "${HGDB_NODES}"); do
+				sed -i "/^mercury.cmd.rest.url.node${n}=/d;/^#mercury.cmd.rest.url.node${n}=/d" $COMMAND_LINE_PROPS
+				echo "mercury.cmd.rest.url.node${n}=http://mercury-node${n}:${REST_PORT}/mercury-ws-app" >> $COMMAND_LINE_PROPS
+			done
+		fi ;;
+	esac
+	REST_CLIENT_ID=$(grep -E '^mercury.cmis.security.oauthClientId=' $MERCURY_PROPS | head -1 | cut -d= -f2-)
+	REST_CLIENT_SECRET=$(grep -E '^mercury.cmis.security.oauthClientSecret=' $MERCURY_PROPS | head -1 | cut -d= -f2-)
+	if [ -n "$REST_CLIENT_ID" ] && [ -n "$REST_CLIENT_SECRET" ]; then
+		rest_esc() { printf '%s' "$1" | sed 's/[&|\]/\&/g'; }
+		sed -i "s|^#\?mercury.cmd.rest.clientId=.*|mercury.cmd.rest.clientId=$(rest_esc "$REST_CLIENT_ID")|" $COMMAND_LINE_PROPS
+		sed -i "s|^#\?mercury.cmd.rest.clientSecret=.*|mercury.cmd.rest.clientSecret=$(rest_esc "$REST_CLIENT_SECRET")|" $COMMAND_LINE_PROPS
+	fi
+
 	echo "Init context.xml..."
 	CONTEXT_FILE=$TOMCAT_HOME/conf/context.xml
 	cp -f $TOMCAT_HOME/conf/context.xml.docker-init $CONTEXT_FILE 

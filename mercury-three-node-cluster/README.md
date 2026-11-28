@@ -18,13 +18,13 @@ The composition consists of the following images:
 | Name     | Image | Depends on | Component | 
 |------------|-------------|-------------|-------------|
 | mercury-1 | ibpm/mercury-lb:mercury-hgdb-3.0 | mercury-node1-1<br/>mercury-node2-1<br/>mercury-node3-1 | IBPM Mercury LoadBalancer |
-| mercury-node1-1 | ibpm/mercury:mercury-hgdb-3.0.4.40 | activemq&#8209;1<br/>poi&#8209;server&#8209;node1&#8209;1<br/>ehcache&#8209;node1&#8209;1<br/>postgres&#8209;db&#8209;1<br/>openldap&#8209;1  | IBPM Mercury (HgDB) (Node1) |
+| mercury-node1-1 | ibpm/mercury:mercury-hgdb-3.0.4.54 | activemq&#8209;1<br/>poi&#8209;server&#8209;node1&#8209;1<br/>ehcache&#8209;node1&#8209;1<br/>postgres&#8209;db&#8209;1<br/>openldap&#8209;1  | IBPM Mercury (HgDB) (Node1) |
 | poi-server-node1-1 | ibpm/poi-server:mercury-hgdb-3.0 | activemq&#8209;1 | Iron POI Excel Server (Node1) |
 | ehcache-node1-1 | ibpm/ehcache:mercury-hgdb-3.0 | - | Ehcache Cluster (Node1) |
-| mercury-node2-1 | ibpm/mercury:mercury-hgdb-3.0.4.40 | activemq&#8209;1<br/>poi&#8209;server&#8209;node2&#8209;1<br/>ehcache&#8209;node2&#8209;1<br/>postgres&#8209;db&#8209;1<br/>openldap&#8209;1  | IBPM Mercury (HgDB) (Node2) |
+| mercury-node2-1 | ibpm/mercury:mercury-hgdb-3.0.4.54 | activemq&#8209;1<br/>poi&#8209;server&#8209;node2&#8209;1<br/>ehcache&#8209;node2&#8209;1<br/>postgres&#8209;db&#8209;1<br/>openldap&#8209;1  | IBPM Mercury (HgDB) (Node2) |
 | poi-server-node2-1 | ibpm/poi-server:mercury-hgdb-3.0 | activemq&#8209;1 | Iron POI Excel Server (Node2) |
 | ehcache-node2-1 | ibpm/ehcache:mercury-hgdb-3.0 | - | Ehcache Cluster (Node2) |
-| mercury-node3-1 | ibpm/mercury:mercury-hgdb-3.0.4.40 | activemq&#8209;1<br/>poi&#8209;server&#8209;node3&#8209;1<br/>ehcache&#8209;node3&#8209;1<br/>postgres&#8209;db&#8209;1<br/>openldap&#8209;1  | IBPM Mercury (HgDB) (Node3) |
+| mercury-node3-1 | ibpm/mercury:mercury-hgdb-3.0.4.54 | activemq&#8209;1<br/>poi&#8209;server&#8209;node3&#8209;1<br/>ehcache&#8209;node3&#8209;1<br/>postgres&#8209;db&#8209;1<br/>openldap&#8209;1  | IBPM Mercury (HgDB) (Node3) |
 | poi-server-node3-1 | ibpm/poi-server:mercury-hgdb-3.0 | activemq&#8209;1 | Iron POI Excel Server (Node3) |
 | ehcache-node3-1 | ibpm/ehcache:mercury-hgdb-3.0 | - | Ehcache Cluster (Node3) |
 | activemq-1 | ibpm/activemq:mercury-hgdb-3.0 | postgres&#8209;db&#8209;1 |Apache Active MQ (Backend service) |
@@ -63,6 +63,7 @@ Compose require volumes, where be stored system data. You should prepare follow 
 | poi&#8209;server&#8209;3 | poi&#8209;server&#8209;node3&#8209;1 | /d/mercury/poi&#8209;server&#8209;3 | Iron &#8209; POI Excel Server document repository folder |
 | mercury&#8209;upload&#8209;3 | mercury&#8209;node3&#8209;1 | /d/mercury/mercury&#8209;upload&#8209;3 | IBPM Mercury (HgDB) document repository folder |
 | mercury&#8209;lucene&#8209;3 | mercury&#8209;node3&#8209;1 | /d/mercury/mercury&#8209;lucene&#8209;3 | IBPM Mercury (HgDB) Lucene index data folder |
+| mercury&#8209;lucene&#8209;backup | mercury&#8209;node1&#8209;1, mercury&#8209;node2&#8209;1, mercury&#8209;node3&#8209;1 | /d/mercury/mercury&#8209;lucene&#8209;backup | Shared Lucene index backups, mounted in every node on `lucene/backup` (used to copy the index between nodes) |
 
 You can create volume following by instruction on docker documentation page [Use volumes](https://docs.docker.com/storage/volumes/) or change volumes definition in file [docker-compose.yml](docker-compose.yml) (see section "volumes" , line 7):
 ```
@@ -157,6 +158,12 @@ volumes:
       o: bind
       type: none
       device: /d/mercury/mercury-lucene-3 
+  mercury-lucene-backup:
+    driver: local
+    driver_opts:
+      o: bind
+      type: none
+      device: /d/mercury/mercury-lucene-backup
 ```
 
 ### Step 2 - set parameters for environment
@@ -262,3 +269,26 @@ Launching the compose by follow command line:
 docker compose --env-file mercury-hgdb.env up
 ```
 
+
+## Copying the Lucene index between nodes
+
+After rebuilding the index (for example with `mercury-cmd.sh generate-lucene Case` on one node) or after a bulk load you do
+not have to build the index on every node. Build it once on one node and copy it to the others with the script
+[bin/copy-lucene-index.sh](../bin/copy-lucene-index.sh).
+
+The script uses the backup mechanism of the server: `index-backup` on the source node, then `index-restore` on every target
+node from the same backup. It works because all nodes mount the shared volume `mercury-lucene-backup` on `lucene/backup`,
+so the backup created by one node is visible to the others. The nodes keep running: for the restore the server cleans the
+unused index directory, copies the backup there, switches the index and aligns it with the archive from the SCN of the backup
+(until it is aligned the node does not send a heartbeat, so the other nodes treat it as `OFFLINE`).
+
+```bash
+bin/copy-lucene-index.sh --mode docker --compose-file mercury-three-node-cluster/docker-compose.yml   --source node1 --targets node2,node3 --user admin
+```
+
+- The login must have the system administrator role (`mrc-sysadmin`). The password is typed on the prompt, or passed by
+  the option `--passwd` or the variable `HGDB_ADMIN_PASSWD`.
+- The commands run inside the container of the source node. Its configuration of REST access (`mercury.cmd.rest.*` in
+  `commandLine.properties`) is generated at start: the address of every node (`http://mercury-nodeN:8080/mercury-ws-app`)
+  and the OAuth client of the server.
+- The directory of the shared volume must exist before the start of the compose (see Step 1).
