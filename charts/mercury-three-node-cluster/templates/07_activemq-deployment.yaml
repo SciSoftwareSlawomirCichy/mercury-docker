@@ -23,11 +23,11 @@ spec:
       imagePullSecrets:
         - name: "{{ .Values.image.pullSecret }}"
       initContainers:
-        {{- include "mercury.waitFor" (dict "image" (printf "%sactivemq:%s" .Values.image.registry .Values.image.mainTag) "targets" (list "postgres-db:5432")) | nindent 8 }}
+        {{- include "mercury.waitFor" (dict "image" (printf "%sactivemq:%s" .Values.image.registry .Values.image.activemqTag) "targets" (list "postgres-db:5432")) | nindent 8 }}
       containers:
         - name: activemq
-          image: "{{ .Values.image.registry }}activemq:{{ .Values.image.mainTag }}"
-          imagePullPolicy: {{ .Values.image.mainTagPullPolicy | default "Always" }}
+          image: "{{ .Values.image.registry }}activemq:{{ .Values.image.activemqTag }}"
+          imagePullPolicy: {{ .Values.image.hgdbTagPullPolicy | default "IfNotPresent" }}
           env:
             - name: HGDB_NODES
               valueFrom:

@@ -7,6 +7,9 @@ image:
   pullSecret: docker-hub
   registry: ibpm/
   mainTag: mercury-hgdb-3.0
+  # Obrazy pomocnicze z jawną wersją oprogramowania (znacznik bez wersji bywał nieaktualny: obserwacja 231)
+  ehcacheTag: mercury-hgdb-3.0-3.10.8
+  activemqTag: mercury-hgdb-3.0-5.19.12
   # Znacznik mainTag jest ruchomy (nowe wydanie nadpisuje obraz), więc obrazy z tym znacznikiem są zawsze pobierane (bez tego
   # helm upgrade zostawia na węźle starą kopię obrazu); dla stałego znacznika hgdbTag obowiązuje IfNotPresent.
   mainTagPullPolicy: Always

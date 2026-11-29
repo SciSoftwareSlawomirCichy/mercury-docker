@@ -37,7 +37,7 @@ services:
       - "10090:10090"
 
   activemq:
-    image: ibpm/activemq:mercury-hgdb-3.0
+    image: ibpm/activemq:mercury-hgdb-3.0-5.19.12
     networks:
       - poi-server-network
     environment:

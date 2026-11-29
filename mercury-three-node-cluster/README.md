@@ -20,13 +20,13 @@ The composition consists of the following images:
 | mercury-1 | ibpm/mercury-lb:mercury-hgdb-3.0 | mercury-node1-1<br/>mercury-node2-1<br/>mercury-node3-1 | IBPM Mercury LoadBalancer |
 | mercury-node1-1 | ibpm/mercury:mercury-hgdb-3.0.4.57 | activemq&#8209;1<br/>poi&#8209;server&#8209;node1&#8209;1<br/>ehcache&#8209;node1&#8209;1<br/>postgres&#8209;db&#8209;1<br/>openldap&#8209;1  | IBPM Mercury (HgDB) (Node1) |
 | poi-server-node1-1 | ibpm/poi-server:mercury-hgdb-3.0 | activemq&#8209;1 | Iron POI Excel Server (Node1) |
-| ehcache-node1-1 | ibpm/ehcache:mercury-hgdb-3.0 | - | Ehcache Cluster (server 1, active) |
+| ehcache-node1-1 | ibpm/ehcache:mercury-hgdb-3.0-3.10.8 | - | Ehcache Cluster (server 1, active) |
 | mercury-node2-1 | ibpm/mercury:mercury-hgdb-3.0.4.57 | activemq&#8209;1<br/>poi&#8209;server&#8209;node2&#8209;1<br/>ehcache&#8209;node2&#8209;1<br/>postgres&#8209;db&#8209;1<br/>openldap&#8209;1  | IBPM Mercury (HgDB) (Node2) |
 | poi-server-node2-1 | ibpm/poi-server:mercury-hgdb-3.0 | activemq&#8209;1 | Iron POI Excel Server (Node2) |
-| ehcache-node2-1 | ibpm/ehcache:mercury-hgdb-3.0 | - | Ehcache Cluster (server 2, passive) |
+| ehcache-node2-1 | ibpm/ehcache:mercury-hgdb-3.0-3.10.8 | - | Ehcache Cluster (server 2, passive) |
 | mercury-node3-1 | ibpm/mercury:mercury-hgdb-3.0.4.57 | activemq&#8209;1<br/>poi&#8209;server&#8209;node3&#8209;1<br/>ehcache&#8209;node2&#8209;1<br/>postgres&#8209;db&#8209;1<br/>openldap&#8209;1  | IBPM Mercury (HgDB) (Node3) |
 | poi-server-node3-1 | ibpm/poi-server:mercury-hgdb-3.0 | activemq&#8209;1 | Iron POI Excel Server (Node3) |
-| activemq-1 | ibpm/activemq:mercury-hgdb-3.0 | postgres&#8209;db&#8209;1 |Apache Active MQ (Backend service) |
+| activemq-1 | ibpm/activemq:mercury-hgdb-3.0-5.19.12 | postgres&#8209;db&#8209;1 |Apache Active MQ (Backend service) |
 | postgres-db-1 | ibpm/postgres:mercury-hgdb-3.0 | - |PostgreSQL Database (Backend service) |
 | openldap-1 | scisoftware/openldap:ubuntu-24.04 | - | OpenLDAP (Backend service) |
 

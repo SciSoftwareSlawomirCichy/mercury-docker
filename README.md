@@ -49,7 +49,7 @@ docker pull ibpm/postgres:mercury-hgdb-3.0
 ```
 - the [Apache ActiveMQ](https://hub.docker.com/repository/docker/ibpm/activemq) container.
 ```
-docker pull ibpm/activemq:mercury-hgdb-3.0
+docker pull ibpm/activemq:mercury-hgdb-3.0-5.19.12
 ```
 - the [OpenLDAP](https://hub.docker.com/r/scisoftware/openldap) container (image from the `docker-openldap` repository).
 ```
@@ -61,7 +61,7 @@ docker pull ibpm/poi-server:mercury-hgdb-3.0
 ```
 - the [Clustered Cache](https://hub.docker.com/repository/docker/ibpm/ehcache) container.
 ```
-docker pull ibpm/ehcache:mercury-hgdb-3.0
+docker pull ibpm/ehcache:mercury-hgdb-3.0-3.10.8
 ```
 - the [IBPM Mercury (HgDB)](https://hub.docker.com/repository/docker/ibpm/mercury) container.
 ```

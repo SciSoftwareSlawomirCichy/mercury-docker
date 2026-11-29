@@ -1,12 +1,11 @@
-# Obraz bazowy: Eclipse Temurin 8 (JDK 8 z bieżącymi poprawkami bezpieczeństwa) na RHEL UBI 9 minimal; glibc jest potrzebne, bo ActiveMQ i Terracotta używają natywnych binarek glibc. Zastępuje ringcentral/jdk:8u202 (JDK 8u202 z 2019 r.).
+# Obraz bazowy: Eclipse Temurin 17 (JDK 17 z bieżącymi poprawkami bezpieczeństwa) na RHEL UBI 9 minimal; glibc jest potrzebne, bo ActiveMQ i Terracotta używają natywnych binarek glibc. Zastępuje ringcentral/jdk:8u202 (JDK 8u202 z 2019 r.).
 # Inny obraz bazowy (np. z lokalnego rejestru): docker build --build-arg BASE_IMAGE=...
-ARG BASE_IMAGE=eclipse-temurin:8-jdk-ubi9-minimal
+ARG BASE_IMAGE=eclipse-temurin:17-jdk-ubi9-minimal
 FROM ${BASE_IMAGE}
 # narzędzia dla skryptów startowych i pobierania pakietów (useradd i groupadd pochodzą z shadow-utils; bash i curl są w obrazie bazowym)
 RUN microdnf install -y unzip tar gzip shadow-utils procps-ng && microdnf clean all
 
-ENV EHCACHE_VERSION 3.6.1
-#ENV EHCACHE_VERSION 3.9.6
+ENV EHCACHE_VERSION 3.10.8
 # Default name of Mercury (HGDB) node
 # Variable can use values:
 # node1 - one node called "node1"
@@ -21,6 +20,7 @@ ENV HGDB_NODE node1
 ENV HGDB_NODES 1
 # UTF-8 bez pakietu językowego (UBI minimal ma tylko angielskie ustawienia regionalne; C.UTF-8 wystarcza kontenerowi)
 ENV LANG=C.UTF-8 LC_ALL=C.UTF-8
+ENV EHCACHE_KIT_HOME /opt/ehcache-clustered-$EHCACHE_VERSION-kit
 ENV EHCACHE_SERVER_HOME /opt/ehcache-clustered-$EHCACHE_VERSION-kit/server
 
 WORKDIR /opt
@@ -32,9 +32,6 @@ WORKDIR $EHCACHE_SERVER_HOME
  
 COPY bin/startServer-$EHCACHE_VERSION.sh $EHCACHE_SERVER_HOME/bin/startServer.sh
 RUN chmod a+x $EHCACHE_SERVER_HOME/bin/startServer.sh
-COPY conf/1 $EHCACHE_SERVER_HOME/conf/1
-COPY conf/2 $EHCACHE_SERVER_HOME/conf/2
-COPY conf/3 $EHCACHE_SERVER_HOME/conf/3
 
 RUN groupadd -r ehacache && useradd -r -M -g ehacache -d $EHCACHE_SERVER_HOME ehacache && \
     chown -R ehacache:ehacache $EHCACHE_SERVER_HOME && \

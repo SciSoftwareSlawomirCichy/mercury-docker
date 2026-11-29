@@ -23,7 +23,7 @@ The image contains three predefined configurations to support a single, two and 
 For building the image you should use docker command:
 
 ```
-docker build -f Dockerfile -t ibpm/activemq:mercury-hgdb-3.0 .
+docker build -f Dockerfile -t ibpm/activemq:mercury-hgdb-3.0-5.19.12 .
 ```
 where ``mercury-hgdb-3.0`` tag name is required by compositions (see composition definitions).
 
@@ -70,7 +70,7 @@ volumes:
 services:
 
   activemq:
-    image: ibpm/activemq:mercury-hgdb-3.0
+    image: ibpm/activemq:mercury-hgdb-3.0-5.19.12
     networks:
       - activemq-network
     environment:
