@@ -17,9 +17,9 @@ The image defined in this project is a part of docker composes:
 For building the image you should use docker command:
 
 ```
-docker build -f Dockerfile --no-cache -t ibpm/mercury:mercury-hgdb-3.0.4.56 .
+docker build -f Dockerfile --no-cache -t ibpm/mercury:mercury-hgdb-3.0.4.57 .
 ```
-where ``mercury-hgdb-3.0.4.56`` tag name is required by compositions (see composes definitions).
+where ``mercury-hgdb-3.0.4.57`` tag name is required by compositions (see composes definitions).
 
 ## Run compose
 Launching the container is possible only within the compose together with:
