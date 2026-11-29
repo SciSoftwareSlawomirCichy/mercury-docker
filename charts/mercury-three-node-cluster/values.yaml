@@ -10,7 +10,7 @@ image:
   # Znacznik mainTag jest ruchomy (nowe wydanie nadpisuje obraz), więc obrazy z tym znacznikiem są zawsze pobierane (bez tego
   # helm upgrade zostawia na węźle starą kopię obrazu); dla stałego znacznika hgdbTag obowiązuje IfNotPresent.
   mainTagPullPolicy: Always
-  hgdbTag: mercury-hgdb-3.0.4.54
+  hgdbTag: mercury-hgdb-3.0.4.56
   # Stały znacznik wydania: domyślnie IfNotPresent; Always, gdy obraz o tym samym znaczniku został wysłany ponownie.
   hgdbTagPullPolicy: IfNotPresent
   # OpenLDAP: utrzymywany obraz Ubuntu z repozytorium docker-openldap (zastępuje ibpm/openldap oparty na CentOS 8)
@@ -63,7 +63,9 @@ credentials:
   hgdbUserPassword: mercury01
   mqAdminPassword: admin
   mqUserPassword: user
-  securityToken: 3e6769457de88565bfdeb3ba3765bec2
+  # Token klastra (mercury.ws.security.token): puste = chart generuje losowy token przy pierwszej instalacji i zachowuje go przy
+  # upgrade (lookup ConfigMap). Podaj wlasny (--set credentials.securityToken=...), jesli ma byc znany z gory. Nie zapisuj w repozytorium.
+  securityToken: ""
   # CMIS: klient OAuth do uwierzytelniania Basic (puste = klient domyślny GIUPortalClient z mercury.properties obrazu;
   # obie wartości muszą być podane razem; token Bearer działa zawsze)
   cmisOauthClientId: ""

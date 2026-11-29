@@ -87,3 +87,21 @@ readinessProbe:
   timeoutSeconds: 10
   failureThreshold: 3
 {{- end -}}
+
+{{/*
+Token klastra (mercury.ws.security.token, zadanie 260). Wartosc z values (credentials.securityToken), a gdy jest pusta:
+token juz zapisany w ConfigMap przy poprzednim wydaniu (upgrade zachowuje token), a jesli go nie ma, nowy losowy (64 znaki).
+Ten sam token trafia do kazdego wezla klastra przez ConfigMap.
+*/}}
+{{- define "mercury.securityToken" -}}
+{{- if .Values.credentials.securityToken -}}
+{{- .Values.credentials.securityToken -}}
+{{- else -}}
+{{- $existing := lookup "v1" "ConfigMap" .Release.Namespace "mercury-hgdb" -}}
+{{- if and $existing $existing.data (index $existing.data "SECURITY_TOKEN") -}}
+{{- index $existing.data "SECURITY_TOKEN" -}}
+{{- else -}}
+{{- randAlphaNum 64 -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
