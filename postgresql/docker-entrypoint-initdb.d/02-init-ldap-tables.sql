@@ -45,6 +45,7 @@ DROP TABLE IF EXISTS MRC_LDAP_INT_USERS ;
 create table MRC_LDAP_INT_USERS (user_name varchar(128) not null, full_name varchar(256), passwd varchar(256) not null, expiry_date BIGINT not null, PRIMARY KEY (user_name));
 
 insert into MRC_LDAP_INT_USERS values ('admin', 'Domyślny administrator systemowy', 'fe6a6f4dcf706093e8bbb14e696528a5349d910f', 2004682620000);
+insert into MRC_LDAP_INT_USERS values ('lu2hgdb', 'Konto techniczne lu2hgdb-load (import danych testowych)', '0000000000000000000000000000000000000000', 2004682620000);
 
 DROP TABLE IF EXISTS MRC_LDAP_INT_ROLES_MAP ;
 create table MRC_LDAP_INT_ROLES_MAP (paricipant_name varchar(128) not null, paricipant_type varchar(1) not null, role_name varchar(256) not null, PRIMARY KEY (paricipant_name, paricipant_type,  role_name));
@@ -68,6 +69,8 @@ insert into MRC_LDAP_INT_ROLES_MAP values ('admin', 'U', 'mrc-useradmin');
 insert into MRC_LDAP_INT_ROLES_MAP values ('admin', 'U', 'mrc-groupadmin');
 insert into MRC_LDAP_INT_ROLES_MAP values ('admin', 'U', 'mrc-serviceadmin');
 insert into MRC_LDAP_INT_ROLES_MAP values ('admin', 'U', 'mrc-user');
+insert into MRC_LDAP_INT_ROLES_MAP values ('lu2hgdb', 'U', 'mrc-user');
+insert into MRC_LDAP_INT_ROLES_MAP values ('lu2hgdb', 'U', 'mrc-admin');
 
 insert into MRC_LDAP_INT_ROLES_MAP values ('admins', 'G', 'mrc-sysadmin');
 insert into MRC_LDAP_INT_ROLES_MAP values ('admins', 'G', 'mrc-useradmin');

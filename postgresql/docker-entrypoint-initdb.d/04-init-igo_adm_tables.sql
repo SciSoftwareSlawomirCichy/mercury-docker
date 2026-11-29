@@ -26,6 +26,8 @@ CREATE TABLE public.igo_adm_users (
 
 INSERT INTO public.igo_adm_users (id,fullname,is_active,is_technical,locale,time_zone,username) VALUES 
 (0,'sysmercury',true,false,'en_PL','Europe/Warsaw','sysmercury')
+,(-1,'lu2hgdb-load',true,true,'en_PL','Europe/Warsaw','lu2hgdb')
+,(-2,'Domyślny administrator systemowy',true,false,'en_PL','Europe/Warsaw','admin')
 ;
 
 DROP TABLE IF EXISTS public.igo_da_typeparameterroles;
