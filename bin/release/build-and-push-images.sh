@@ -56,7 +56,7 @@ server_version=${full%%.[A-Z]*}
 images=("mercury-3.0|ibpm/mercury|mercury-hgdb-$server_version")
 if [ "$all" -eq 1 ]; then
 	images+=("mercury-lb|ibpm/mercury-lb|mercury-hgdb-3.0" "postgresql|ibpm/postgres|mercury-hgdb-3.0"
-		"activemq|ibpm/activemq|mercury-hgdb-3.0" "ehcache|ibpm/ehcache|mercury-hgdb-3.0"
+		"activemq|ibpm/activemq|mercury-hgdb-3.0-5.19.12" "ehcache|ibpm/ehcache|mercury-hgdb-3.0-3.10.8"
 		"poi-server|ibpm/poi-server|mercury-hgdb-3.0")
 fi
 

@@ -113,3 +113,5 @@ docker run -d --name mercury-postgres-test `
  ibpm/postgres:mercury-hgdb-3.0
 
 ```
+## Upgrade of an existing database (task 260)
+A new installation gets the technical account `lu2hgdb` and the `SystemUser` rows from `docker-entrypoint-initdb.d`. An existing database needs them added by hand. Run `upgrade/260-ws-clients-realm-postgresql.sh` (psql variables `PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD`; databases `LDAP_DB`, `DATA_DB`). The script is idempotent and does not overwrite anything. The table `com_ws_clients` is created by the server on start (`hibernate.hbm2ddl.auto=update`); the service clients (`admin`, `lu2hgdb-load`) are created on the first start by `mercury.ws.security.bootstrapClients`, and their tokens go to `ws-clients-bootstrap.txt`. For other databases use `mercury/db/common/01_ws_clients_<db>.sql` and the realm scripts in `mercury-gui-core/db`.

@@ -191,7 +191,7 @@ services:
       timeout: 5s
       retries: 60
       start_period: 20s
-    image: ${HGDB_REGISTRY:-}ibpm/activemq:mercury-hgdb-3.0
+    image: ${HGDB_REGISTRY:-}ibpm/activemq:mercury-hgdb-3.0-5.19.12
     ulimits:
       nofile:
         soft: 65536
@@ -245,6 +245,7 @@ services:
 
   ehcache-node1:
     restart: unless-stopped
+    hostname: ehcache-node1
     healthcheck:
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9410"]
       interval: 5s
@@ -253,7 +254,7 @@ services:
       start_period: 20s
     networks:
       - mercury-network
-    image: ${HGDB_REGISTRY:-}ibpm/ehcache:mercury-hgdb-3.0
+    image: ${HGDB_REGISTRY:-}ibpm/ehcache:mercury-hgdb-3.0-3.10.8
     ulimits:
       nofile:
         soft: 65536
@@ -264,6 +265,7 @@ services:
 
   ehcache-node2:
     restart: unless-stopped
+    hostname: ehcache-node2
     healthcheck:
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9410"]
       interval: 5s
@@ -272,7 +274,7 @@ services:
       start_period: 20s
     networks:
       - mercury-network
-    image: ${HGDB_REGISTRY:-}ibpm/ehcache:mercury-hgdb-3.0
+    image: ${HGDB_REGISTRY:-}ibpm/ehcache:mercury-hgdb-3.0-3.10.8
     ulimits:
       nofile:
         soft: 65536
@@ -384,7 +386,7 @@ services:
       start_period: 90s
     networks:
       - mercury-network
-    image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.54
+    image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.58
     ulimits:
       nofile:
         soft: 65536
@@ -442,7 +444,7 @@ services:
       start_period: 90s
     networks:
       - mercury-network
-    image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.54
+    image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.58
     ulimits:
       nofile:
         soft: 65536
@@ -503,7 +505,7 @@ services:
       start_period: 90s
     networks:
       - mercury-network
-    image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.54
+    image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.58
     ulimits:
       nofile:
         soft: 65536

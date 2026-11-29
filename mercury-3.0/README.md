@@ -17,9 +17,9 @@ The image defined in this project is a part of docker composes:
 For building the image you should use docker command:
 
 ```
-docker build -f Dockerfile --no-cache -t ibpm/mercury:mercury-hgdb-3.0.4.54 .
+docker build -f Dockerfile --no-cache -t ibpm/mercury:mercury-hgdb-3.0.4.58 .
 ```
-where ``mercury-hgdb-3.0.4.54`` tag name is required by compositions (see composes definitions).
+where ``mercury-hgdb-3.0.4.58`` tag name is required by compositions (see composes definitions).
 
 ## Run compose
 Launching the container is possible only within the compose together with:
@@ -69,7 +69,7 @@ Environment variables in composition:
 | TOMCAT_CLUSTER_MEMBERS | (empty) | Host names of **all** nodes of the cluster separated by commas, including this node (e.g. "mercury&#8209;node1,mercury&#8209;node2,mercury&#8209;node3"); `HOST_NAME` must be on the list. Enables the Tomcat Cluster (replication of HTTP sessions), so that the login to GUI (FORM) works behind a load balancer with round-robin. Empty: disabled (a single node) |
 | TOMCAT_CLUSTER_PORT | 4000 | Port of the replication of sessions between the nodes (do not publish it on the host) |
 | ACTIVEMQ_TCP_CONNECTION | mercury&#8209;node1 | Apache ActiveMQ TCP connection definition. Value by pattern: <mq_host_name>:<mq_port>, e.g. "activemq:61616"|
-| SECURITY_TOKEN | mercury&#8209;node1 | Security token for authentication SOAP requests |
+| SECURITY_TOKEN | mercury&#8209;node1 | Cluster token (`mercury.ws.security.token`), required: a long random value, the same in every node (generate it with `bin/generate-security-token.sh`). It authenticates the nodes to each other (SOAP and `/remoting`); external clients get their own tokens |
 | CMIS_OAUTH_CLIENT_ID | (empty) | OAuth client (from MRC_LDAP_OAUTH_CONFIG) whose realm verifies Basic authentication in CMIS. Empty: the default demo client GIUPortalClient from mercury.properties is used (Bearer token always works). Both values must be set together |
 | CMIS_OAUTH_CLIENT_SECRET | (empty) | Secret of the OAuth client above. Do not store it in the repository |
 | EHCACHE_TERRACOTA_CONNECTION | mercury&#8209;node1 | Ehcache connection definition e.g. "ehcache-node1:9410/clustered" |

@@ -12,6 +12,11 @@ cd $TOMCAT_BIN_DIR
 
 init()
 {
+	if [ -z "${SECURITY_TOKEN:-}" ] || [ "${SECURITY_TOKEN}" = "CHANGE_ME" ]; then
+		echo "ERROR: SECURITY_TOKEN (token klastra, mercury.ws.security.token) nie jest ustawiony. Wygeneruj go (bin/generate-security-token.sh) i ustaw taki sam w kazdym wezle." >&2
+		exit 1
+	fi
+
 	POSTGRESQL_CODED_PWD=`$HGDB_HOME/bin/mercury-cmd.sh ep ${POSTGRESQL_PASSWD} | awk '!/Starting|Hello|Operation|Please/'`
 
 	echo "Init commandLine.properties..."
@@ -63,6 +68,15 @@ init()
 		cmis_esc() { printf '%s' "$1" | sed 's/[&|\\]/\\&/g'; }
 		sed -i "s|^#\?mercury.cmis.security.oauthClientId=.*|mercury.cmis.security.oauthClientId=$(cmis_esc "$CMIS_OAUTH_CLIENT_ID")|" $MERCURY_PROPS
 		sed -i "s|^#\?mercury.cmis.security.oauthClientSecret=.*|mercury.cmis.security.oauthClientSecret=$(cmis_esc "$CMIS_OAUTH_CLIENT_SECRET")|" $MERCURY_PROPS
+	fi
+
+	# Klient OAuth realmu dla uslug SOAP i zdalnych (weryfikacja kontekstu klientow z wlasnym tokenem, zadanie 260). Bez obu
+	# zmiennych obowiazuje klient domyslny z mercury.properties (GIUPortalClient).
+	if [ -n "${WS_OAUTH_CLIENT_ID:-}" ] && [ -n "${WS_OAUTH_CLIENT_SECRET:-}" ]; then
+		echo "Init WS OAuth client (${WS_OAUTH_CLIENT_ID})..."
+		ws_esc() { printf '%s' "$1" | sed 's/[&|\]/\&/g'; }
+		sed -i "s|^#\?mercury.ws.security.oauthClientId=.*|mercury.ws.security.oauthClientId=$(ws_esc "$WS_OAUTH_CLIENT_ID")|" $MERCURY_PROPS
+		sed -i "s|^#\?mercury.ws.security.oauthClientSecret=.*|mercury.ws.security.oauthClientSecret=$(ws_esc "$WS_OAUTH_CLIENT_SECRET")|" $MERCURY_PROPS
 	fi
 
 	# Dostęp REST narzędzia mercury-cmd (index-backup, index-restore, index-backups): adres tego węzła, adresy węzłów

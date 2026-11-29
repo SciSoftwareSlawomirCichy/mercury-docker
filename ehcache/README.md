@@ -30,7 +30,7 @@ The image contains six predefined configurations to support a single, two and th
 For building the image you should use docker command:
 
 ```
-docker build -f Dockerfile --no-cache -t ibpm/ehcache:mercury-hgdb-3.0 .
+docker build -f Dockerfile --no-cache -t ibpm/ehcache:mercury-hgdb-3.0-3.10.8 .
 ```
 where ``mercury-hgdb-3.0`` tag name is required by compositions (see composition definitions).
 
@@ -52,7 +52,7 @@ docker run -d --name mercury-ehcache-test --hostname ehcache-node1 \
  -p 9410:9410 \
  -e HGDB_NODE=node1 \
  -e HGDB_NODES=1 \
- ibpm/ehcache:mercury-hgdb-3.0
+ ibpm/ehcache:mercury-hgdb-3.0-3.10.8
 ```
 
 - Windows, PowerShell
@@ -62,6 +62,6 @@ docker run -d --name mercury-ehcache-test --hostname ehcache-node1 `
  -p 9410:9410 `
  -e HGDB_NODE=node1 `
  -e HGDB_NODES=1 `
- ibpm/ehcache:mercury-hgdb-3.0
+ ibpm/ehcache:mercury-hgdb-3.0-3.10.8
 
 ```

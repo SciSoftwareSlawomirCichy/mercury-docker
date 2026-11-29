@@ -110,7 +110,7 @@ Environment variables in composition:
 | POSTGRESQL_CONNECTION | mercury&#8209;node1 | PostgreSQL database connection definition. Value by pattern: <db_host_name>:<db_port>, e.g. "postgres-db:5432" |
 | POSTGRESQL_PASSWD | mercury&#8209;node1 | password technical user for IBPM Mercury (HgDB) system |
 | ACTIVEMQ_TCP_CONNECTION | mercury&#8209;node1 | Apache ActiveMQ TCP connection definition. Value by pattern: <mq_host_name>:<mq_port>, e.g. "activemq:61616"|
-| SECURITY_TOKEN | mercury&#8209;node1 | Security token for authentication SOAP requests |
+| SECURITY_TOKEN | mercury&#8209;node1 | Cluster token (`mercury.ws.security.token`), required: a long random value, the same in every node (generate it with `bin/generate-security-token.sh`). It authenticates the nodes to each other (SOAP and `/remoting`); external clients get their own tokens |
 | EHCACHE_TERRACOTA_CONNECTION | mercury&#8209;node1 | Ehcache connection definition e.q. "ehcache-node1:9410/clustered" |
 | SERVER_NAME | mercury&#8209;lb | IBPM Mercury (HgDB) host name without domain name |
 | DOMAIN_NAME | mercury&#8209;lb | IBPM Mercury (HgDB) host domain name |

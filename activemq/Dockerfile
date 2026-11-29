@@ -1,11 +1,11 @@
-# Obraz bazowy: Eclipse Temurin 8 (JDK 8 z bieżącymi poprawkami bezpieczeństwa) na RHEL UBI 9 minimal; glibc jest potrzebne, bo ActiveMQ i Terracotta używają natywnych binarek glibc. Zastępuje ringcentral/jdk:8u202 (JDK 8u202 z 2019 r.).
+# Obraz bazowy: Eclipse Temurin 17 (JDK 17 z bieżącymi poprawkami bezpieczeństwa) na RHEL UBI 9 minimal; glibc jest potrzebne, bo ActiveMQ i Terracotta używają natywnych binarek glibc. Zastępuje ringcentral/jdk:8u202 (JDK 8u202 z 2019 r.).
 # Inny obraz bazowy (np. z lokalnego rejestru): docker build --build-arg BASE_IMAGE=...
-ARG BASE_IMAGE=eclipse-temurin:8-jdk-ubi9-minimal
+ARG BASE_IMAGE=eclipse-temurin:17-jdk-ubi9-minimal
 FROM ${BASE_IMAGE}
 # narzędzia dla skryptów startowych i pobierania pakietów (useradd i groupadd pochodzą z shadow-utils; bash i curl są w obrazie bazowym)
 RUN microdnf install -y unzip tar gzip shadow-utils procps-ng && microdnf clean all
 
-ENV ACTIVEMQ_VERSION 5.16.7
+ENV ACTIVEMQ_VERSION 5.19.12
 ENV ACTIVEMQ apache-activemq-$ACTIVEMQ_VERSION
 ENV ACTIVEMQ_TCP=61616 ACTIVEMQ_AMQP=5672 ACTIVEMQ_STOMP=61613 ACTIVEMQ_MQTT=1883 ACTIVEMQ_WS=61614 ACTIVEMQ_UI=8161
 

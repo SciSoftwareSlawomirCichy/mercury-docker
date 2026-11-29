@@ -4,7 +4,7 @@
 
 | Project name | Akronym | Last version | Code inspection | 
 |--------------|--------------|--------------|--------------|
-| Mercury DB (HgDB) 3.0 | HgDB | 3.0.4.54 | ![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=io.hgdb%3Amercury&metric=alert_status) | 
+| Mercury DB (HgDB) 3.0 | HgDB | 3.0.4.58 | ![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=io.hgdb%3Amercury&metric=alert_status) | 
 
 :point_right: IBPM Mercury DB (HgDB) was created out of the need to effectively register, search, compare and audit data that is used during the operation of process applications in the company.
 
@@ -49,7 +49,7 @@ docker pull ibpm/postgres:mercury-hgdb-3.0
 ```
 - the [Apache ActiveMQ](https://hub.docker.com/repository/docker/ibpm/activemq) container.
 ```
-docker pull ibpm/activemq:mercury-hgdb-3.0
+docker pull ibpm/activemq:mercury-hgdb-3.0-5.19.12
 ```
 - the [OpenLDAP](https://hub.docker.com/r/scisoftware/openldap) container (image from the `docker-openldap` repository).
 ```
@@ -61,11 +61,11 @@ docker pull ibpm/poi-server:mercury-hgdb-3.0
 ```
 - the [Clustered Cache](https://hub.docker.com/repository/docker/ibpm/ehcache) container.
 ```
-docker pull ibpm/ehcache:mercury-hgdb-3.0
+docker pull ibpm/ehcache:mercury-hgdb-3.0-3.10.8
 ```
 - the [IBPM Mercury (HgDB)](https://hub.docker.com/repository/docker/ibpm/mercury) container.
 ```
-docker pull ibpm/mercury:mercury-hgdb-3.0.4.54
+docker pull ibpm/mercury:mercury-hgdb-3.0.4.58
 ```
 - the [IBPM Mercury (HgDB) LoadBalancer](https://hub.docker.com/repository/docker/ibpm/mercury-lb) container.
 ```
