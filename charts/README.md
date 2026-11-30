@@ -44,3 +44,14 @@ The chart installs the cluster of the compose [mercury-three-node-cluster](../me
 ```
 helm install mercury ./mercury-three-node-cluster -n mercury-cluster -f values-k8s-test.yaml
 ```
+
+## First start: tokens of the startup service clients (both charts)
+
+On the first start on an empty database the node `mercury-node1` (the `MASTER`) creates the service clients `admin` and `lu2hgdb-load` and writes their tokens **once** to `/opt/mercury-3.0/config/ws-clients-bootstrap.txt` (permissions `0600`). They are not in the log and the database keeps only a hash, so read and save them right after the first start, then delete the file:
+
+```
+kubectl -n <namespace> exec deploy/mercury-node1 -c mercury-node1 -- cat /opt/mercury-3.0/config/ws-clients-bootstrap.txt
+kubectl -n <namespace> exec deploy/mercury-node1 -c mercury-node1 -- rm /opt/mercury-3.0/config/ws-clients-bootstrap.txt
+```
+
+The file disappears when the pod is recreated and the clients are not created again. A lost token is replaced on the page "Service clients" of the authentication application (the button "New token", the role `mrc-sysadmin`). The cluster token (`credentials.securityToken`) is a separate secret kept in the ConfigMap `mercury-hgdb`.

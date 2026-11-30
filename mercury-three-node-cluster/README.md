@@ -271,6 +271,21 @@ docker compose --env-file mercury-hgdb.env up
 ```
 
 
+### Step 4 - Read the tokens of the startup service clients
+On the first start with an empty database the server creates the service clients `admin` and `lu2hgdb-load` (the property `mercury.ws.security.bootstrapClients`) and writes their tokens **once** to the file `ws-clients-bootstrap.txt` (permissions `0600`) in the configuration directory of the `MASTER` node. The database keeps only a SHA-256 hash and the log does not contain the tokens, so read and save them now:
+
+```
+docker compose exec mercury-node1 cat /opt/mercury-3.0/config/ws-clients-bootstrap.txt
+```
+
+Every line is `client=token`. Store the tokens in a secret store and delete the file:
+
+```
+docker compose exec mercury-node1 rm /opt/mercury-3.0/config/ws-clients-bootstrap.txt
+```
+
+The file is in the file system of the container, so it disappears when the container is recreated. The clients are not created again (they exist in the table `COM_WS_CLIENTS`). If you lose a token, generate a new one on the page "Service clients" of the authentication application (`/mercury-gui-auth/ui/ws-clients`, the button "New token", the role `mrc-sysadmin`).
+
 ## Copying the Lucene index between nodes
 
 After rebuilding the index (for example with `mercury-cmd.sh generate-lucene Case` on one node) or after a bulk load you do
