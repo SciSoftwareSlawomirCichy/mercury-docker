@@ -6,7 +6,7 @@ MASTER-a); potem ładują się równolegle.
 */ -}}
 {{- $members := list "mercury-node1" "mercury-node2" "mercury-node3" }}
 {{- $ehcache := list }}
-{{- range $e := until (int $.Values.ehcache.servers) }}{{- $ehcache = append $ehcache (printf "ehcache-node%d:9410/clustered" (add1 $e)) }}{{- end }}
+{{- range $e := until (int $.Values.ehcache.servers) }}{{- $ehcache = append $ehcache (printf "ehcache-node%d:9410" (add1 $e)) }}{{- end }}
 {{- range $i := until 3 }}
 {{- $n := add1 $i }}
 apiVersion: apps/v1
@@ -71,9 +71,9 @@ spec:
           env:
             - name: ACTIVEMQ_TCP_CONNECTION
               value: activemq:61616
-            # wszystkie trzy serwery Terracotta: klient łączy się z działającym
+            # wszystkie serwery Terracotta (ehcache.servers) w jednym adresie host1:9410,host2:9410/clustered (Ehcache 3 oczekuje listy hostów przed ścieżką)
             - name: EHCACHE_TERRACOTA_CONNECTION
-              value: {{ join "," $ehcache }}
+              value: {{ join "," $ehcache }}/clustered
             - name: HGDB_HA_GROUP
               value: three
             - name: HGDB_IS_CLUSTER
