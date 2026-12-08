@@ -17,7 +17,7 @@ ENV LANG=pl_PL.UTF-8
 ENV HGDB_NODE node1
 ENV HOST_NAME mercury-node1
 ENV HGDB_HOME /opt/mercury-3.0
-ENV HGDB_VERSION 3.0.4.75.POSTGRESQL.20261207
+ENV HGDB_VERSION 3.0.4.81.POSTGRESQL.20261208
 ENV HGDB_IS_CLUSTER false 
 # Tomcat Cluster (replikacja sesji HTTP, zadanie 227): lista hostów wszystkich węzłów po przecinku (razem z tym); puste = wyłączony
 ENV TOMCAT_CLUSTER_MEMBERS="" TOMCAT_CLUSTER_PORT=4000
@@ -83,5 +83,5 @@ RUN cp -f $HGDB_HOME/docker-init-config/bin/* $HGDB_HOME/bin \
 
 USER mercury
 VOLUME ["/opt/mercury-3.0/lucene", "/opt/mercury-3.0/upload","/opt/mercury-3.0/poi-data"]
-EXPOSE 8080
+EXPOSE 8080 4000 1099
 CMD ["/bin/sh", "-c", "bin/mercury-server.sh startInContainer"]

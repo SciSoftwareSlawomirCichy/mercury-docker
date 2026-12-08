@@ -205,6 +205,12 @@ spec:
     - name: "tomcat-cluster"
       port: 4000
       targetPort: 4000
+    # RMI (rmi://<węzeł>:1099, mercury.rmi.server.port): części zapytań równoległych (mercury.query.parallel.remote.percent),
+    # przekazywanie zapytań i transfer plików między węzłami. Bez tego portu połączenie nie jest odrzucane, tylko wisi do
+    # systemowego timeoutu (usługa gubi pakiety), więc zapytanie z częściami zdalnymi stoi kilka minut.
+    - name: "rmi"
+      port: 1099
+      targetPort: 1099
   # Ruch między węzłami (heartbeat, remoting, replikacja sesji) nie może zależeć od gotowości (readinessProbe), bo węzły
   # widzą się przez nazwy usług już podczas startu; gotowość pokazuje stan w kubectl.
   publishNotReadyAddresses: true
