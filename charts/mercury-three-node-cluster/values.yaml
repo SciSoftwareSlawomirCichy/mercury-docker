@@ -13,7 +13,7 @@ image:
   # Znacznik mainTag jest ruchomy (nowe wydanie nadpisuje obraz), więc obrazy z tym znacznikiem są zawsze pobierane (bez tego
   # helm upgrade zostawia na węźle starą kopię obrazu); dla stałego znacznika hgdbTag obowiązuje IfNotPresent.
   mainTagPullPolicy: Always
-  hgdbTag: mercury-hgdb-3.0.4.81
+  hgdbTag: mercury-hgdb-3.0.4.83
   # Stały znacznik wydania: domyślnie IfNotPresent; Always, gdy obraz o tym samym znaczniku został wysłany ponownie.
   hgdbTagPullPolicy: IfNotPresent
   # OpenLDAP: utrzymywany obraz Ubuntu z repozytorium docker-openldap (zastępuje ibpm/openldap oparty na CentOS 8)
