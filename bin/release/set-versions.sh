@@ -6,7 +6,7 @@
 # mercury.srv.version, mercury.lib.version i hgdb-client.version. Wersja serwera jest też wersją pakietu
 # instalacyjnego i znacznikiem obrazu (ibpm/mercury:mercury-hgdb-<wersja>).
 #
-# Użycie: set-versions.sh --srv 3.0.4.86 [--lib 3.0.4.86] [--client 3.1.4.19] [--db POSTGRESQL] [--date 20261104]
+# Użycie: set-versions.sh --srv 3.0.4.88 [--lib 3.0.4.88] [--client 3.1.4.19] [--db POSTGRESQL] [--date 20261104]
 #                         [--docker-dir ../..] [--cmd-dir ../../../mercury-cmd] [--apply]
 # Bez --apply skrypt tylko pokazuje, co zmieni (tryb próbny). Nie wykonuje commitów.
 
@@ -31,7 +31,7 @@ while [ $# -gt 0 ]; do
 	esac
 done
 if [ -z "$srv" ]; then
-	echo "Brak wymaganej opcji --srv (wersja serwera, np. 3.0.4.86). Pomoc: --help"
+	echo "Brak wymaganej opcji --srv (wersja serwera, np. 3.0.4.88). Pomoc: --help"
 	exit 2
 fi
 docker_dir=$(cd "$docker_dir" && pwd) || exit 2
