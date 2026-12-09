@@ -35,6 +35,7 @@ export CATALINA_OPTS="-Xms1536m -Xmx4098m\
  -Xlog:gc*:file=${TOMCAT_HOME}/logs/loggc.log:time,uptime:filecount=10,filesize=10m\
  -Djava.locale.providers=COMPAT\
  -XX:HeapDumpPath=${HEAP_DUMP_DIR} -XX:+HeapDumpOnOutOfMemoryError\
+ -XX:+ExitOnOutOfMemoryError\
  -Dsun.rmi.dgc.client.gcInterval=1200000 -Dsun.rmi.dgc.server.gcInterval=1200000\
  -Djaxws.share.dynamic.ports.enable=true\
  -Dfile.encoding=UTF-8\
