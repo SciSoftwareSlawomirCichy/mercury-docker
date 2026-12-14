@@ -36,6 +36,8 @@ spec:
         io.kompose.service: mercury-node{{ $n }}
     spec:
       hostname: mercury-node{{ $n }}
+      # czas na zamknięcie Tomcata po SIGTERM (mercury-server.sh cleanup; zadanie 278)
+      terminationGracePeriodSeconds: 120
       # wspólna grupa plików wgrywanych do importu (obserwacja 180): proces dostaje ją jako grupę dodatkową
       securityContext:
         fsGroup: {{ $.Values.fsGroup | default 1000 }}

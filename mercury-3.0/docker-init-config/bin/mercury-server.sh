@@ -275,7 +275,8 @@ start()
 
 stop()
 {
-	TIMEOUT="66"	
+	# liczba obrotów pętli po 5 s; cleanup() (zamknięcie kontenera) ustawia mniej, by zmieścić się w terminationGracePeriodSeconds
+	TIMEOUT="${STOP_TIMEOUT:-66}"
 	echo "Shutdown Apache Tomcat Server..."
 	./shutdown.sh
 	echo "Waiting for shutdown..."
@@ -300,13 +301,38 @@ stop()
 	done
 }
 
+# Zamknięcie kontenera (SIGTERM od Dockera/Kubernetesa, zadanie 278): PID 1 bez własnego trap ignoruje SIGTERM, więc
+# bez tego Tomcat nie był zatrzymywany (shutdown.sh), a po terminationGracePeriodSeconds kończył go SIGKILL.
+# Czas czekania na zamknięcie Tomcata (obroty po 5 s) musi się zmieścić w terminationGracePeriodSeconds poda
+# (domyślnie 120 s w chartach i kompozycjach; 22 obroty to ok. 110 s).
+cleanup()
+{
+	trap '' SIGTERM
+	echo "SIGTERM: zamykam serwer Mercury..."
+	if [ -f "${CATALINA_PID:-$TOMCAT_HOME/temp/tomcat.pid}" ]; then
+		STOP_TIMEOUT="${STOP_TIMEOUT:-22}"
+		stop
+	fi
+	if [ -n "$PROCESS_PID" ]; then
+		kill "$PROCESS_PID" 2>/dev/null
+	fi
+	exit 0
+}
+
 startInContainer()
 {
 	init
 	initLucene
 	start
-	$MERCURY_HOME/bin/process.sh
+	# process.sh w tle i wait: trap w bashu uruchamia się dopiero po zakończeniu polecenia pierwszoplanowego,
+	# a wait jest przerywane sygnałem, dla którego ustawiono trap
+	$MERCURY_HOME/bin/process.sh &
+	PROCESS_PID=$!
+	wait $PROCESS_PID
 }
+
+# trap musi być ustawiony przed case: startInContainer blokuje do końca życia kontenera
+trap 'cleanup' SIGTERM
 
 case "$1" in
 	start)
@@ -328,9 +354,6 @@ case "$1" in
 	*)
 		echo "Usage: $0 {start|stop|restart}"
 esac
-
-#Trap SIGTERM
-trap 'cleanup' SIGTERM
 
 if [ "OK" = "$STATUS" ]; then
   exit 0
