@@ -35,7 +35,8 @@ startOnConsole() {
 		echo "**************************"
         echo "* Starting Excel server for $HGDB_NODE of Mercury (HgDB)..."
 		echo "**************************"
-		$JAVA_CMD -Dexcel.server.config.file=$APP_HOME/conf/$HGDB_NODE.properties -Dfile.encoding=UTF-8 -Djava.rmi.useLocalHostName=true -Djava.rmi.server.hostname=$HOST_NAME -Djava.rmi.server.codebase=file:../lib/poi-toolkit-$APP_VERSION.jar -Dlogback.configurationFile=file:///$APP_LOGBACK_CONFIG_FILE -classpath "../lib/*;../conf/*" -jar ../lib/poi-toolkit-$APP_VERSION.jar
+		# exec: JVM przejmuje PID 1 i obsluguje SIGTERM (bez exec powloka ignorowala sygnal i kubelet konczyl pod przez SIGKILL)
+		exec $JAVA_CMD -Dexcel.server.config.file=$APP_HOME/conf/$HGDB_NODE.properties -Dfile.encoding=UTF-8 -Djava.rmi.useLocalHostName=true -Djava.rmi.server.hostname=$HOST_NAME -Djava.rmi.server.codebase=file:../lib/poi-toolkit-$APP_VERSION.jar -Dlogback.configurationFile=file:///$APP_LOGBACK_CONFIG_FILE -classpath "../lib/*;../conf/*" -jar ../lib/poi-toolkit-$APP_VERSION.jar
         disown -h
 }
 

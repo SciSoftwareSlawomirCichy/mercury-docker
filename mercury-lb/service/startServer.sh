@@ -59,4 +59,5 @@ applyClientMaxBodySize
 
 #touch /var/log/nginx/access.log
 #tail -f /var/log/nginx/access.log
-/usr/sbin/nginx -g "daemon off;"
+# exec: nginx przejmuje PID 1 i sam obsluguje SIGTERM (bez exec powloka ignorowala sygnal i kubelet konczyl pod przez SIGKILL)
+exec /usr/sbin/nginx -g "daemon off;"

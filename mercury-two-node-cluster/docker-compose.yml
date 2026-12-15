@@ -326,6 +326,7 @@ services:
     
   mercury-node1:
     restart: unless-stopped
+    stop_grace_period: 120s
     healthcheck:
       test: ["CMD-SHELL", "curl -s -f -o /dev/null --max-time 5 http://127.0.0.1:8080/mercury-ws-app/rest/openapi.json"]
       interval: 10s
@@ -334,7 +335,7 @@ services:
       start_period: 90s
     networks:
       - mercury-network
-    image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.90
+    image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.90.2
     ulimits:
       nofile:
         soft: 65536
@@ -384,6 +385,7 @@ services:
     
   mercury-node2:
     restart: unless-stopped
+    stop_grace_period: 120s
     healthcheck:
       test: ["CMD-SHELL", "curl -s -f -o /dev/null --max-time 5 http://127.0.0.1:8080/mercury-ws-app/rest/openapi.json"]
       interval: 10s
@@ -392,7 +394,7 @@ services:
       start_period: 90s
     networks:
       - mercury-network
-    image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.90
+    image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.90.2
     ulimits:
       nofile:
         soft: 65536
