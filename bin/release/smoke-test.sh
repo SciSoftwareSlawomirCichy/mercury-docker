@@ -56,6 +56,12 @@ cd "$work/mercury-smoke" || exit 2
 compose_file=docker-compose.yml
 # kompozycje wielowęzłowe nie mają wartości domyślnych zmiennych (mercury-hgdb.env); własny .env autora ma pierwszeństwo
 if [ ! -f .env ] && [ -f mercury-hgdb.env ]; then cp mercury-hgdb.env .env; fi
+# token klastra (SECURITY_TOKEN) jest wymagany przez kontener Mercury (bez niego kontener kończy start błędem); wzorcowy plik ma go pusty,
+# więc w izolowanej kopii generuję losowy (nie trafia do repozytorium)
+if [ -f .env ] && grep -q '^SECURITY_TOKEN=[[:space:]]*$' .env; then
+	token=$("$here/../generate-security-token.sh") && [ -n "$token" ] || { echo "BŁĄD: nie udało się wygenerować SECURITY_TOKEN"; exit 2; }
+	sed -i "s/^SECURITY_TOKEN=.*/SECURITY_TOKEN=$token/" .env
+fi
 
 # katalogi danych: device -> <data-root>/<nazwa wolumenu>
 first_device=$(sed -n 's/^ *device: *\([^ \r]*\).*/\1/p' "$compose_file" | head -1)

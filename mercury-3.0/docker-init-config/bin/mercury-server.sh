@@ -231,7 +231,8 @@ initLucene()
 	    mkdir -p $MERCURY_HOME/lucene/index/Case
 	    mkdir -p $MERCURY_HOME/lucene/index2/Case
 	    mkdir -p $MERCURY_HOME/lucene/backup
-	    $MERCURY_HOME/bin/mercury-cmd.sh gl Case
+	    # --skip-without-schema: na świeżej bazie schemat tworzy dopiero serwer (start Tomcata), więc wtedy pomijam gl bez błędu
+	    $MERCURY_HOME/bin/mercury-cmd.sh gl --skip-without-schema Case
 	    echo "Lucene index initialization END"
 	fi
 }
