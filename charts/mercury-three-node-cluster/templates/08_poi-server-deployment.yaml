@@ -34,11 +34,11 @@ spec:
       imagePullSecrets:
         - name: "{{ $.Values.image.pullSecret }}"
       initContainers:
-        {{- include "mercury.waitFor" (dict "image" (printf "%spoi-server:%s" $.Values.image.registry $.Values.image.mainTag) "targets" (list "activemq:61616" (printf "ehcache-node%d:9410" (min $n (int $.Values.ehcache.servers))) "openldap:389")) | nindent 8 }}
+        {{- include "mercury.waitFor" (dict "image" (printf "%spoi-server:%s" $.Values.image.registry $.Values.image.poiServerTag) "targets" (list "activemq:61616" (printf "ehcache-node%d:9410" (min $n (int $.Values.ehcache.servers))) "openldap:389")) | nindent 8 }}
       containers:
         - name: poi-server-node{{ $n }}
-          image: "{{ $.Values.image.registry }}poi-server:{{ $.Values.image.mainTag }}"
-          imagePullPolicy: {{ $.Values.image.mainTagPullPolicy | default "Always" }}
+          image: "{{ $.Values.image.registry }}poi-server:{{ $.Values.image.poiServerTag }}"
+          imagePullPolicy: {{ $.Values.image.hgdbTagPullPolicy | default "IfNotPresent" }}
           env:
             - name: HGDB_NODE
               value: node{{ $n }}

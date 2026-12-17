@@ -25,8 +25,8 @@ spec:
         - name: "{{ .Values.image.pullSecret }}"
       containers:
         - name: postgres-db
-          image: "{{ .Values.image.registry }}postgres:{{ .Values.image.mainTag }}"
-          imagePullPolicy: {{ .Values.image.mainTagPullPolicy | default "Always" }}
+          image: "{{ .Values.image.registry }}postgres:{{ .Values.image.postgresTag }}"
+          imagePullPolicy: {{ .Values.image.hgdbTagPullPolicy | default "IfNotPresent" }}
           {{- if .Values.postgres.maxConnections }}
           args: ["postgres", "-c", "max_connections={{ .Values.postgres.maxConnections }}"]
           {{- end }}

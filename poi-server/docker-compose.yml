@@ -21,7 +21,7 @@ volumes:
 services:
 
   poi-server-node1:
-    image: ibpm/poi-server:mercury-hgdb-3.0
+    image: scisoftware/poi-server:mercury-hgdb-3.0-4.1.0.5
     networks:
       - poi-server-network
     links:
@@ -37,7 +37,7 @@ services:
       - "10090:10090"
 
   activemq:
-    image: ibpm/activemq:mercury-hgdb-3.0-5.19.12
+    image: scisoftware/activemq:mercury-hgdb-3.0-5.19.12
     networks:
       - poi-server-network
     environment:
@@ -52,7 +52,7 @@ services:
       - "18161:8161"
 
   postgres-db:
-    image: ibpm/postgres:mercury-hgdb-3.0
+    image: scisoftware/postgres:mercury-hgdb-3.0-17
     networks:
       - poi-server-network
     environment:
