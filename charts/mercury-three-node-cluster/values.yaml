@@ -83,6 +83,16 @@ credentials:
 # więc 400 daje zapas na ActiveMQ i połączenia administracyjne (workspace: docs/postgresql-max-connections-klaster.md).
 postgres:
   maxConnections: 400
+  # Dodatkowe argumenty serwera PostgreSQL (po `postgres`), np. ["-c", "shared_buffers=512MB"]. Zamiast `ALTER SYSTEM` na działającej
+  # bazie: dzięki temu `helm upgrade` nie zmienia ustawień bazy.
+  extraArgs: []
+  # Miejsce danych bazy: `pvc` (domyślnie, wolumen NFS z `nfsVolumes.postgresDb`) albo `hostPath` (katalog na węźle roboczym;
+  # wtedy PV i PVC dla bazy nie powstają, a `nodeSelector` powinien przypiąć pod do tego węzła).
+  storage:
+    type: pvc
+    hostPath: /var/lib/hgdb/postgres-db
+  # Przypięcie poda bazy do węzła roboczego, np. {kubernetes.io/hostname: k8s-worker4-ai}. Puste `{}`: bez przypięcia.
+  nodeSelector: {}
 
 # Maksymalna liczba połączeń pul JDBC węzła Mercury (jak w kompozycji trzywęzłowej)
 jdbcPool:

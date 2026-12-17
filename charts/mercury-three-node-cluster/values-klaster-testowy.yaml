@@ -1,0 +1,17 @@
+# Nadpisania wartości dla testowego klastra Kubernetes (namespace mercury-cluster, release helm: mercury).
+# Odtwarzają ustawienia, które klaster miał dotąd ręcznie, żeby `helm upgrade` ich nie cofał:
+#  - baza PostgreSQL na dysku węzła roboczego k8s-worker4-ai (hostPath) zamiast wolumenu NFS,
+#  - obrazy z wewnętrznego Nexusa (dev) i jego sekret pobierania obrazów.
+#
+# Użycie: helm upgrade mercury ./mercury-three-node-cluster -n mercury-cluster -f mercury-three-node-cluster/values-klaster-testowy.yaml
+#
+# Na węźle k8s-worker4-ai katalog bazy musi istnieć (wymaga type: Directory) i zawierać katalog danych PostgreSQL (pgdata).
+image:
+  pullSecret: nexus-registry
+  registry: nexus.scisoftware.local:5000/scisoftware/
+postgres:
+  storage:
+    type: hostPath
+    hostPath: /var/lib/hgdb/postgres-db
+  nodeSelector:
+    kubernetes.io/hostname: k8s-worker4-ai

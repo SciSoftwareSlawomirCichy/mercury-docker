@@ -55,6 +55,7 @@ spec:
   mountOptions:
     - nfsvers=4.2
 ---
+{{- if ne (.Values.postgres.storage.type | default "pvc") "hostPath" }}
 apiVersion: v1
 kind: PersistentVolume
 metadata:
@@ -73,6 +74,7 @@ spec:
     path: "{{ .Values.nfsVolumes.postgresDb.path }}"
   mountOptions:
     - nfsvers=4.2
+{{- end }}
 ---
 apiVersion: v1
 kind: PersistentVolume
