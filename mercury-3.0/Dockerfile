@@ -59,9 +59,7 @@ RUN tar xzf $JAVA_PACKAGE \
  && unzip mercury-install-package-${HGDB_VERSION}.zip \
  && rm -f $HGDB_HOME/lib/postgresql-*.jar $HGDB_HOME/jdbcdrivers/postgresql-*.jar \
  && cp $HGDB_HOME/docker-init-config/jdbcdrivers/postgresql-42.7.14.jar $HGDB_HOME/lib/ \
- && cp $HGDB_HOME/docker-init-config/jdbcdrivers/postgresql-42.7.14.jar $HGDB_HOME/jdbcdrivers/ \
- && mkdir -p JNDI-Directory/jdbc \
- && mkdir -p JNDI-Directory/jms
+ && cp $HGDB_HOME/docker-init-config/jdbcdrivers/postgresql-42.7.14.jar $HGDB_HOME/jdbcdrivers/
 
 RUN cp -f $HGDB_HOME/docker-init-config/bin/* $HGDB_HOME/bin \ 
  && chmod 555 $HGDB_HOME/bin/* \ 
