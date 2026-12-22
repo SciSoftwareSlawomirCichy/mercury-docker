@@ -23,7 +23,8 @@
 # Użycie: smoke-test.sh [--compose katalog] [--data-root katalog] [--port-offset N] [--base URL] [--wait sekundy]
 #                       [--keep] [--registry host:port]
 #   --port-offset N   dodaje N do portów hosta publikowanych przez kompozycję (żeby nie kolidować z działającymi usługami,
-#                     np. 10000: 8080 -> 18080); domyślny --base przesuwa się razem z portem 8080
+#                     np. 10000: 8080 -> 18080); portów zapisanych zmienną (np. "${HGDB_URL_PORT}:443") nie przesuwa
+#   --base URL        adres bazowy usługi (…/mercury-ws-app); domyślnie z portu opublikowanego dla mercury-node1
 #   --keep            nie zatrzymuje kompozycji i nie usuwa danych po teście
 #   --registry        prefiks rejestru obrazów (HGDB_REGISTRY), np. nexus.scisoftware.local:5000
 # Kod wyjścia: 0 = wszystko w porządku, 1 = wykryto błąd, 2 = zły sposób użycia.
@@ -47,7 +48,10 @@ while [ $# -gt 0 ]; do
 done
 [ -d "$compose_dir" ] || { echo "BŁĄD: brak katalogu $compose_dir"; exit 2; }
 compose_dir=$(cd "$compose_dir" && pwd)
-[ -n "$base" ] || base="http://localhost:$((8080 + offset))/mercury-ws-app"
+# adres bazowy: bez --base zostaje ustalony po starcie kompozycji z portu opublikowanego dla mercury-node1 (w kompozycjach
+# wielowęzłowych nie jest to 8080 + przesunięcie, np. trójwęzłowa publikuje węzeł 1 na 28080); wartość poniżej to tylko zapas
+base_given=1
+[ -n "$base" ] || { base_given=0; base="http://localhost:$((8080 + offset))/mercury-ws-app"; }
 
 # izolowana kopia kompozycji
 work=$(mktemp -d)
@@ -109,6 +113,15 @@ trap cleanup EXIT
 echo "== izolowana kopia: $work/mercury-smoke, dane: ${data_root:-bez woluminów hosta}, przesunięcie portów: $offset"
 echo "== start kompozycji"
 docker compose up -d || { echo "BŁĄD: docker compose up nie powiódł się"; exit 1; }
+if [ "$base_given" -eq 0 ]; then
+	node_port=$(docker compose port mercury-node1 8080 2>/dev/null | sed 's/.*://' | tr -d '\r')
+	if [ -n "$node_port" ]; then
+		base="http://localhost:$node_port/mercury-ws-app"
+		echo "== port węzła mercury-node1 (8080 w kontenerze): $node_port"
+	else
+		echo "UWAGA: nie ustaliłem opublikowanego portu 8080 usługi mercury-node1, używam $base (podaj --base)"
+	fi
+fi
 
 echo "== czekam do ${wait_s} s na odpowiedź ${base}/rest/openapi.json"
 code=000
@@ -172,18 +185,19 @@ fi
 # 3c. klaster: heartbeaty węzłów docierają do kolejek Virtual Topic (obserwacja 149)
 nodes=$(grep -c '^  mercury-node[0-9]*:' "$compose_file")
 if [ "$nodes" -gt 1 ]; then
-	mqport=$(docker compose port activemq 8161 2>/dev/null | sed 's/.*://')
+	# konsola ActiveMQ przyjmuje tylko żądania z loopbacku (InetAccessHandler w jetty.xml, zadanie 260), więc pytam ją z wnętrza kontenera
+	mq_queues() { docker compose exec -T activemq curl -s -m 10 -u "$mq_user:$mq_pw" http://127.0.0.1:8161/admin/xml/queues.jsp 2>/dev/null; }
 	mq_user=$(sed -n 's/^MQ_ADMIN_USER=//p' .env 2>/dev/null | tr -d '\r'); mq_user=${mq_user:-admin}
 	mq_pw=$(sed -n 's/^MQ_ADMIN_PASSWORD=//p' .env 2>/dev/null | tr -d '\r')
-	if [ -z "$mqport" ]; then
-		fail "nie znalazłem opublikowanego portu 8161 usługi activemq (kontrola heartbeatów węzłów)"
+	if ! docker compose exec -T activemq true >/dev/null 2>&1; then
+		fail "kontener activemq nie odpowiada (kontrola heartbeatów węzłów)"
 	else
 		for i in $(seq 1 "$nodes"); do
 			name=$(sed -n "s/^HGDB_NODE_$i=//p" .env 2>/dev/null | tr -d '\r'); name=${name:-node$i}
 			q="Consumer.$name.VirtualTopic.mrc-heartbeat-registry-changes"
 			enq=0; deq=0
 			for _ in $(seq 1 18); do
-				stats=$(curl -s -m 10 -u "$mq_user:$mq_pw" "http://localhost:$mqport/admin/xml/queues.jsp" | tr -d '\n' \
+				stats=$(mq_queues | tr -d '\n\r' \
 					| grep -o "<queue name=\"$q\">[^<]*<stats[^>]*>")
 				enq=$(echo "$stats" | sed -n 's/.*enqueueCount="\([0-9]*\)".*/\1/p'); enq=${enq:-0}
 				deq=$(echo "$stats" | sed -n 's/.*dequeueCount="\([0-9]*\)".*/\1/p'); deq=${deq:-0}
