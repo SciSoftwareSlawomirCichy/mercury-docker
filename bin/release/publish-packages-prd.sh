@@ -6,8 +6,8 @@
 #
 # Repozytorium prd (domyślnie z registry_credentials.txt, klucz HGDB_REGISTRY_PRD_PACKAGES):
 #   https://nexusrepo.scisoftware.pl/repository/mercury-docker-packages
-# Z niego budują obrazy publiczne Dockerfile'e z mercury-docker (zmienna PACKAGES_URL), więc po wysyłce pakiety muszą być
-# odczytywalne anonimowo (skrypt sprawdza to na końcu).
+# Repozytorium jest prywatne (odczyt wymaga logowania): publiczne są tylko gotowe obrazy na Docker Hub, nie pakiety.
+# Skrypt sprawdza ochronę: anonimowy odczyt ma zwracać HTTP 401/403 (OK); HTTP 200 oznacza, że pakiety są publiczne (ostrzeżenie).
 #
 # Wysyła (jak upload-packages.sh, wersje z Dockerfile'i): pakiet instalacyjny serwera, Apache Tomcat, JDK 17,
 # ehcache-clustered (Terracotta) i poi-toolkit. Plik, który już jest w repozytorium (ten sam rozmiar), jest pomijany.
@@ -43,14 +43,16 @@ echo
 echo "Pliki do wysłania (rozmiar; istniejące o tym samym rozmiarze zostaną pominięte):"
 "$here/upload-packages.sh" --env prd --url "$url" --dry-run 2>&1 | sed -n 's/^WYSYŁAM /  /p' | sed 's/ -> .*//'
 echo
-printf "Dostęp anonimowy do odczytu (potrzebny budującym obrazy z publicznych Dockerfile'i): "
-code=$(curl -s -m 20 -I -o /dev/null -w '%{http_code}' "$url/apache-tomcat-9.0.123.tar.gz" 2> /dev/null || true)
-case "$code" in
-200) echo "tak (HTTP 200 dla istniejącego pliku)" ;;
-404) echo "repozytorium odpowiada anonimowo (HTTP 404 dla pliku, którego jeszcze nie ma)" ;;
-401 | 403) echo "NIE (HTTP $code): sprawdź w Nexusie, czy repozytorium zezwala na anonimowy odczyt" ;;
-*) echo "nieustalony (HTTP ${code:-brak odpowiedzi})" ;;
-esac
+check_protected() { # nazwa pliku -> 0, gdy anonimowy odczyt jest zablokowany
+	local c; c=$(curl -s -m 30 -I -o /dev/null -w '%{http_code}' "$url/$1" 2> /dev/null || true)
+	case "$c" in
+	401 | 403) printf '  %-58s HTTP %s: chroniony (OK)\n' "$1" "$c"; return 0 ;;
+	404) printf '  %-58s HTTP 404: brak pliku (odczyt anonimowy nieoceniony)\n' "$1"; return 0 ;;
+	*) printf '  %-58s HTTP %s: UWAGA, dostępny anonimowo albo błąd\n' "$1" "${c:-brak}"; return 1 ;;
+	esac
+}
+echo "Kontrola ochrony (odczyt anonimowy ma być zablokowany):"
+check_protected "apache-tomcat-9.0.123.tar.gz" || echo "UWAGA: repozytorium może być publicznie czytelne, sprawdź uprawnienia anonimowego użytkownika w Nexusie."
 echo
 
 if [ "$dry" -eq 1 ]; then
@@ -88,11 +90,9 @@ unset HGDB_REGISTRY_PRD_PACKAGES_PASSWORD
 [ "$rc" -eq 0 ] || { echo "Wysyłka zakończona kodem $rc (3 = ograniczenie tempa HTTP 429: odczekaj kilka minut i uruchom ponownie)."; exit "$rc"; }
 
 echo
-echo "Kontrola anonimowego odczytu po wysyłce:"
+echo "Kontrola ochrony po wysyłce (odczyt anonimowy ma być zablokowany):"
 fail=0
-for f in $("$here/upload-packages.sh" --env prd --url "$url" --dry-run 2>&1 | sed -n 's/^WYSYŁAM \([^ ]*\) .*/\1/p'); do
-	code=$(curl -s -m 30 -I -o /dev/null -w '%{http_code}' "$url/$f" 2> /dev/null || true)
-	printf '  %-60s HTTP %s\n' "$f" "${code:-brak}"
-	[ "$code" = "200" ] || fail=1
+for f in $("$here/upload-packages.sh" --env prd --url "$url" --dry-run 2>&1 | sed -n 's/^WYSYŁAM \([^ ]*\) .*/\1/p; s/^POMINIĘTO (już jest, [0-9]* B): \(.*\)$/\1/p'); do
+	check_protected "$f" || fail=1
 done
-if [ "$fail" -eq 0 ]; then echo "OK: wszystkie pakiety są dostępne anonimowo."; else echo "UWAGA: nie wszystkie pakiety są dostępne anonimowo (zob. wyżej)."; exit 4; fi
+if [ "$fail" -eq 0 ]; then echo "OK: pakiety wysłane i chronione przed anonimowym odczytem."; else echo "UWAGA: część pakietów dostępna anonimowo (zob. wyżej)."; exit 4; fi
