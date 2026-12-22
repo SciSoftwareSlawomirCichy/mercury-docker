@@ -8,12 +8,17 @@
 #
 # Domyślnie wysyła pliki, które leżą lokalnie:
 #   - pakiet instalacyjny o wersji z mercury-3.0/Dockerfile (z ../mercury-cmd/mercury-install-package/releases),
+#     dla PostgreSQL (dokładnie ta nazwa, z datą z Dockerfile) oraz dla pozostałych baz z listy --db / DB_PROVIDERS
+#     (domyślnie ORACLE MYSQL MSSQL; najnowszy plik mercury-install-package-<wersja>.<BAZA>.<data>.zip; brak pakietu
+#     bazy innej niż PostgreSQL jest tylko zgłaszany, brak pakietu PostgreSQL jest błędem),
 #   - mercury-3.0/install: apache-tomcat-<TOMCAT_VERSION>.tar.gz i JDK (JAVA_PACKAGE z Dockerfile, Java 17),
 #   - ehcache/install: ehcache-clustered-<EHCACHE_VERSION>-kit.zip,
 #   - poi-server/install: poi-toolkit-<POI_SERVER_VERSION>.zip.
 # Plik, który już jest w repozytorium (ten sam rozmiar), jest pomijany, chyba że podano --force.
 #
-# Użycie: upload-packages.sh [--env dev|prd] [--credentials plik] [--url URL] [--force] [--dry-run] [plik...]
+# Użycie: upload-packages.sh [--env dev|prd] [--credentials plik] [--url URL] [--db "BAZY"] [--force] [--dry-run] [plik...]
+#   --db           bazy pakietów instalacyjnych, np. "ORACLE MSSQL" albo "POSTGRESQL" (domyślnie zmienna DB_PROVIDERS albo
+#                  "POSTGRESQL ORACLE MYSQL MSSQL")
 #   --env          repozytorium docelowe (domyślnie dev)
 #   --credentials  plik z danymi rejestrów (domyślnie registry_credentials.txt w katalogu głównym repozytorium)
 #   --url          adres repozytorium zamiast wartości z pliku
@@ -26,15 +31,16 @@ here=$(cd "$(dirname "$0")" && pwd)
 root="$here/../.."
 . "$here/registry-lib.sh"
 env_name="dev"; credentials=""; url=""
-force=0; dry=0; files=()
+force=0; dry=0; files=(); dbs="${DB_PROVIDERS:-POSTGRESQL ORACLE MYSQL MSSQL}"
 while [ $# -gt 0 ]; do
 	case "$1" in
 	--env) env_name="$2"; shift 2 ;;
 	--credentials) credentials="$2"; shift 2 ;;
 	--url) url="$2"; shift 2 ;;
+	--db) dbs="$2"; shift 2 ;;
 	--force) force=1; shift ;;
 	--dry-run) dry=1; shift ;;
-	-h | --help) sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+	-h | --help) sed -n '2,32p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
 	*) files+=("$1"); shift ;;
 	esac
 done
@@ -50,8 +56,19 @@ if [ ${#files[@]} -eq 0 ]; then
 	jdk=$(sed -n 's/^ENV JAVA_PACKAGE \([^ \r]*\).*/\1/p' "$root/mercury-3.0/Dockerfile")
 	ehcache=$(sed -n 's/^ENV EHCACHE_VERSION \([^ \r#]*\).*/\1/p' "$root/ehcache/Dockerfile" | head -1)
 	poi=$(sed -n 's/^ENV POI_SERVER_VERSION \([^ \r]*\).*/\1/p' "$root/poi-server/Dockerfile")
-	files=("$root/../mercury-cmd/mercury-install-package/releases/mercury-install-package-$full.zip"
-		"$root/mercury-3.0/install/apache-tomcat-$tomcat.tar.gz" "$root/mercury-3.0/install/$jdk"
+	rel="$root/../mercury-cmd/mercury-install-package/releases"
+	ver=${full%%.POSTGRESQL.*}
+	for db in ${dbs//,/ }; do
+		db=${db^^}
+		if [ "$db" = "POSTGRESQL" ]; then
+			files+=("$rel/mercury-install-package-$full.zip")
+		else
+			# najnowszy pakiet bazy (data w nazwie sortuje się leksykalnie)
+			pkg=$(ls "$rel"/mercury-install-package-"$ver"."$db".*.zip 2> /dev/null | sort | tail -1)
+			if [ -n "$pkg" ]; then files+=("$pkg"); else echo "POMINIĘTO pakiet bazy $db: brak $rel/mercury-install-package-$ver.$db.<data>.zip"; fi
+		fi
+	done
+	files+=("$root/mercury-3.0/install/apache-tomcat-$tomcat.tar.gz" "$root/mercury-3.0/install/$jdk"
 		"$root/ehcache/install/ehcache-clustered-$ehcache-kit.zip" "$root/poi-server/install/poi-toolkit-$poi.zip")
 fi
 

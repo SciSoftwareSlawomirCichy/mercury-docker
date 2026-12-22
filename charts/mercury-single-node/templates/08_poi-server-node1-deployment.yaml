@@ -27,8 +27,10 @@ spec:
         fsGroup: {{ .Values.fsGroup | default 1000 }}
         runAsUser: {{ .Values.poiServerUid | default 998 }}
         runAsGroup: {{ .Values.fsGroup | default 1000 }}
+{{- if .Values.image.pullSecret }}
       imagePullSecrets:
         - name: "{{ .Values.image.pullSecret }}"
+{{- end }}
       initContainers:
         {{- include "mercury.waitFor" (dict "image" (printf "%spoi-server:%s" .Values.image.registry .Values.image.poiServerTag) "targets" (list "activemq:61616" "ehcache-node1:9410" "openldap:389")) | nindent 8 }}
       containers:

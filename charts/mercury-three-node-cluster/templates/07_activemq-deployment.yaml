@@ -20,8 +20,10 @@ spec:
         io.kompose.service: activemq
     spec:
       hostname: activemq
+{{- if .Values.image.pullSecret }}
       imagePullSecrets:
         - name: "{{ .Values.image.pullSecret }}"
+{{- end }}
       initContainers:
         {{- include "mercury.waitFor" (dict "image" (printf "%sactivemq:%s" .Values.image.registry .Values.image.activemqTag) "targets" (list "postgres-db:5432")) | nindent 8 }}
       containers:

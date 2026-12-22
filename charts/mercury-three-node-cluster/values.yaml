@@ -4,7 +4,9 @@
 
 # Image repository data - START
 image:
-  pullSecret: docker-hub
+  # Obrazy w Docker Hub (scisoftware/*) są publiczne, więc domyślnie nie ma sekretu i szablony nie dodają imagePullSecrets.
+  # Dla rejestru prywatnego (np. wewnętrzny Nexus) podaj nazwę sekretu typu docker-registry z przestrzeni nazw wydania.
+  pullSecret: ""
   # Prefiks nazw obrazów: [host[:port]/]<przestrzeń nazw>/ (Docker Hub: scisoftware/; Nexus wewnętrzny: nexus.scisoftware.local:5000/scisoftware/)
   registry: scisoftware/
   mainTag: mercury-hgdb-3.0

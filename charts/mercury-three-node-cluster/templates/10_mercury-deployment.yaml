@@ -20,8 +20,10 @@ spec:
       labels:
         io.kompose.service: mercury
     spec:
+{{- if .Values.image.pullSecret }}
       imagePullSecrets:
         - name: "{{ .Values.image.pullSecret }}"
+{{- end }}
       # nginx (upstream) startuje dopiero, gdy wszystkie trzy węzły Mercury słuchają na porcie 8080 (odpowiednik depends_on
       # z warunkiem service_healthy w docker-compose)
       initContainers:

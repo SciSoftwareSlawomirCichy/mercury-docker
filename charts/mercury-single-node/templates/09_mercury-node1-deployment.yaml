@@ -29,8 +29,10 @@ spec:
       # wspólna grupa plików wgrywanych do importu (obserwacja 180): proces dostaje ją jako grupę dodatkową
       securityContext:
         fsGroup: {{ .Values.fsGroup | default 1000 }}
+{{- if .Values.image.pullSecret }}
       imagePullSecrets:
         - name: "{{ .Values.image.pullSecret }}"
+{{- end }}
       {{- with .Values.affinity.mercuryNode }}
       affinity:
         {{- toYaml . | nindent 8 }}

@@ -20,8 +20,10 @@ spec:
         io.kompose.service: ehcache-node1
     spec:
       hostname: ehcache-node1
+{{- if .Values.image.pullSecret }}
       imagePullSecrets:
         - name: "{{ .Values.image.pullSecret }}"
+{{- end }}
       containers:
         - name: ehcache-node1
           image: "{{ .Values.image.registry }}ehcache:{{ .Values.image.ehcacheTag }}"
