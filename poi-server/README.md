@@ -22,7 +22,7 @@ The image contains three predefined configurations to support a single, two and 
 ## Build image
 For building the image you should use docker command:
 
-```
+```bash
 docker build -f Dockerfile --no-cache -t ibpm/poi-server:mercury-hgdb-3.0 .
 ```
 where ``mercury-hgdb-3.0`` tag name is required by compositions (see composition definitions).
@@ -56,7 +56,7 @@ Required volumes:
 
 Sample docker compose definition file [docker-compose.yml](./docker-compose.yml):
 
-```
+```yaml
 networks:
   poi-server-network:
     driver: bridge
@@ -124,7 +124,7 @@ services:
 
 For running the compose based on the image you can use docker command:
 
-```
+```bash
 docker compose up
 ```
 
