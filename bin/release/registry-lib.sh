@@ -16,6 +16,13 @@
 # Ustawia: REG_NAMESPACE, REG_DOCKER_HOST (pusty = Docker Hub), REG_IMAGE_PREFIX (host/ albo pusty), REG_DOCKER_USER,
 # REG_DOCKER_PASSWORD, REG_PACKAGES_URL, REG_PACKAGES_USER, REG_PACKAGES_PASSWORD.
 
+# Ścieżka zrozumiała dla natywnych programów Windows (curl.exe, docker.exe) uruchamianych z powłoki Cygwin/Git Bash: ścieżka
+# /cygdrive/d/... albo /tmp/... nie jest dla nich widoczna, więc zamieniam ją na bezwzględną postać D:/... (cygpath -m -a).
+# Bez cygpath (Linux, macOS) ścieżka zostaje bez zmian. Użycie: curl -T "$(native_path "$plik")" ...
+native_path() {
+	if command -v cygpath > /dev/null 2>&1; then cygpath -m -a -- "$1"; else printf '%s' "$1"; fi
+}
+
 load_registry_env() {
 	local env_name file here key value upper
 	env_name=$(printf '%s' "$1" | tr 'a-z' 'A-Z')

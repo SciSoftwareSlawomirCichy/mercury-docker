@@ -99,7 +99,7 @@ for f in "${files[@]}"; do
 	echo "WYSYŁAM $name ($((size / 1048576)) MB) -> $url/"
 	[ "$dry" -eq 1 ] && continue
 	put_headers=$(mktemp)
-	code=$(curl -sS -o /dev/null -D "$put_headers" -w '%{http_code}' -u "$NEXUS_USER:$NEXUS_PASSWORD" -T "$f" "$url/$name")
+	code=$(curl -sS -o /dev/null -D "$(native_path "$put_headers")" -w '%{http_code}' -u "$NEXUS_USER:$NEXUS_PASSWORD" -T "$(native_path "$f")" "$url/$name")
 	stop_on_429 "$code" "$(cat "$put_headers")"
 	rm -f "$put_headers"
 	case "$code" in

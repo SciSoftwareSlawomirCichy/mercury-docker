@@ -6,6 +6,12 @@
 # Użycie: helm upgrade mercury ./mercury-three-node-cluster -n mercury-cluster -f mercury-three-node-cluster/values-klaster-testowy.yaml
 #
 # Na węźle k8s-worker4-ai katalog bazy musi istnieć (wymaga type: Directory) i zawierać katalog danych PostgreSQL (pgdata).
+# Wspólny wolumen kopii indeksu Lucene (nowy w 3.0.5.1): katalog na serwerze NFS obok pozostałych (eksport: /srv/nfs/kubedata).
+# Katalog musi istnieć przed `helm upgrade` (mkdir -p, prawa jak w sąsiednich katalogach).
+nfsVolumes:
+  mercury:
+    luceneBackup:
+      path: /srv/nfs/kubedata/three-node/mercury-lucene-backup
 image:
   pullSecret: nexus-registry
   registry: nexus.scisoftware.local:5000/scisoftware/
