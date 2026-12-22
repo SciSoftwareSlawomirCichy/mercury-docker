@@ -43,11 +43,11 @@ Go to [Docker Compose installation overview](https://docs.docker.com/compose/ins
 ## Download images from dockerhub
 
 The composition consists of the following images:
-- the [PostgreSQL](https://hub.docker.com/repository/docker/scisoftware/postgres) container.
+- the [PostgreSQL](https://hub.docker.com/r/scisoftware/postgres) container.
 ```
 docker pull scisoftware/postgres:mercury-hgdb-3.0-17
 ```
-- the [Apache ActiveMQ](https://hub.docker.com/repository/docker/scisoftware/activemq) container.
+- the [Apache ActiveMQ](https://hub.docker.com/r/scisoftware/activemq) container.
 ```
 docker pull scisoftware/activemq:mercury-hgdb-3.0-5.19.12
 ```
@@ -55,19 +55,19 @@ docker pull scisoftware/activemq:mercury-hgdb-3.0-5.19.12
 ```
 docker pull scisoftware/openldap:2.6.13-ubuntu-26.04
 ```
-- the [Iron - POI Excel Serwer](https://hub.docker.com/repository/docker/scisoftware/poi-server) container.
+- the [Iron - POI Excel Serwer](https://hub.docker.com/r/scisoftware/poi-server) container.
 ```
 docker pull scisoftware/poi-server:mercury-hgdb-3.0-4.1.0.5
 ```
-- the [Clustered Cache](https://hub.docker.com/repository/docker/scisoftware/ehcache) container.
+- the [Clustered Cache](https://hub.docker.com/r/scisoftware/ehcache) container.
 ```
 docker pull scisoftware/ehcache:mercury-hgdb-3.0-3.10.8
 ```
-- the [IBPM Mercury (HgDB)](https://hub.docker.com/repository/docker/scisoftware/mercury) container.
+- the [IBPM Mercury (HgDB)](https://hub.docker.com/r/scisoftware/mercury) container.
 ```
 docker pull scisoftware/mercury:mercury-hgdb-3.0.5.1
 ```
-- the [IBPM Mercury (HgDB) LoadBalancer](https://hub.docker.com/repository/docker/scisoftware/mercury-lb) container.
+- the [IBPM Mercury (HgDB) LoadBalancer](https://hub.docker.com/r/scisoftware/mercury-lb) container.
 ```
 docker pull scisoftware/mercury-lb:mercury-hgdb-3.0
 ```
