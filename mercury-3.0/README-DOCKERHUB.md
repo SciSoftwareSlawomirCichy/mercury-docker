@@ -13,6 +13,10 @@ The image defined in this project is a part of docker composes:
 - [mercury-two-node-cluster](https://github.com/SciSoftwareSlawomirCichy/mercury-docker/tree/main/mercury-two-node-cluster) - compose of two-nodes cluster of IBPM Mercury (HgDB).
 - [mercury-three-node-cluster](https://github.com/SciSoftwareSlawomirCichy/mercury-docker/tree/main/mercury-three-node-cluster) - compose of three-nodes cluster of IBPM Mercury (HgDB).
 
+## Trial images
+
+The images published on Docker Hub are **trial images**: they let you quickly set up a DEV environment. For a production installation (your own base image, another database, your own JDBC driver, your own passwords and settings) build your own images from the [mercury-docker](https://github.com/SciSoftwareSlawomirCichy/mercury-docker) project. The installation packages that the image is built from are not public; ask for access at `info@scisoftware.pl` (start the subject with the prefix `[HgDB 3.0]`). The steps, including a build for Oracle, MySQL and Microsoft SQL Server, are described in the section "Public images and your own image" of [mercury-3.0/README.md](https://github.com/SciSoftwareSlawomirCichy/mercury-docker/tree/main/mercury-3.0).
+
 ## Image tags
 
 The tag is `mercury-hgdb-<server version>`, e.g. `scisoftware/mercury:mercury-hgdb-3.0.5.1`.

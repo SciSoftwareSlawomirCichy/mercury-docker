@@ -13,6 +13,10 @@ The image defined in this project is a part of docker composes:
 
 The image contains three predefined Nginx configurations for a single, two and three node cluster; the one in use is selected by the ``HGDB_NODES`` environment variable. The container creates its configuration and a self-signed SSL certificate on the first start (when the volume `/opt/nginx/conf` is empty), using the variables described below. For production use your own certificate.
 
+## Trial images
+
+The images published on Docker Hub are **trial images**: they let you quickly set up a DEV environment. For a production installation (your own base image, another database, your own JDBC driver, your own passwords and settings) build your own images from the [mercury-docker](https://github.com/SciSoftwareSlawomirCichy/mercury-docker) project.
+
 ## Image tags
 
 The tag is `mercury-hgdb-3.0`, e.g. `scisoftware/mercury-lb:mercury-hgdb-3.0`.

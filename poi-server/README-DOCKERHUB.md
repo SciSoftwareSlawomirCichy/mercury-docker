@@ -23,6 +23,10 @@ The server communicates with the [Apache ActiveMQ](https://hub.docker.com/r/scis
 
 On the first start with an empty data directory the container copies the sample reports (JasperReports templates) and sample files to it.
 
+## Trial images
+
+The images published on Docker Hub are **trial images**: they let you quickly set up a DEV environment. For a production installation (your own base image, another database, your own JDBC driver, your own passwords and settings) build your own images from the [mercury-docker](https://github.com/SciSoftwareSlawomirCichy/mercury-docker) project. The installation packages that the image is built from are not public; ask for access at `info@scisoftware.pl` (start the subject with the prefix `[HgDB 3.0]`).
+
 ## Image tags
 
 The tag is `mercury-hgdb-3.0-<Iron POI Excel Server version>`, e.g. `scisoftware/poi-server:mercury-hgdb-3.0-4.1.0.5`.

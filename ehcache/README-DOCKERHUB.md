@@ -28,6 +28,10 @@ The start script of the image configures and activates the cluster itself (the T
 
 With more than one server, ``node1`` waits for the other servers and activates the cluster. A server that restarts joins the running cluster again by itself.
 
+## Trial images
+
+The images published on Docker Hub are **trial images**: they let you quickly set up a DEV environment. For a production installation (your own base image, another database, your own JDBC driver, your own passwords and settings) build your own images from the [mercury-docker](https://github.com/SciSoftwareSlawomirCichy/mercury-docker) project. The installation packages that the image is built from are not public; ask for access at `info@scisoftware.pl` (start the subject with the prefix `[HgDB 3.0]`).
+
 ## Image tags
 
 The tag is `mercury-hgdb-3.0-<Ehcache kit version>`, e.g. `scisoftware/ehcache:mercury-hgdb-3.0-3.10.8`.

@@ -21,6 +21,10 @@ The compose of IBPM Mercury (HgDB) cluster requires that the necessary databases
 
 When initializing the database, the user ``mercury`` will be created with password defined in environment variable ``HGDB_USER_PASSWORD`` (default value ``mercury01``).
 
+## Trial images
+
+The images published on Docker Hub are **trial images**: they let you quickly set up a DEV environment. For a production installation (your own base image, another database, your own JDBC driver, your own passwords and settings) build your own images from the [mercury-docker](https://github.com/SciSoftwareSlawomirCichy/mercury-docker) project.
+
 ## Image tags
 
 The tag is `mercury-hgdb-3.0-<PostgreSQL major version>`, e.g. `scisoftware/postgres:mercury-hgdb-3.0-17`.

@@ -21,6 +21,10 @@ The image contains three predefined configurations to support a single, two and 
 - 2 - two nodes of cluster: "node1" and "node2"
 - 3 - three nodes of cluster: "node1", "node2" and "node3"
 
+## Trial images
+
+The images published on Docker Hub are **trial images**: they let you quickly set up a DEV environment. For a production installation (your own base image, another database, your own JDBC driver, your own passwords and settings) build your own images from the [mercury-docker](https://github.com/SciSoftwareSlawomirCichy/mercury-docker) project.
+
 ## Image tags
 
 The tag is `mercury-hgdb-3.0-<ActiveMQ version>`, e.g. `scisoftware/activemq:mercury-hgdb-3.0-5.19.12`.
