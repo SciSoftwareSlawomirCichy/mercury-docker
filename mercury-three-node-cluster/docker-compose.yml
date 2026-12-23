@@ -111,7 +111,7 @@ services:
         condition: service_healthy
       mercury-node3:
         condition: service_healthy
-    image: ${HGDB_REGISTRY:-}ibpm/mercury-lb:mercury-hgdb-3.0
+    image: ${HGDB_REGISTRY:-}scisoftware/mercury-lb:mercury-hgdb-3.0
     ulimits:
       nofile:
         soft: 65536
@@ -163,7 +163,7 @@ services:
       timeout: 5s
       retries: 60
       start_period: 10s
-    image: ${HGDB_REGISTRY:-}ibpm/postgres:mercury-hgdb-3.0
+    image: ${HGDB_REGISTRY:-}scisoftware/postgres:mercury-hgdb-3.0-17
     ulimits:
       nofile:
         soft: 65536
@@ -191,7 +191,7 @@ services:
       timeout: 5s
       retries: 60
       start_period: 20s
-    image: ${HGDB_REGISTRY:-}ibpm/activemq:mercury-hgdb-3.0-5.19.12
+    image: ${HGDB_REGISTRY:-}scisoftware/activemq:mercury-hgdb-3.0-5.19.12
     ulimits:
       nofile:
         soft: 65536
@@ -218,7 +218,7 @@ services:
       timeout: 5s
       retries: 60
       start_period: 15s
-    image: ${HGDB_REGISTRY:-}scisoftware/openldap:ubuntu-24.04
+    image: ${HGDB_REGISTRY:-}scisoftware/openldap:2.6.13-ubuntu-26.04
     ulimits:
       nofile:
         soft: 65536
@@ -254,7 +254,7 @@ services:
       start_period: 20s
     networks:
       - mercury-network
-    image: ${HGDB_REGISTRY:-}ibpm/ehcache:mercury-hgdb-3.0-3.10.8
+    image: ${HGDB_REGISTRY:-}scisoftware/ehcache:mercury-hgdb-3.0-3.10.8
     ulimits:
       nofile:
         soft: 65536
@@ -274,7 +274,7 @@ services:
       start_period: 20s
     networks:
       - mercury-network
-    image: ${HGDB_REGISTRY:-}ibpm/ehcache:mercury-hgdb-3.0-3.10.8
+    image: ${HGDB_REGISTRY:-}scisoftware/ehcache:mercury-hgdb-3.0-3.10.8
     ulimits:
       nofile:
         soft: 65536
@@ -294,7 +294,7 @@ services:
       timeout: 5s
       retries: 60
       start_period: 20s
-    image: ${HGDB_REGISTRY:-}ibpm/poi-server:mercury-hgdb-3.0
+    image: ${HGDB_REGISTRY:-}scisoftware/poi-server:mercury-hgdb-3.0-4.1.0.5
     user: "poiserver:1000" # grupa główna = gid użytkownika mercury: odczyt plików wgranych do importu (obserwacja 180)
     ulimits:
       nofile:
@@ -324,7 +324,7 @@ services:
       timeout: 5s
       retries: 60
       start_period: 20s
-    image: ${HGDB_REGISTRY:-}ibpm/poi-server:mercury-hgdb-3.0
+    image: ${HGDB_REGISTRY:-}scisoftware/poi-server:mercury-hgdb-3.0-4.1.0.5
     user: "poiserver:1000" # grupa główna = gid użytkownika mercury: odczyt plików wgranych do importu (obserwacja 180)
     ulimits:
       nofile:
@@ -354,7 +354,7 @@ services:
       timeout: 5s
       retries: 60
       start_period: 20s
-    image: ${HGDB_REGISTRY:-}ibpm/poi-server:mercury-hgdb-3.0
+    image: ${HGDB_REGISTRY:-}scisoftware/poi-server:mercury-hgdb-3.0-4.1.0.5
     user: "poiserver:1000" # grupa główna = gid użytkownika mercury: odczyt plików wgranych do importu (obserwacja 180)
     ulimits:
       nofile:
@@ -387,7 +387,7 @@ services:
       start_period: 90s
     networks:
       - mercury-network
-    image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.90.2
+    image: ${HGDB_REGISTRY:-}scisoftware/mercury:mercury-hgdb-3.0.5.1
     ulimits:
       nofile:
         soft: 65536
@@ -446,7 +446,7 @@ services:
       start_period: 90s
     networks:
       - mercury-network
-    image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.90.2
+    image: ${HGDB_REGISTRY:-}scisoftware/mercury:mercury-hgdb-3.0.5.1
     ulimits:
       nofile:
         soft: 65536
@@ -508,7 +508,7 @@ services:
       start_period: 90s
     networks:
       - mercury-network
-    image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-3.0.4.90.2
+    image: ${HGDB_REGISTRY:-}scisoftware/mercury:mercury-hgdb-3.0.5.1
     ulimits:
       nofile:
         soft: 65536

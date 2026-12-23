@@ -1,5 +1,5 @@
 #!/bin/bash
-# Uruchamia przykładowy OpenLDAP do testów deweloperskich. Obraz scisoftware/openldap:ubuntu-24.04 (Ubuntu, pakiet slapd
+# Uruchamia przykładowy OpenLDAP do testów deweloperskich. Obraz scisoftware/openldap:2.6.13-ubuntu-26.04 (Ubuntu, pakiet slapd
 # z dystrybucji) pochodzi z repozytorium docker-openldap; tu nie jest budowany.
 #
 # Użycie:
@@ -10,8 +10,8 @@
 #
 # Parametry można nadpisać zmiennymi środowiskowymi (wartości domyślne jak w obrazie i w docker-openldap):
 #   LDAP_ORG_DC, LDAP_OLC_SUFFIX, LDAP_ROOT_CN, LDAP_ROOT_PASSWD, LDAP_TECHNICAL_USER_PASSWD,
-#   LDAP_PORT (389), LDAPS_PORT (636), LDAP_CONTAINER (openldap), LDAP_IMAGE (scisoftware/openldap:ubuntu-24.04),
-#   LDAP_IMAGE_SOURCE (skąd pobrać obraz, np. nexus.scisoftware.local:5001/scisoftware/openldap:ubuntu-24.04 przez proxy
+#   LDAP_PORT (389), LDAPS_PORT (636), LDAP_CONTAINER (openldap), LDAP_IMAGE (scisoftware/openldap:2.6.13-ubuntu-26.04),
+#   LDAP_IMAGE_SOURCE (skąd pobrać obraz, np. nexus.scisoftware.local:5001/scisoftware/openldap:2.6.13-ubuntu-26.04 przez proxy
 #   Docker Hub w Nexusie; pobrany obraz dostaje tag LDAP_IMAGE)
 
 set -o pipefail
@@ -27,7 +27,7 @@ LDAP_TECHNICAL_USER_PASSWD="${LDAP_TECHNICAL_USER_PASSWD:-secret}"
 LDAP_PORT="${LDAP_PORT:-389}"
 LDAPS_PORT="${LDAPS_PORT:-636}"
 CONTAINER="${LDAP_CONTAINER:-openldap}"
-IMAGE="${LDAP_IMAGE:-scisoftware/openldap:ubuntu-24.04}"
+IMAGE="${LDAP_IMAGE:-scisoftware/openldap:2.6.13-ubuntu-26.04}"
 IMAGE_SOURCE="${LDAP_IMAGE_SOURCE:-$IMAGE}"
 # osobne nazwy wolumenów niż dawne ${CONTAINER}_database i ${CONTAINER}_config (inny układ katalogów w obrazie CentOS)
 VOLUME_DB="${CONTAINER}_ldap"

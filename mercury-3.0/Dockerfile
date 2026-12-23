@@ -17,7 +17,7 @@ ENV LANG=pl_PL.UTF-8
 ENV HGDB_NODE node1
 ENV HOST_NAME mercury-node1
 ENV HGDB_HOME /opt/mercury-3.0
-ENV HGDB_VERSION 3.0.4.90.2.POSTGRESQL.20261214
+ENV HGDB_VERSION 3.0.5.1.POSTGRESQL.20261217
 ENV HGDB_IS_CLUSTER false 
 # Tomcat Cluster (replikacja sesji HTTP, zadanie 227): lista hostów wszystkich węzłów po przecinku (razem z tym); puste = wyłączony
 ENV TOMCAT_CLUSTER_MEMBERS="" TOMCAT_CLUSTER_PORT=4000
@@ -39,12 +39,11 @@ ENV LDAP_CONNECTION_PASSWD secret
 ENV POSTGRESQL_CONNECTION="postgres-db:5432" POSTGRESQL_USER="mercury" POSTGRESQL_PASSWD="secret"
 ENV POSTGRESQL_POOL_MAX_TOTAL=140 POSTGRESQL_POOL_COMMON_MAX_TOTAL=40 POSTGRESQL_POOL_LDAP_MAX_TOTAL=20
 ENV ACTIVEMQ_TCP_CONNECTION="activemq:61616"
-ENV SECURITY_TOKEN=3e6769457de88565bfdeb3ba3765bec2
 ENV EHCACHE_TERRACOTA_CONNECTION=ehcache-node1:9410/clustered
 
 # Źródło pakietów (Tomcat, JDK, pakiet instalacyjny): repozytorium raw w Nexusie albo hgdb.org (--build-arg PACKAGES_URL=...).
 # curl -f przerywa budowę przy błędzie HTTP (bez -f strona błędu zostałaby zapisana jako plik archiwum).
-ARG PACKAGES_URL=http://nexus.scisoftware.local:8081/repository/mercury-docker-packages
+ARG PACKAGES_URL=https://nexusrepo.scisoftware.pl/repository/mercury-docker-packages
 RUN mkdir -p $HGDB_HOME/poi-data $HGDB_HOME/upload \
  && curl -fSL $PACKAGES_URL/apache-tomcat-${TOMCAT_VERSION}.tar.gz -o $HGDB_HOME/apache-tomcat-${TOMCAT_VERSION}.tar.gz \
  && curl -fSL $PACKAGES_URL/$JAVA_PACKAGE -o $HGDB_HOME/$JAVA_PACKAGE \
@@ -59,9 +58,7 @@ RUN tar xzf $JAVA_PACKAGE \
  && unzip mercury-install-package-${HGDB_VERSION}.zip \
  && rm -f $HGDB_HOME/lib/postgresql-*.jar $HGDB_HOME/jdbcdrivers/postgresql-*.jar \
  && cp $HGDB_HOME/docker-init-config/jdbcdrivers/postgresql-42.7.14.jar $HGDB_HOME/lib/ \
- && cp $HGDB_HOME/docker-init-config/jdbcdrivers/postgresql-42.7.14.jar $HGDB_HOME/jdbcdrivers/ \
- && mkdir -p JNDI-Directory/jdbc \
- && mkdir -p JNDI-Directory/jms
+ && cp $HGDB_HOME/docker-init-config/jdbcdrivers/postgresql-42.7.14.jar $HGDB_HOME/jdbcdrivers/
 
 RUN cp -f $HGDB_HOME/docker-init-config/bin/* $HGDB_HOME/bin \ 
  && chmod 555 $HGDB_HOME/bin/* \ 

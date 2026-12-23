@@ -46,6 +46,7 @@ spec:
       storage: {{ .Values.nfsVolumes.certificateCenter.storage }}
   volumeName: mercurysinglenode-certificate-center-vol1
 ---
+{{- if ne (.Values.postgres.storage.type | default "pvc") "hostPath" }}
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -61,6 +62,7 @@ spec:
     requests:
       storage: {{ .Values.nfsVolumes.postgresDb.storage }}
   volumeName: mercurysinglenode-postgres-db-vol1
+{{- end }}
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim

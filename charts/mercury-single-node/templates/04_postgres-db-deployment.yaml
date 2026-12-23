@@ -21,14 +21,24 @@ spec:
         io.kompose.service: postgres-db
     spec:
       hostname: postgres-db
+{{- if .Values.image.pullSecret }}
       imagePullSecrets:
         - name: "{{ .Values.image.pullSecret }}"
+{{- end }}
       containers:
         - name: postgres-db
-          image: "{{ .Values.image.registry }}postgres:{{ .Values.image.mainTag }}"
-          imagePullPolicy: {{ .Values.image.mainTagPullPolicy | default "Always" }}
-          {{- if .Values.postgres.maxConnections }}
-          args: ["postgres", "-c", "max_connections={{ .Values.postgres.maxConnections }}"]
+          image: "{{ .Values.image.registry }}postgres:{{ .Values.image.postgresTag }}"
+          imagePullPolicy: {{ .Values.image.hgdbTagPullPolicy | default "IfNotPresent" }}
+          {{- if or .Values.postgres.maxConnections .Values.postgres.extraArgs }}
+          args:
+            - postgres
+            {{- if .Values.postgres.maxConnections }}
+            - -c
+            - {{ printf "max_connections=%v" .Values.postgres.maxConnections | quote }}
+            {{- end }}
+            {{- range .Values.postgres.extraArgs }}
+            - {{ . | quote }}
+            {{- end }}
           {{- end }}
           env:
             - name: HGDB_USER_PASSWORD
@@ -51,11 +61,21 @@ spec:
           volumeMounts:
             - name: mercurysinglenode-postgres-db
               mountPath: /var/lib/postgresql/data
+      {{- with .Values.postgres.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       restartPolicy: Always
       volumes:
         - name: mercurysinglenode-postgres-db
+          {{- if eq (.Values.postgres.storage.type | default "pvc") "hostPath" }}
+          hostPath:
+            path: {{ .Values.postgres.storage.hostPath | quote }}
+            type: Directory
+          {{- else }}
           persistentVolumeClaim:
             claimName: mercurysinglenode-postgres-db
+          {{- end }}
 ---
 apiVersion: v1
 kind: Service

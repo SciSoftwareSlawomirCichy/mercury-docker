@@ -18,7 +18,7 @@ ENV POI_SERVER_VERSION 4.1.0.5
 ENV LANG=C.UTF-8 LC_ALL=C.UTF-8
 
 # Źródło pakietów: repozytorium raw w Nexusie albo hgdb.org (--build-arg PACKAGES_URL=...); curl -f przerywa budowę przy błędzie HTTP.
-ARG PACKAGES_URL=http://nexus.scisoftware.local:8081/repository/mercury-docker-packages
+ARG PACKAGES_URL=https://nexusrepo.scisoftware.pl/repository/mercury-docker-packages
 RUN mkdir -p $POI_SERVER_HOME \
  && curl -fSL $PACKAGES_URL/poi-toolkit-$POI_SERVER_VERSION.zip -o $POI_SERVER_HOME/poi-toolkit-$POI_SERVER_VERSION.zip
 WORKDIR $POI_SERVER_HOME

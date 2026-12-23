@@ -1,7 +1,7 @@
 # Iron - POI Excel Serwer
 
 Iron - POI Excel Server is a server of services supporting reading files in MS Excel format (*.xlsx).
-You can read about that product on page [Iron - POI Excel Server](https://hgdb-org.translate.goog/confluence/display/IPES/Iron+-+POI+Excel+Serwer?_x_tr_sl=pl&_x_tr_tl=en&_x_tr_hl=pl&_x_tr_pto=wapp).
+You can read about that product on page [Iron - POI Excel Server](https://scisoftware.pl/docs/Products/Iron_POI_Server_Fe).
 
 ## About project
 
@@ -22,7 +22,7 @@ The image contains three predefined configurations to support a single, two and 
 ## Build image
 For building the image you should use docker command:
 
-```
+```bash
 docker build -f Dockerfile --no-cache -t ibpm/poi-server:mercury-hgdb-3.0 .
 ```
 where ``mercury-hgdb-3.0`` tag name is required by compositions (see composition definitions).
@@ -32,7 +32,7 @@ Launching the container is possible only within the compose together with:
 - the [PostgreSQL](../postgresql/README.md) container.
 - the [Apache ActiveMQ](../activemq/README.md) container.
 
-![Iron POI Excel Server Compose](https://github.com/SciSoftwareSlawomirCichy/mercury-docker/blob/main/poi-server/doc/poi-server-compose.png?raw=true|width=840)
+![Iron POI Excel Server Compose](./doc/poi-server-compose.png?raw=true|width=840)
 
 Required environment variables in composition:
 
@@ -56,9 +56,7 @@ Required volumes:
 
 Sample docker compose definition file [docker-compose.yml](./docker-compose.yml):
 
-```
-version: '2'
-
+```yaml
 networks:
   poi-server-network:
     driver: bridge
@@ -80,7 +78,7 @@ volumes:
 services:
 
   poi-server-node1:
-    image: ibpm/poi-server:mercury-hgdb-3.0
+    image: scisoftware/poi-server:mercury-hgdb-3.0-4.1.0.5
     networks:
       - poi-server-network
     links:
@@ -96,7 +94,7 @@ services:
       - "10090:10090"
 
   activemq:
-    image: ibpm/activemq:mercury-hgdb-3.0-5.19.12
+    image: scisoftware/activemq:mercury-hgdb-3.0-5.19.12
     networks:
       - poi-server-network
     environment:
@@ -111,7 +109,7 @@ services:
       - "18161:8161"
 
   postgres-db:
-    image: ibpm/postgres:mercury-hgdb-3.0
+    image: scisoftware/postgres:mercury-hgdb-3.0-17
     networks:
       - poi-server-network
     environment:
@@ -126,11 +124,11 @@ services:
 
 For running the compose based on the image you can use docker command:
 
-```
+```bash
 docker compose up
 ```
 
 For checking running service open in web browser address: 
 - https://localhost:10090/
 
-![Iron POI Excel Server Page](https://github.com/SciSoftwareSlawomirCichy/mercury-docker/blob/main/poi-server/doc/poi-server-page.png?raw=true|width=840)
+![Iron POI Excel Server Page](./doc/poi-server-page.png?raw=true|width=840)

@@ -21,7 +21,10 @@ PersistentVolume jest zasobem globalnym, więc nazwy mają przedrostek "mercuryt
 {{- end }}
 {{- /* wspólny wolumen kopii indeksu Lucene (jeden dla wszystkich węzłów, montowany na lucene/backup) */ -}}
 {{- $volumes = append $volumes (dict "name" "mercury-lucene-backup" "app" "mercury" "server" .Values.nfsVolumes.mercury.server "path" .Values.nfsVolumes.mercury.luceneBackup.path "storage" .Values.nfsVolumes.mercury.luceneBackup.storage) }}
+{{- /* gdy dane bazy leżą na hostPath (postgres.storage.type), PV i PVC bazy nie powstają */ -}}
+{{- $postgresOnHostPath := eq (.Values.postgres.storage.type | default "pvc") "hostPath" }}
 {{- range $v := $volumes }}
+{{- if not (and $postgresOnHostPath (eq $v.name "postgres-db")) }}
 apiVersion: v1
 kind: PersistentVolume
 metadata:
@@ -56,4 +59,5 @@ spec:
       storage: {{ $v.storage }}
   volumeName: mercurythreenode-{{ $v.name }}-vol1
 ---
+{{- end }}
 {{- end }}

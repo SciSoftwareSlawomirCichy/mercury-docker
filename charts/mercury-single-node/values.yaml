@@ -1,19 +1,24 @@
 # Image repository data - START
 image:
-  pullSecret: docker-hub
-  registry: ibpm/
+  # Obrazy w Docker Hub (scisoftware/*) są publiczne, więc domyślnie nie ma sekretu i szablony nie dodają imagePullSecrets.
+  # Dla rejestru prywatnego (np. wewnętrzny Nexus) podaj nazwę sekretu typu docker-registry z przestrzeni nazw wydania.
+  pullSecret: ""
+  # Prefiks nazw obrazów: [host[:port]/]<przestrzeń nazw>/ (Docker Hub: scisoftware/; Nexus wewnętrzny: nexus.scisoftware.local:5000/scisoftware/)
+  registry: scisoftware/
   mainTag: mercury-hgdb-3.0
   # Obrazy pomocnicze z jawną wersją oprogramowania (znacznik bez wersji bywał nieaktualny: obserwacja 231)
+  postgresTag: mercury-hgdb-3.0-17
+  poiServerTag: mercury-hgdb-3.0-4.1.0.5
   ehcacheTag: mercury-hgdb-3.0-3.10.8
   activemqTag: mercury-hgdb-3.0-5.19.12
-  # Znacznik mainTag jest ruchomy (nowe wydanie nadpisuje obraz), więc obrazy z tym znacznikiem są zawsze pobierane (bez tego
+  # Znacznik mainTag (mercury-lb) jest ruchomy (nowe wydanie nadpisuje obraz), więc obraz z tym znacznikiem jest zawsze pobierany (bez tego
   # helm upgrade zostawia na węźle starą kopię obrazu); dla stałego znacznika hgdbTag obowiązuje IfNotPresent.
   mainTagPullPolicy: Always
-  hgdbTag: mercury-hgdb-3.0.4.90.2
+  hgdbTag: mercury-hgdb-3.0.5.1
   # Stały znacznik wydania: domyślnie IfNotPresent; Always, gdy obraz o tym samym znaczniku został wysłany ponownie.
   hgdbTagPullPolicy: IfNotPresent
-  # OpenLDAP: utrzymywany obraz Ubuntu z repozytorium docker-openldap (zastępuje ibpm/openldap oparty na CentOS 8)
-  openldap: scisoftware/openldap:ubuntu-24.04
+  # OpenLDAP: utrzymywany obraz Ubuntu z repozytorium docker-openldap (zastępuje dawny obraz openldap oparty na CentOS 8)
+  openldap: scisoftware/openldap:2.6.13-ubuntu-26.04
 
 # Image repository data - END
 
@@ -21,9 +26,9 @@ image:
 # `mercury` (uid 1000, gid 1000) i uprawnienia rw-r-----, a serwer POI działa jako `poiserver` (uid 998), więc musi
 # używać grupy gid 1000. Pod POI dostaje ją jako `fsGroup` (grupa dodatkowa) i jako `runAsGroup` (grupa główna): sama grupa
 # dodatkowa nie wystarcza na NFS z `--manage-gids`, bo serwer NFS ignoruje grupy dodatkowe klienta, a grupa główna jest
-# przekazywana zawsze. Wartość musi być równa gid użytkownika `mercury` w obrazie ibpm/mercury.
+# przekazywana zawsze. Wartość musi być równa gid użytkownika `mercury` w obrazie scisoftware/mercury.
 fsGroup: 1000
-# uid użytkownika `poiserver` w obrazie ibpm/poi-server (Kubernetes wymaga `runAsUser` razem z `runAsGroup`)
+# uid użytkownika `poiserver` w obrazie scisoftware/poi-server (Kubernetes wymaga `runAsUser` razem z `runAsGroup`)
 poiServerUid: 998
 
 # Nginx (mercury-lb) - START
@@ -72,6 +77,16 @@ credentials:
 # workspace: docs/postgresql-max-connections-klaster.md).
 postgres:
   maxConnections: 200
+  # Dodatkowe argumenty serwera PostgreSQL (po `postgres`), np. ["-c", "shared_buffers=512MB"]. Zamiast `ALTER SYSTEM` na działającej
+  # bazie: dzięki temu `helm upgrade` nie zmienia ustawień bazy.
+  extraArgs: []
+  # Miejsce danych bazy: `pvc` (domyślnie, wolumen NFS z `nfsVolumes.postgresDb`) albo `hostPath` (katalog na węźle roboczym;
+  # wtedy PV i PVC dla bazy nie powstają, a `nodeSelector` powinien przypiąć pod do tego węzła).
+  storage:
+    type: pvc
+    hostPath: /var/lib/hgdb/postgres-db
+  # Przypięcie poda bazy do węzła roboczego, np. {kubernetes.io/hostname: k8s-worker4-ai}. Puste `{}`: bez przypięcia.
+  nodeSelector: {}
 
 # Zasoby pamięci kontenerów (requests i limits). Przyjęte założenie: dwa węzły robocze po 8 GB RAM (ok. 7,1 GiB do
 # przydziału); dla mniejszych węzłów trzeba zmniejszyć wartości i -Xmx w obrazie (mercury-3.0: -Xmx4098m).

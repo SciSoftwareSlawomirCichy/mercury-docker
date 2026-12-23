@@ -1,15 +1,21 @@
 # Repository Charts
 
-Adding registry docker.io with images by ``kubectl`` command:
+## Image pull secret
+
+The images on Docker Hub (`scisoftware/*`) are public. By default `image.pullSecret` is empty and the charts add no `imagePullSecrets`, so no secret has to be created.
+
+For a private registry (for example an internal Nexus set in `image.registry`) create the secret in the namespace of the release and pass its name:
 
 ```
-kubectl create secret docker-registry docker-hub\
- --docker-server=docker.io\
- --docker-username=slawas\
- --docker-password=*****\
- --docker-email=slawas@slawas.pl\
- -n default
+kubectl create secret docker-registry <secret name>\
+ --docker-server=<registry host[:port]>\
+ --docker-username=<user>\
+ --docker-password=<password>\
+ -n <namespace>
+
+helm install <release> ./<chart> --set image.pullSecret=<secret name>
 ```
+
 ## Memory configuration (chart `mercury-single-node`)
 
 The chart sets memory `requests` and `limits` for every container (`values.yaml`, section `resources`), the JVM options of the Iron POI server (`javaOptions.poiServer`) and a soft anti-affinity that keeps the Mercury node away from the worker that runs PostgreSQL and the cache server (`affinity.mercuryNode`). The defaults assume **two worker nodes with 8 GB of RAM** (about 7.1 GiB allocatable). For smaller nodes reduce the values and the heap of the Mercury image (`-Xmx4098m`).

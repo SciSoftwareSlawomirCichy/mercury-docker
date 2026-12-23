@@ -25,7 +25,7 @@ ENV EHCACHE_SERVER_HOME /opt/ehcache-clustered-$EHCACHE_VERSION-kit/server
 
 WORKDIR /opt
 # Źródło pakietów: repozytorium raw w Nexusie albo hgdb.org (--build-arg PACKAGES_URL=...); curl -f przerywa budowę przy błędzie HTTP.
-ARG PACKAGES_URL=http://nexus.scisoftware.local:8081/repository/mercury-docker-packages
+ARG PACKAGES_URL=https://nexusrepo.scisoftware.pl/repository/mercury-docker-packages
 RUN curl -fSL $PACKAGES_URL/ehcache-clustered-$EHCACHE_VERSION-kit.zip -o ehcache-clustered-$EHCACHE_VERSION-kit.zip
 RUN unzip /opt/ehcache-clustered-$EHCACHE_VERSION-kit.zip
 WORKDIR $EHCACHE_SERVER_HOME

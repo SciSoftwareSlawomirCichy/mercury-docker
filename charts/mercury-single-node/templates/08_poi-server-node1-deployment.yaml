@@ -27,14 +27,16 @@ spec:
         fsGroup: {{ .Values.fsGroup | default 1000 }}
         runAsUser: {{ .Values.poiServerUid | default 998 }}
         runAsGroup: {{ .Values.fsGroup | default 1000 }}
+{{- if .Values.image.pullSecret }}
       imagePullSecrets:
         - name: "{{ .Values.image.pullSecret }}"
+{{- end }}
       initContainers:
-        {{- include "mercury.waitFor" (dict "image" (printf "%spoi-server:%s" .Values.image.registry .Values.image.mainTag) "targets" (list "activemq:61616" "ehcache-node1:9410" "openldap:389")) | nindent 8 }}
+        {{- include "mercury.waitFor" (dict "image" (printf "%spoi-server:%s" .Values.image.registry .Values.image.poiServerTag) "targets" (list "activemq:61616" "ehcache-node1:9410" "openldap:389")) | nindent 8 }}
       containers:
         - name: poi-server-node1
-          image: "{{ .Values.image.registry }}poi-server:{{ .Values.image.mainTag }}"
-          imagePullPolicy: {{ .Values.image.mainTagPullPolicy | default "Always" }}
+          image: "{{ .Values.image.registry }}poi-server:{{ .Values.image.poiServerTag }}"
+          imagePullPolicy: {{ .Values.image.hgdbTagPullPolicy | default "IfNotPresent" }}
           env:
             - name: HGDB_NODE
               valueFrom:

@@ -20,8 +20,10 @@ spec:
       labels:
         io.kompose.service: mercury
     spec:
+{{- if .Values.image.pullSecret }}
       imagePullSecrets:
         - name: "{{ .Values.image.pullSecret }}"
+{{- end }}
       containers:
         - name: mercury
           image: "{{ .Values.image.registry }}mercury-lb:{{ .Values.image.mainTag }}"

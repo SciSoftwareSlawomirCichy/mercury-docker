@@ -21,8 +21,10 @@ spec:
         io.kompose.service: openldap
     spec:
       hostname: openldap
+{{- if .Values.image.pullSecret }}
       imagePullSecrets:
         - name: "{{ .Values.image.pullSecret }}"
+{{- end }}
       containers:
         - name: openldap
           image: "{{ .Values.image.openldap }}"

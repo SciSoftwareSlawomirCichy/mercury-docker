@@ -27,8 +27,10 @@ spec:
         io.kompose.service: ehcache-node{{ $n }}
     spec:
       hostname: ehcache-node{{ $n }}
+{{- if $.Values.image.pullSecret }}
       imagePullSecrets:
         - name: "{{ $.Values.image.pullSecret }}"
+{{- end }}
       {{- with $.Values.affinity.ehcache }}
       affinity:
         {{- toYaml . | nindent 8 }}

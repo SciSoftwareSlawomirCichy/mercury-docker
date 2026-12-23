@@ -22,7 +22,7 @@ The image contains three predefined configurations to support a single, two and 
 ## Build image
 For building the image you should use docker command:
 
-```
+```bash
 docker build -f Dockerfile -t ibpm/activemq:mercury-hgdb-3.0-5.19.12 .
 ```
 where ``mercury-hgdb-3.0`` tag name is required by compositions (see composition definitions).
@@ -52,9 +52,7 @@ Required volumes:
 
 Sample docker compose definition file [docker-compose.yml](./docker-compose.yml):
 
-```
-version: '2'
-
+```yaml
 networks:
   activemq-network:
     driver: bridge
@@ -70,9 +68,11 @@ volumes:
 services:
 
   activemq:
-    image: ibpm/activemq:mercury-hgdb-3.0-5.19.12
+    image: ${HGDB_REGISTRY:-}scisoftware/activemq:mercury-hgdb-3.0-5.19.12
     networks:
       - activemq-network
+    links:
+      - postgres-db      
     environment:
       - HGDB_NODES=1
       - POSTGRESQL_SERVER_NAME=postgres-db
@@ -85,7 +85,7 @@ services:
       - "18161:8161"
 
   postgres-db:
-    image: ibpm/postgres:mercury-hgdb-3.0
+    image: ${HGDB_REGISTRY:-}scisoftware/postgres:mercury-hgdb-3.0-17
     networks:
       - activemq-network
     environment:
@@ -100,7 +100,7 @@ services:
 
 For running the compose based on the image you can use docker command:
 
-```
+```bash
 docker compose up
 ```
 
