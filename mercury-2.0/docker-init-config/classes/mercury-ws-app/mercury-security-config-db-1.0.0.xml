@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<oAuthSecurity>
+    <configId>mercury-db:1</configId>
+    <pagesMap>
+        <item>
+            <appId>mercury-ws-app</appId>
+            <clientId>GIUPortalClient</clientId>
+            <clientSecret>sEcrEt367GBPM</clientSecret>
+            <contextPatern>/rest/**</contextPatern>
+            <scope>mrc-user,mrc-useradmin</scope>
+        </item>
+        <item>
+            <appId>mercury-ws-app</appId>
+            <clientId>GIUSoapUIClient</clientId>
+            <clientSecret>sEcrEt367GBPM</clientSecret>
+            <contextPatern>/rest/**</contextPatern>
+            <scope>mrc-user,mrc-useradmin</scope>
+        </item>
+        <item>
+            <appId>mercury-ws-app</appId>
+            <clientId>GIUSoapUIClient</clientId>
+            <clientSecret>sEcrEt367GBPM</clientSecret>
+            <contextPatern>/xml/**</contextPatern>
+            <scope>mrc-user,mrc-useradmin</scope>
+        </item>
+    </pagesMap>
+</oAuthSecurity>

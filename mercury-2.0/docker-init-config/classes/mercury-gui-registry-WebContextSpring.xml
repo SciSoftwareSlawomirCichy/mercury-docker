@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:aop="http://www.springframework.org/schema/aop"
+	xmlns:jee="http://www.springframework.org/schema/jee" xmlns:tx="http://www.springframework.org/schema/tx"
+	xmlns:context="http://www.springframework.org/schema/context"
+	xsi:schemaLocation="
+	    http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+	    http://www.springframework.org/schema/tx http://www.springframework.org/schema/tx/spring-tx.xsd
+	    http://www.springframework.org/schema/aop http://www.springframework.org/schema/aop/spring-aop.xsd
+	    http://www.springframework.org/schema/jee http://www.springframework.org/schema/jee/spring-jee.xsd
+	    http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd">
+
+	<!-- Wstrzyknięcie danych etykiety aplikacji do rejestru modułów - START  -->
+	<bean class="pro.ibpm.mercury.webapp.registry.MercuryModuleRegistry"
+		scope="singleton" lazy-init="false" init-method="writeInfo">
+		<property name="configFileName"
+			value="/opt/mercury-3.0/classes/mercury-ws-app/mercury-gui-registry-module.properties" />
+	</bean>
+	<!-- Wstrzyknięcie danych etykiety aplikacji do rejestru modułów - KONIEC -->
+
+	<!-- Przykładowa konfiguracja uwierzytelniania OAuth dla zasobów REST w aplikacji - START -->
+	<!-- Plik z konfiguracją OAuth (definicja kontekstów zabezpieczonych) -->
+	<bean id="mercurySecurityOAuthConfig" class="pro.ibpm.mercury.gui.config.MercurySecurityOAuthConfig">
+		<constructor-arg index="0" type="java.lang.String"
+			value="/opt/mercury-3.0/classes/mercury-ws-app/mercury-security-config-rgx-1.0.0.xml" />
+	</bean>
+	<!-- Parametry usługi OAuth, które zostaną "wstrzyknięte" do Spring'owych beanów  -->
+	<bean scope="singleton" lazy-init="false"
+		class="org.springframework.beans.factory.config.PropertyPlaceholderConfigurer">
+		<property name="ignoreResourceNotFound" value="false" />
+		<property name="locations">
+			<list>
+				<value>classpath:mercury-ws-app/mercury-security-OAuth.properties</value>
+			</list>
+		</property>
+	</bean>	<!-- DAO dostępu do przechowywanych w bazie danych tokenów OAuth -->
+	<bean id="oauthTokenDAO" class="pro.ibpm.mercury.oauth.dao.OAuthTokenDAO"
+		lazy-init="false">
+		<property name="dsJndiName" value="${tomcat.realm.dsJndiName}" />
+	</bean>
+	<!-- domyślna konfiguracja obsługi aplikacji -->
+	<bean id="oauthTokenControllerProperties" class="pro.ibpm.mercury.oauth.OAuthTokenControllerProperties"
+		init-method="init" lazy-init="false" scope="singleton">
+		<property name="oauthTokenDAO" ref="oauthTokenDAO" />
+		<property name="oauthFactoryName" value="guiRegistryOAuthFactory" />
+		<property name="dsJndiName" value="${tomcat.realm.dsJndiName}" />
+		<property name="connectionURL" value="${tomcat.realm.connectionURL}" />
+		<property name="userBase" value="${tomcat.realm.userBase}" />
+		<property name="userSearch" value="${tomcat.realm.userSearch}" />
+		<property name="roleBase" value="${tomcat.realm.roleBase}" />
+		<property name="roleName" value="${tomcat.realm.roleName}" />
+		<property name="roleSearch" value="${tomcat.realm.roleSearch}" />
+		<property name="clientId" value="${mercury.portal.oauth.1.clientId}" />
+		<property name="clientSecret" value="${mercury.portal.oauth.1.clientSecret}" />
+		<property name="scopes" value="${mercury.portal.oauth.1.scopes}" />
+		<property name="accessTokenExpiriesIn"
+			value="${mercury.portal.oauth.1.accessTokenExpiriesIn}" />
+		<property name="refreshTokenExpiriesIn"
+			value="${mercury.portal.oauth.1.refreshTokenExpiriesIn}" />
+		<property name="refreshTokenMaxRequests"
+			value="${mercury.portal.oauth.1.refreshTokenMaxRequests}" />
+		<property name="accessTokenURI" value="${mercury.portal.oauth.1.accessTokenURI}" />
+	</bean>
+
+	<!-- konfiguracja obsługi request'ów z SoapUI -->
+	<bean id="oauthTokenControllerProperties1" class="pro.ibpm.mercury.oauth.OAuthTokenControllerProperties"
+		init-method="init" lazy-init="false" scope="singleton">
+		<property name="oauthTokenDAO" ref="oauthTokenDAO" />
+		<property name="oauthFactoryName" value="guiRegistryOAuthFactory" />
+		<property name="dsJndiName" value="${tomcat.realm.dsJndiName}" />
+		<property name="connectionURL" value="${tomcat.realm.connectionURL}" />
+		<property name="userBase" value="${tomcat.realm.userBase}" />
+		<property name="userSearch" value="${tomcat.realm.userSearch}" />
+		<property name="roleBase" value="${tomcat.realm.roleBase}" />
+		<property name="roleName" value="${tomcat.realm.roleName}" />
+		<property name="roleSearch" value="${tomcat.realm.roleSearch}" />
+		<property name="clientId" value="${mercury.portal.oauth.2.clientId}" />
+		<property name="clientSecret" value="${mercury.portal.oauth.2.clientSecret}" />
+		<property name="scopes" value="${mercury.portal.oauth.2.scopes}" />
+		<property name="accessTokenExpiriesIn"
+			value="${mercury.portal.oauth.2.accessTokenExpiriesIn}" />
+		<property name="refreshTokenExpiriesIn"
+			value="${mercury.portal.oauth.2.refreshTokenExpiriesIn}" />
+		<property name="refreshTokenMaxRequests"
+			value="${mercury.portal.oauth.2.refreshTokenMaxRequests}" />
+		<property name="accessTokenURI" value="${mercury.portal.oauth.2.accessTokenURI}" />
+	</bean>
+	<!-- Przykładowa konfiguracja uwierzytelniania OAuth dla zasobów REST w aplikacji - KONIEC -->	
+
+</beans>
+
