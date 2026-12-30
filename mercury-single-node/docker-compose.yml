@@ -82,6 +82,9 @@ services:
       - poi-server-node1
       - ehcache-node1
       - mercury-node1
+    depends_on:
+      mercury-node1:
+        condition: service_healthy
     environment:
       - HGDB_NODES=${HGDB_NODES}
       - SERVER_NAME=${SERVER_NAME}
@@ -178,10 +181,7 @@ services:
       - LDAP_ROOT_PASSWD=${LDAP_ROOT_PASSWD}
       - LDAP_TECHNICAL_USER_CN=${LDAP_TECHNICAL_USER_CN}
       - LDAP_TECHNICAL_USER_PASSWD=${LDAP_TECHNICAL_USER_PASSWD}
-    depends_on:
-      activemq:
-        condition: service_started
-    volumes: 
+    volumes:
       - openldap:/var/lib/ldap:rw
       - slapd-d:/etc/ldap/slapd.d:rw
     ports:
