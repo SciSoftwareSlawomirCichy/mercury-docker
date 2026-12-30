@@ -14,28 +14,28 @@ ENV LANG=pl_PL.UTF-8
 # node1 - one node called "node1"
 # node2 - one node called "node2"
 # node3 - one node called "node3"
-ENV HGDB_NODE node1
-ENV HOST_NAME mercury-node1
-ENV HGDB_HOME /opt/mercury-3.0
-ENV HGDB_VERSION 3.0.5.1.POSTGRESQL.20261217
-ENV HGDB_IS_CLUSTER false 
+ENV HGDB_NODE=node1
+ENV HOST_NAME=mercury-node1
+ENV HGDB_HOME=/opt/mercury-3.0
+ENV HGDB_VERSION=3.0.5.1.POSTGRESQL.20261217
+ENV HGDB_IS_CLUSTER=false
 # Tomcat Cluster (replikacja sesji HTTP, zadanie 227): lista hostów wszystkich węzłów po przecinku (razem z tym); puste = wyłączony
 ENV TOMCAT_CLUSTER_MEMBERS="" TOMCAT_CLUSTER_PORT=4000
-ENV HGDB_ROLE MASTER
-ENV HGDB_HA_GROUP hgdbsample 
-ENV HGDB_URL_SCHEMA http
-ENV HGDB_URL_HOST mercury-node1
-ENV HGDB_URL_PORT 8080
+ENV HGDB_ROLE=MASTER
+ENV HGDB_HA_GROUP=hgdbsample
+ENV HGDB_URL_SCHEMA=http
+ENV HGDB_URL_HOST=mercury-node1
+ENV HGDB_URL_PORT=8080
 
-ENV POI_SERVER_NAME poi-server-node1
-ENV TOMCAT_HOME /opt/mercury-3.0/apache-tomcat
-ENV TOMCAT_VERSION 9.0.123
-ENV JAVA_HOME /opt/mercury-3.0/java
-ENV JAVA_VERSION 17.0.21.1+2
-ENV JAVA_PACKAGE OpenJDK17U-jdk_x64_linux_hotspot_17.0.21.1_2.tar.gz
+ENV POI_SERVER_NAME=poi-server-node1
+ENV TOMCAT_HOME=/opt/mercury-3.0/apache-tomcat
+ENV TOMCAT_VERSION=9.0.123
+ENV JAVA_HOME=/opt/mercury-3.0/java
+ENV JAVA_VERSION=17.0.21.1+2
+ENV JAVA_PACKAGE=OpenJDK17U-jdk_x64_linux_hotspot_17.0.21.1_2.tar.gz
 ENV LDAP_CONNECTION="ldap://openldap:389" LDAP_USERS_DN="ou=People,dc=scisoftware,dc=pl" LDAP_ROLES_DN="ou=Groups,dc=scisoftware,dc=pl"
-ENV LDAP_CONNECTION_NAME cn=FrontendAccount,ou=technical,dc=scisoftware,dc=pl
-ENV LDAP_CONNECTION_PASSWD secret
+ENV LDAP_CONNECTION_NAME=cn=FrontendAccount,ou=technical,dc=scisoftware,dc=pl
+ENV LDAP_CONNECTION_PASSWD=secret
 ENV POSTGRESQL_CONNECTION="postgres-db:5432" POSTGRESQL_USER="mercury" POSTGRESQL_PASSWD="secret"
 ENV POSTGRESQL_POOL_MAX_TOTAL=140 POSTGRESQL_POOL_COMMON_MAX_TOTAL=40 POSTGRESQL_POOL_LDAP_MAX_TOTAL=20
 ENV ACTIVEMQ_TCP_CONNECTION="activemq:61616"

@@ -13,14 +13,14 @@ ENV NGINX_ROOT_DIR=/opt/nginx
 # 1 - one node called "node1"
 # 2 - two nodes: "node1" and "node2"
 # 3 - three nodes: "node1", "node2" and "node3"
-ENV HGDB_NODES 1
-ENV SERVER_NAME mercury-docker
-ENV DOMAIN_NAME hgdb.io
-ENV HTTPS_PORT 1443
-ENV COUNTRY PL
-ENV STATE pomorskie
-ENV CITY Bojano
-ENV ORG_NAME Sci Software
+ENV HGDB_NODES=1
+ENV SERVER_NAME=mercury-docker
+ENV DOMAIN_NAME=hgdb.io
+ENV HTTPS_PORT=1443
+ENV COUNTRY=PL
+ENV STATE=pomorskie
+ENV CITY=Bojano
+ENV ORG_NAME="Sci Software"
 
 RUN mkdir -p $NGINX_ROOT_DIR/conf\
  && mkdir -p $NGINX_ROOT_DIR/html\

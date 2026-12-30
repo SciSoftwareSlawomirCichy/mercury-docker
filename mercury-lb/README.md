@@ -61,10 +61,10 @@ The container creates its configuration (`conf.d/mercury.conf`, certificates) **
 ## Build image
 For building the image you should use docker command:
 
+```bash
+docker build -f Dockerfile -t ibpm/mercury-lb:mercury-hgdb-3.0-<version> .
 ```
-docker build -f Dockerfile -t ibpm/mercury-lb:mercury-hgdb-3.0 .
-```
-where ``mercury-hgdb-3.0`` tag name is required by compositions (see composes definitions).
+where ``mercury-hgdb-3.0-<version>`` tag name is required by compositions (see composes definitions).
 
 ## Run compose
 Launching the container is possible only within the compose together with:

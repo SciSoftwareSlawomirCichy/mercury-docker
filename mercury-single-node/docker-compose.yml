@@ -62,9 +62,6 @@ volumes:
 services:
   mercury:
     restart: unless-stopped
-    depends_on:
-      mercury-node1:
-        condition: service_healthy
     image: ${HGDB_REGISTRY:-}scisoftware/mercury-lb:mercury-hgdb-3.0
     ulimits:
       nofile:
@@ -89,7 +86,7 @@ services:
       - HGDB_NODES=${HGDB_NODES}
       - SERVER_NAME=${SERVER_NAME}
       - DOMAIN_NAME=${DOMAIN_NAME}
-      - HTTPS_PORT=${HGDB_URL_PORT}
+      - HTTPS_PORT=${HGDB_URL_PORT:-1443}
       - NGINX_CLIENT_MAX_BODY_SIZE=${NGINX_CLIENT_MAX_BODY_SIZE:-10m}
       - COUNTRY=${COUNTRY}
       - STATE=${STATE}
@@ -101,8 +98,8 @@ services:
       - nginx-html:/opt/nginx/html:rw
       - certificate_center:/opt/certificate_center:rw
     ports:
-      - "1080:80"
-      - "${HGDB_URL_PORT}:443"
+      - "${HGDB_PORT_PREFIX:-1}0080:80"
+      - "${HGDB_URL_PORT:-1443}:443"
       
   postgres-db:
     restart: unless-stopped
@@ -129,7 +126,7 @@ services:
     volumes: 
       - postgres-db:/var/lib/postgresql/data:rw
     ports:
-      - "15432:5432"
+      - "${HGDB_PORT_PREFIX:-1}5432:5432"
       
   activemq:
     restart: unless-stopped
@@ -156,7 +153,7 @@ services:
       postgres-db:
         condition: service_healthy
     ports:
-      - "18161:8161"
+      - "${HGDB_PORT_PREFIX:-1}8161:8161"
 
   openldap:
     restart: unless-stopped
@@ -188,8 +185,8 @@ services:
       - openldap:/var/lib/ldap:rw
       - slapd-d:/etc/ldap/slapd.d:rw
     ports:
-      - "389:389"
-      - "636:636"
+      - "${HGDB_PORT_PREFIX:-1}0389:389"
+      - "${HGDB_PORT_PREFIX:-1}0636:636"
 
   ehcache-node1:
     restart: unless-stopped
@@ -230,22 +227,21 @@ services:
     environment:
       - HGDB_NODE=${HGDB_NODE}
     depends_on:
-      openldap:
-        condition: service_started
       ehcache-node1:
-        condition: service_started
+        condition: service_healthy
       activemq:
         condition: service_healthy
     volumes: 
       - poi-server:/opt/poi-server/data:rw
     ports:
-      - "10090:10090"
+      - "${HGDB_PORT_PREFIX:-1}0090:10090"
+      - "${HGDB_PORT_PREFIX:-1}0091:10091"
     
   mercury-node1:
     restart: unless-stopped
-    stop_grace_period: 120s
+    stop_grace_period: 60s
     healthcheck:
-      test: ["CMD-SHELL", "curl -s -f -o /dev/null --max-time 5 http://127.0.0.1:8080/mercury-ws-app/rest/openapi.json"]
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080'"]
       interval: 10s
       timeout: 10s
       retries: 60
@@ -292,6 +288,6 @@ services:
       - mercury-upload:/opt/mercury-3.0/upload:rw
       - mercury-lucene:/opt/mercury-3.0/lucene:rw
     ports:
-      - "8080:8080"
+      - "${HGDB_PORT_PREFIX:-1}0081:8080"
     
     

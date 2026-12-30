@@ -44,7 +44,7 @@ The container creates its configuration (`conf.d/mercury.conf`, certificates) **
 For building the image you should use docker command:
 
 ```bash
-docker build -f Dockerfile -t scisoftware/mercury-lb:mercury-hgdb-3.0 .
+docker build -f Dockerfile -t scisoftware/mercury-lb:mercury-hgdb-3.0-<version> .
 ```
 
 ## Run compose
