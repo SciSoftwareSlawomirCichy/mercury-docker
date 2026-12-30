@@ -1,5 +1,3 @@
-version: '2'
-
 networks:
   mercury-network:
     driver: bridge
@@ -10,77 +8,78 @@ volumes:
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury/nginx/conf
+      device: /d/mercury${HGDB_SOAP_VERSION:-}/nginx/conf
   nginx-html:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury/nginx/html
+      device: /d/mercury${HGDB_SOAP_VERSION:-}/nginx/html
   certificate_center:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury/certificate_center
+      device: /d/mercury${HGDB_SOAP_VERSION:-}/certificate_center
   postgres-db:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury/postgres-db
+      device: /d/mercury${HGDB_SOAP_VERSION:-}/postgres-db
   openldap:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury/openldap
+      device: /d/mercury${HGDB_SOAP_VERSION:-}/openldap
   slapd-d:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury/slapd.d            
+      device: /d/mercury${HGDB_SOAP_VERSION:-}/slapd.d            
   poi-server-1:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury/poi-server-1            
+      device: /d/mercury${HGDB_SOAP_VERSION:-}/poi-server-1            
   poi-server-2:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury/poi-server-2          
+      device: /d/mercury${HGDB_SOAP_VERSION:-}/poi-server-2          
   mercury-upload-1:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury/mercury-upload-1            
+      device: /d/mercury${HGDB_SOAP_VERSION:-}/mercury-upload-1            
   mercury-lucene-1:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury/mercury-lucene-1 
+      device: /d/mercury${HGDB_SOAP_VERSION:-}/mercury-lucene-1 
   mercury-upload-2:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury/mercury-upload-2            
+      device: /d/mercury${HGDB_SOAP_VERSION:-}/mercury-upload-2            
   mercury-lucene-2:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury/mercury-lucene-2 
+      device: /d/mercury${HGDB_SOAP_VERSION:-}/mercury-lucene-2 
 
 services:
   mercury:
-    image: ibpm/mercury-lb:mercury-hgdb-3.0
+    restart: unless-stopped
+    image: ${HGDB_REGISTRY:-}ibpm/mercury-lb:mercury-hgdb-3.0-${HGDB_LB_VERSION:-centos8}
     networks:
       - mercury-network
     build:
@@ -99,6 +98,11 @@ services:
       - ehcache-node2
       - mercury-node1
       - mercury-node2
+    depends_on:
+      mercury-node1:
+        condition: service_healthy
+      mercury-node2:
+        condition: service_healthy
     environment:
       - HGDB_NODES=${HGDB_NODES}
       - SERVER_NAME=${SERVER_NAME}
@@ -114,11 +118,22 @@ services:
       - nginx-html:/opt/nginx/html:rw
       - certificate_center:/opt/certificate_center:rw
     ports:
-      - "1080:80"
-      - "${HGDB_URL_PORT}:443"
+      - "${HGDB_PORT_PREFIX:-1}0080:80"
+      - "${HGDB_URL_PORT:-1443}:443"
       
   postgres-db:
-    image: ibpm/postgres:mercury-hgdb-3.0
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres" ]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 10s
+    image: ${HGDB_REGISTRY:-}ibpm/postgres:mercury-hgdb-3.0-${HGDB_POSTGRES_VERSION:-15.2}
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
     networks:
       - mercury-network
     environment:
@@ -128,10 +143,21 @@ services:
     volumes: 
       - postgres-db:/var/lib/postgresql/data:rw
     ports:
-      - "15432:5432"
+      - "${HGDB_PORT_PREFIX:-1}5432:5432"
       
   activemq:
-    image: ibpm/activemq:mercury-hgdb-3.0
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/61616"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 20s
+    image: ${HGDB_REGISTRY:-}ibpm/activemq:mercury-hgdb-3.0-${HGDB_ACTIVEMQ_VERSION:-5.16.5}
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
     networks:
       - mercury-network
     environment:
@@ -141,12 +167,24 @@ services:
       - MQ_ADMIN_PASSWORD=${MQ_ADMIN_PASSWORD}
       - MQ_USER_PASSWORD=${MQ_USER_PASSWORD}
     depends_on:
-      - postgres-db
+      postgres-db:
+        condition: service_healthy
     ports:
-      - "18161:8161"
+      - "${HGDB_PORT_PREFIX:-1}8161:8161"
 
   openldap:
-    image: ibpm/openldap:mercury-hgdb-3.0
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/389" ]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 15s
+    image: ${HGDB_REGISTRY:-}ibpm/openldap:mercury-hgdb-3.0-${HGDB_OPENLDAP_VERSION:-2.6.3}
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
     networks:
       - mercury-network
     environment:
@@ -163,59 +201,104 @@ services:
       - openldap:/var/lib/openldap:rw
       - slapd-d:/etc/openldap/slapd.d:rw
     ports:
-      - "389:389"
-      - "636:636"
+      - "${HGDB_PORT_PREFIX:-1}0389:389"
+      - "${HGDB_PORT_PREFIX:-1}0636:636"
 
   ehcache-node1:
+    restart: unless-stopped
+    hostname: ehcache-node1
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9410"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 20s
+    image: ${HGDB_REGISTRY:-}ibpm/ehcache:mercury-hgdb-3.0-${HGDB_EHCACHE_VERSION:-3.6.1}
     networks:
       - mercury-network
-    image: ibpm/ehcache:mercury-hgdb-3.0
     environment:
       - HGDB_NODES=${HGDB_NODES}
       - HGDB_NODE=${HGDB_NODE_1}
 
   ehcache-node2:
+    restart: unless-stopped
+    hostname: ehcache-node2
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9410"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 20s
+    image: ${HGDB_REGISTRY:-}ibpm/ehcache:mercury-hgdb-3.0-${HGDB_EHCACHE_VERSION:-3.6.1}
     networks:
       - mercury-network
-    image: ibpm/ehcache:mercury-hgdb-3.0
     environment:
       - HGDB_NODES=${HGDB_NODES}
       - HGDB_NODE=${HGDB_NODE_2}
     depends_on:
-      - ehcache-node1
+      ehcache-node1:
+        condition: service_started
       
   poi-server-node1:
-    image: ibpm/poi-server:mercury-hgdb-3.0
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/10090" ]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 20s
+    image: ${HGDB_REGISTRY:-}ibpm/poi-server:mercury-hgdb-3.0-${HGDB_POI_SERVER_VERSION:-4.0.5.20220922}
     networks:
       - mercury-network
     environment:
       - HGDB_NODE=${HGDB_NODE_1}
     depends_on:
-      - openldap
-      - ehcache-node1
+      ehcache-node1:
+        condition: service_healthy
+      activemq:
+        condition: service_healthy
     volumes: 
       - poi-server-1:/opt/poi-server/data:rw
     ports:
-      - "10090:10090"
+      - "${HGDB_PORT_PREFIX:-1}0090:10090"
+      - "${HGDB_PORT_PREFIX:-1}0091:10091"
 
   poi-server-node2:
-    image: ibpm/poi-server:mercury-hgdb-3.0
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/10090" ]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 20s
+    image: ${HGDB_REGISTRY:-}ibpm/poi-server:mercury-hgdb-3.0-${HGDB_POI_SERVER_VERSION:-4.0.5.20220922}
     networks:
       - mercury-network
     environment:
       - HGDB_NODE=${HGDB_NODE_2}
     depends_on:
-      - openldap
-      - ehcache-node2
+      ehcache-node1:
+        condition: service_healthy
+      activemq:
+        condition: service_healthy
     volumes: 
       - poi-server-2:/opt/poi-server/data:rw
     ports:
-      - "10091:10090"
+      - "${HGDB_PORT_PREFIX:-1}0092:10090"
+      - "${HGDB_PORT_PREFIX:-1}0093:10091"
     
   mercury-node1:
+    restart: unless-stopped
+    stop_grace_period: 60s
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080'"]
+      interval: 10s
+      timeout: 10s
+      retries: 60
+      start_period: 90s
+    image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-${HGDB_SOAP_VERSION:-3.0}.${HGDB_MERCURY_VERSION:-3.2.11}
     networks:
       - mercury-network
-    image: ibpm/mercury:mercury-hgdb-3.0.3.2.11
     environment:
       - HGDB_NODE=${HGDB_NODE_1}
       - HOST_NAME=mercury-node1
@@ -238,18 +321,31 @@ services:
       - SECURITY_TOKEN=${SECURITY_TOKEN}
       - EHCACHE_TERRACOTA_CONNECTION=ehcache-node1:9410/clustered,ehcache-node2:9410/clustered
     depends_on:
-      - poi-server-node1
-    volumes: 
+      poi-server-node1:
+        condition: service_healthy
+      openldap:
+        condition: service_healthy
+      ehcache-node1:
+        condition: service_healthy
+    volumes:
       - poi-server-1:/opt/mercury-3.0/poi-data:rw
       - mercury-upload-1:/opt/mercury-3.0/upload:rw
       - mercury-lucene-1:/opt/mercury-3.0/lucene:rw
     ports:
-      - "8080:8080"
+      - "${HGDB_PORT_PREFIX:-1}0081:8080"
     
   mercury-node2:
+    restart: unless-stopped
+    stop_grace_period: 60s
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080'"]
+      interval: 10s
+      timeout: 10s
+      retries: 60
+      start_period: 90s
+    image: ${HGDB_REGISTRY:-}ibpm/mercury:mercury-hgdb-${HGDB_SOAP_VERSION:-3.0}.${HGDB_MERCURY_VERSION:-3.2.11}
     networks:
       - mercury-network
-    image: ibpm/mercury:mercury-hgdb-3.0.3.2.11
     environment:
       - HGDB_NODE=${HGDB_NODE_2}
       - HOST_NAME=mercury-node2
@@ -272,10 +368,18 @@ services:
       - SECURITY_TOKEN=${SECURITY_TOKEN}
       - EHCACHE_TERRACOTA_CONNECTION=ehcache-node1:9410/clustered,ehcache-node2:9410/clustered
     depends_on:
-      - poi-server-node2
+      # MASTER (node1) musi być gotowy (aplikacja odpowiada), zanim wystartują SLAVE: MASTER zapisuje w bazie pierwszy klucz licencji
+      mercury-node1:
+        condition: service_healthy
+      poi-server-node2:
+        condition: service_healthy
+      openldap:
+        condition: service_healthy
+      ehcache-node1:
+        condition: service_healthy
     volumes: 
       - poi-server-2:/opt/mercury-3.0/poi-data:rw
       - mercury-upload-2:/opt/mercury-3.0/upload:rw
       - mercury-lucene-2:/opt/mercury-3.0/lucene:rw
     ports:
-      - "8081:8080"
+      - "${HGDB_PORT_PREFIX:-1}0082:8080"
