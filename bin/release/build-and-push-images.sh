@@ -53,6 +53,9 @@ done
 # źródło pakietów przy budowie
 load_registry_env "$env_build" ${credentials:+"$credentials"} || exit 2
 packages_url="$REG_PACKAGES_URL"
+# logowanie do repozytorium pakietów (ARG NEXUS_USER i NEXUS_PASS w Dockerfile); wartości trafiają do budowy ze zmiennych środowiska,
+# więc nie są wypisywane w poleceniu
+export NEXUS_USER="$REG_PACKAGES_USER" NEXUS_PASS="$REG_PACKAGES_PASSWORD"
 # rejestr docelowy
 load_registry_env "$env_push" ${credentials:+"$credentials"} || exit 2
 namespace="$REG_NAMESPACE"
@@ -65,13 +68,13 @@ run() {
 	[ "$dry" -eq 1 ] || "$@"
 }
 
-full=$(sed -n 's/^ENV HGDB_VERSION \([^ \r]*\).*/\1/p' "$root/mercury-3.0/Dockerfile")
+full=$(sed -n 's/^ENV HGDB_VERSION[ =]\([^ \r]*\).*/\1/p' "$root/mercury-3.0/Dockerfile")
 server_version=${full%%.[A-Z]*}
 [ -n "$server_version" ] || { echo "BŁĄD: nie znalazłem HGDB_VERSION w mercury-3.0/Dockerfile"; exit 1; }
 
-# wersja produktu z Dockerfile obrazu pomocniczego: ENV <nazwa> <wersja> albo ARG <nazwa>=<wersja>
+# wersja produktu z Dockerfile obrazu pomocniczego: ENV <nazwa>=<wersja> (lub starsze ENV <nazwa> <wersja>) albo ARG <nazwa>=<wersja>
 dockerfile_value() {
-	sed -n -e "s/^ENV $2 \([^ \r#]*\).*/\1/p" -e "s/^ARG $2=\([^ \r#]*\).*/\1/p" "$root/$1/Dockerfile" | head -1
+	sed -n -e "s/^ENV $2[ =]\([^ \r#]*\).*/\1/p" -e "s/^ARG $2=\([^ \r#]*\).*/\1/p" "$root/$1/Dockerfile" | head -1
 }
 pg_version=$(dockerfile_value postgresql POSTGRES_VERSION)
 activemq_version=$(dockerfile_value activemq ACTIVEMQ_VERSION)
@@ -154,6 +157,7 @@ fi
 build_args=()
 # źródło pakietów (Tomcat, JDK, pakiet instalacyjny itd.): repozytorium raw środowiska --build-from; bez wartości obowiązuje ARG z Dockerfile
 [ -n "$packages_url" ] && build_args+=(--build-arg "PACKAGES_URL=$packages_url")
+[ -n "${NEXUS_USER:-}" ] && build_args+=(--build-arg NEXUS_USER --build-arg NEXUS_PASS)
 
 failed=0
 for entry in "${images[@]}"; do
