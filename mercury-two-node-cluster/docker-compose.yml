@@ -9,79 +9,79 @@ volumes:
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury/nginx/conf
+      device: ${VOLUME_ROOT:-/d}/mercury/nginx/conf
   nginx-html:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury/nginx/html
+      device: ${VOLUME_ROOT:-/d}/mercury/nginx/html
   certificate_center:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury/certificate_center
+      device: ${VOLUME_ROOT:-/d}/mercury/certificate_center
   postgres-db:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury/postgres-db
+      device: ${VOLUME_ROOT:-/d}/mercury/postgres-db
   openldap:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury/openldap
+      device: ${VOLUME_ROOT:-/d}/mercury/openldap
   slapd-d:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury/slapd.d            
+      device: ${VOLUME_ROOT:-/d}/mercury/slapd.d            
   poi-server-1:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury/poi-server-1            
+      device: ${VOLUME_ROOT:-/d}/mercury/poi-server-1            
   poi-server-2:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury/poi-server-2          
+      device: ${VOLUME_ROOT:-/d}/mercury/poi-server-2          
   mercury-upload-1:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury/mercury-upload-1            
+      device: ${VOLUME_ROOT:-/d}/mercury/mercury-upload-1            
   mercury-lucene-1:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury/mercury-lucene-1 
+      device: ${VOLUME_ROOT:-/d}/mercury/mercury-lucene-1 
   mercury-upload-2:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury/mercury-upload-2            
+      device: ${VOLUME_ROOT:-/d}/mercury/mercury-upload-2            
   mercury-lucene-2:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury/mercury-lucene-2 
+      device: ${VOLUME_ROOT:-/d}/mercury/mercury-lucene-2 
   mercury-lucene-backup:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury/mercury-lucene-backup
+      device: ${VOLUME_ROOT:-/d}/mercury/mercury-lucene-backup
 
 services:
   mercury:
