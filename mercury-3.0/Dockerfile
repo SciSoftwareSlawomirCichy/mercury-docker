@@ -44,10 +44,13 @@ ENV EHCACHE_TERRACOTA_CONNECTION=ehcache-node1:9410/clustered
 # Źródło pakietów (Tomcat, JDK, pakiet instalacyjny): repozytorium raw w Nexusie albo hgdb.org (--build-arg PACKAGES_URL=...).
 # curl -f przerywa budowę przy błędzie HTTP (bez -f strona błędu zostałaby zapisana jako plik archiwum).
 ARG PACKAGES_URL=https://nexusrepo.scisoftware.pl/repository/mercury-docker-packages
+ARG NEXUS_USER
+ARG NEXUS_PASS
+
 RUN mkdir -p $HGDB_HOME/poi-data $HGDB_HOME/upload \
- && curl -fSL $PACKAGES_URL/apache-tomcat-${TOMCAT_VERSION}.tar.gz -o $HGDB_HOME/apache-tomcat-${TOMCAT_VERSION}.tar.gz \
- && curl -fSL $PACKAGES_URL/$JAVA_PACKAGE -o $HGDB_HOME/$JAVA_PACKAGE \
- && curl -fSL $PACKAGES_URL/mercury-install-package-${HGDB_VERSION}.zip -o $HGDB_HOME/mercury-install-package-${HGDB_VERSION}.zip
+ && curl -fSL -u "${NEXUS_USER}:${NEXUS_PASS}" $PACKAGES_URL/apache-tomcat-${TOMCAT_VERSION}.tar.gz -o $HGDB_HOME/apache-tomcat-${TOMCAT_VERSION}.tar.gz \
+ && curl -fSL -u "${NEXUS_USER}:${NEXUS_PASS}" $PACKAGES_URL/$JAVA_PACKAGE -o $HGDB_HOME/$JAVA_PACKAGE \
+ && curl -fSL -u "${NEXUS_USER}:${NEXUS_PASS}" $PACKAGES_URL/mercury-install-package-${HGDB_VERSION}.zip -o $HGDB_HOME/mercury-install-package-${HGDB_VERSION}.zip
 ADD docker-init-config $HGDB_HOME/docker-init-config
 
 WORKDIR $HGDB_HOME

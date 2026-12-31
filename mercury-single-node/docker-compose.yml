@@ -235,8 +235,10 @@ services:
       - poi-server:/opt/poi-server/data:rw
     ports:
       - "${HGDB_PORT_PREFIX:-1}0090:10090"
-      - "${HGDB_PORT_PREFIX:-1}0091:10091"
-    
+      - "${HGDB_PORT_PREFIX:-1}0091:10099"
+      - "${HGDB_PORT_PREFIX:-1}0092:10100"
+      - "${HGDB_PORT_PREFIX:-1}0093:10101"
+
   mercury-node1:
     restart: unless-stopped
     stop_grace_period: 60s

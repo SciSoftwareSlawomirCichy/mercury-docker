@@ -5,7 +5,7 @@ You can read about that product on page [Iron - POI Excel Server](https://scisof
 
 ## About project
 
-The image contains Iron - POI Excel Server **4.1.0.5**. It is built on the official Eclipse Temurin 8 JDK image on Red Hat UBI 9 minimal: [eclipse-temurin](https://hub.docker.com/_/eclipse-temurin) (`eclipse-temurin:8-jdk-ubi9-minimal`, with the DejaVu Sans font for report generation). The base image can be replaced with `--build-arg BASE_IMAGE=...`. The image is published for the `linux/amd64` platform.
+The image contains Iron - POI Excel Server **4.1.0.11**. It is built on the official Eclipse Temurin 17 JDK image on Red Hat UBI 9 minimal: [eclipse-temurin](https://hub.docker.com/_/eclipse-temurin) (`eclipse-temurin:17-jdk-ubi9-minimal`, with the DejaVu Sans font for report generation). The base image can be replaced with `--build-arg BASE_IMAGE=...`. The image is published for the `linux/amd64` platform.
 
 The image defined in this project is a part of docker composes:
 - [mercury-single-node](https://github.com/SciSoftwareSlawomirCichy/mercury-docker/tree/main/mercury-single-node) - compose of single node cluster of IBPM Mercury (HgDB).
@@ -29,7 +29,7 @@ The images published on Docker Hub are **trial images**: they let you quickly se
 
 ## Image tags
 
-The tag is `mercury-hgdb-3.0-<Iron POI Excel Server version>`, e.g. `scisoftware/poi-server:mercury-hgdb-3.0-4.1.0.5`.
+The tag is `mercury-hgdb-3.0-<Iron POI Excel Server version>`, e.g. `scisoftware/poi-server:mercury-hgdb-3.0-4.1.0.11`.
 
 ## Ports and user
 
@@ -90,7 +90,7 @@ volumes:
 services:
 
   poi-server-node1:
-    image: scisoftware/poi-server:mercury-hgdb-3.0-4.1.0.5
+    image: scisoftware/poi-server:mercury-hgdb-3.0-4.1.0.11
     networks:
       - poi-server-network
     links:

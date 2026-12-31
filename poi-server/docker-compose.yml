@@ -8,57 +8,95 @@ volumes:
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury/postgres-db
+      device: ${VOLUME_ROOT:-/d/mercury}/postgres-db
   poi-server:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury/poi-server       
+      device: ${VOLUME_ROOT:-/d/mercury}/poi-server
  
 services:
 
   poi-server-node1:
-    image: scisoftware/poi-server:mercury-hgdb-3.0-4.1.0.5
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/10090"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 20s
+    image: ${HGDB_REGISTRY:-}scisoftware/poi-server:mercury-hgdb-3.0-${HGDB_POI_SERVER_VERSION:-4.1.0.11}
+    user: "poiserver:1000" # grupa główna = gid użytkownika mercury: odczyt plików wgranych do importu (obserwacja 180)
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
     networks:
       - poi-server-network
     links:
       - postgres-db
       - activemq
     environment:
-      - HGDB_NODE=node1
+      - HGDB_NODE=${HGDB_NODE}
+      - POI_STOP_PASSWORD=${POI_STOP_PASSWORD}
+      - POI_HOST_NAME=${POI_HOST_NAME:-localhost}
+      - POI_SERVER_VERSION=${HGDB_POI_SERVER_VERSION:-4.1.0.11}
     depends_on:
-      - activemq
+      activemq:
+        condition: service_healthy
     volumes: 
       - poi-server:/opt/poi-server/data:rw
     ports:
-      - "10090:10090"
+      - "${HGDB_PORT_PREFIX:-1}0090:10090"
+      - "${HGDB_PORT_PREFIX:-1}0091:10099"
+      - "${HGDB_PORT_PREFIX:-1}0092:10100"
+      - "${HGDB_PORT_PREFIX:-1}0093:10101"
 
   activemq:
-    image: scisoftware/activemq:mercury-hgdb-3.0-5.19.12
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/61616"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 20s
+    image: ${HGDB_REGISTRY:-}scisoftware/activemq:mercury-hgdb-3.0-${HGDB_ACTIVEMQ_VERSION:-5.19.12}
     networks:
       - poi-server-network
     environment:
-      - HGDB_NODES=1
+      - HGDB_NODES=${HGDB_NODES}
       - POSTGRESQL_SERVER_NAME=postgres-db
-      - HGDB_USER_PASSWORD=mercury01
-      - MQ_ADMIN_PASSWORD=admin01
-      - MQ_USER_PASSWORD=user01
+      - HGDB_USER_PASSWORD=${HGDB_USER_PASSWORD}
+      - MQ_ADMIN_PASSWORD=${MQ_ADMIN_PASSWORD}
+      - MQ_USER_PASSWORD=${MQ_USER_PASSWORD}
     depends_on:
-      - postgres-db
+      postgres-db:
+        condition: service_healthy
     ports:
-      - "18161:8161"
+      - "${HGDB_PORT_PREFIX:-1}8161:8161"
 
   postgres-db:
-    image: scisoftware/postgres:mercury-hgdb-3.0-17
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 10s
+    image: ${HGDB_REGISTRY:-}scisoftware/postgres:mercury-hgdb-3.0-${HGDB_POSTGRES_VERSION:-17}
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
     networks:
       - poi-server-network
     environment:
-      - POSTGRES_PASSWORD=secret
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
       - PGDATA=/var/lib/postgresql/data/pgdata
-      - HGDB_USER_PASSWORD=mercury01
+      - HGDB_USER_PASSWORD=${HGDB_USER_PASSWORD}
     volumes: 
       - postgres-db:/var/lib/postgresql/data:rw
     ports:
-      - "15432:5432"
+      - "${HGDB_PORT_PREFIX:-1}5432:5432"
 

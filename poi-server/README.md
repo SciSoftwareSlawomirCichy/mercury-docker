@@ -5,7 +5,7 @@ You can read about that product on page [Iron - POI Excel Server](https://scisof
 
 ## About project
 
-The image definition basing on the official Eclipse Temurin 8 JDK image (Alpine) available on DockerHub: [eclipse-temurin](https://hub.docker.com/_/eclipse-temurin). The base image can be replaced with `--build-arg BASE_IMAGE=...`.
+The image definition basing on the official Eclipse Temurin 17 JDK image (Red Hat UBI 9 minimal) available on DockerHub: [eclipse-temurin](https://hub.docker.com/_/eclipse-temurin). The base image can be replaced with `--build-arg BASE_IMAGE=...`.
 
 The image defined in this project is a part of docker composes:
 - [mercury-single-node](../mercury-single-node) - compose of single node cluster of IBPM Mercury (HgDB).
@@ -23,7 +23,12 @@ The image contains three predefined configurations to support a single, two and 
 For building the image you should use docker command:
 
 ```bash
-docker build -f Dockerfile --no-cache -t ibpm/poi-server:mercury-hgdb-3.0 .
+export HGDB_REGISTRY=nexus.scisoftware.local:5000/
+export HGDB_POI_SERVER_VERSION=4.1.0.11
+docker build -f Dockerfile\
+ --build-arg POI_SERVER_VERSION=${HGDB_POI_SERVER_VERSION}\
+ --no-cache\
+ -t ${HGDB_REGISTRY}scisoftware/poi-server:mercury-hgdb-3.0-${HGDB_POI_SERVER_VERSION} .
 ```
 where ``mercury-hgdb-3.0`` tag name is required by compositions (see composition definitions).
 
@@ -78,7 +83,7 @@ volumes:
 services:
 
   poi-server-node1:
-    image: scisoftware/poi-server:mercury-hgdb-3.0-4.1.0.5
+    image: scisoftware/poi-server:mercury-hgdb-3.0-4.1.0.11
     networks:
       - poi-server-network
     links:
