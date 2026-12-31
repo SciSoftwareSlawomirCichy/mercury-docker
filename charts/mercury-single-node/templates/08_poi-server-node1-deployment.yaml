@@ -44,7 +44,7 @@ spec:
                   name: mercury-hgdb #Read from a configmap called oradb
                   key: HGDB_NODE #Read the key
             # adres w stubach RMI: serwer POI publikuje go klientom (Mercury), więc musi to być nazwa usługi, a nie localhost
-            - name: HOST_NAME
+            - name: POI_HOST_NAME
               value: poi-server-node1
             {{- with .Values.javaOptions.poiServer }}
             - name: JAVA_TOOL_OPTIONS

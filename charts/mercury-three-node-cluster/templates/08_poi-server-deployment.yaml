@@ -45,7 +45,7 @@ spec:
             - name: HGDB_NODE
               value: node{{ $n }}
             # adres w stubach RMI: serwer POI publikuje go klientom (Mercury), więc musi to być nazwa usługi, a nie localhost
-            - name: HOST_NAME
+            - name: POI_HOST_NAME
               value: poi-server-node{{ $n }}
             {{- with $.Values.javaOptions.poiServer }}
             - name: JAVA_TOOL_OPTIONS

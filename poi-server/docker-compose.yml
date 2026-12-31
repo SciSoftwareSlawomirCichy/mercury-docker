@@ -40,7 +40,7 @@ services:
     environment:
       - HGDB_NODE=${HGDB_NODE}
       - POI_STOP_PASSWORD=${POI_STOP_PASSWORD}
-      - POI_HOST_NAME=${POI_HOST_NAME:-localhost}
+      - POI_HOST_NAME=${POI_HOST_NAME:-poi-server-node1}
       - POI_SERVER_VERSION=${HGDB_POI_SERVER_VERSION:-4.1.0.11}
     depends_on:
       activemq:

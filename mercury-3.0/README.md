@@ -106,6 +106,7 @@ Environment variables in composition:
 | HGDB_URL_HOST | mercury&#8209;node1 | IBPM Mercury (HgDB) node URL host name (with domain) e.g. "mercury-node1"  |
 | HGDB_URL_PORT | mercury&#8209;node1 | IBPM Mercury (HgDB) node URL port number e.g. "8080"  |
 | POI_SERVER_NAME | mercury&#8209;node1 | Iron - POI Excel Serwer host name - required for communication between IBPM Mercury (HgDB) and POI. Sample: "poi-server-node1" |
+| HGDB_POI_SERVER_VERSION | 4.1.0.11 | Iron - POI Excel Serwer version (`excel.server.version` in `mercury.properties`) |
 | LDAP_CONNECTION | mercury&#8209;node1 | LDAP Server connection URL - required for communication between IBPM Mercury (HgDB) and LDAP. Sample: "ldap://openldap:389" |
 | LDAP_USERS_DN | mercury&#8209;node1 | Main LDAP tree with user entries e.g. "ou=People,dc=scisoftware,dc=pl" |
 | LDAP_ROLES_DN | mercury&#8209;node1 | Main LDAP tree with group entries e.g. "ou=Groups,dc=scisoftware,dc=pl" |

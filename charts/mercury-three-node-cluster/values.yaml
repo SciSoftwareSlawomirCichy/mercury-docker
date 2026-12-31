@@ -12,7 +12,7 @@ image:
   mainTag: mercury-hgdb-3.0
   # Obrazy pomocnicze z jawną wersją oprogramowania (znacznik bez wersji bywał nieaktualny: obserwacja 231)
   postgresTag: mercury-hgdb-3.0-17
-  poiServerTag: mercury-hgdb-3.0-4.1.0.5
+  poiServerTag: mercury-hgdb-3.0-4.1.0.11
   ehcacheTag: mercury-hgdb-3.0-3.10.8
   activemqTag: mercury-hgdb-3.0-5.19.12
   # Znacznik mainTag (mercury-lb) jest ruchomy (nowe wydanie nadpisuje obraz), więc obraz z tym znacznikiem jest zawsze pobierany (bez tego

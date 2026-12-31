@@ -10,7 +10,7 @@ export JAVA_CMD
 
 STOP_PASSWORD=${POI_STOP_PASSWORD:-admin01}
 # nazwa, pod którą serwer jest osiągalny dla klientów RMI (Mercury); stub RMI wskazuje ten adres, więc w sieci kontenerów
-# (Docker, Kubernetes) musi to być nazwa usługi serwera POI (zmienna środowiskowa HOST_NAME), a nie localhost
+# (Docker, Kubernetes) musi to być nazwa usługi serwera POI (zmienna środowiskowa POI_HOST_NAME), a nie localhost
 HOST_NAME=${POI_HOST_NAME:-localhost}
 HOST_PORT=10090
 APP_HOME=/opt/poi-server
@@ -18,6 +18,9 @@ APP_VERSION=${APP_VERSION:-${POI_SERVER_VERSION:-4.1.0.11}}
 APP_LOGBACK_CONFIG_FILE=$APP_HOME/conf/logback.xml
 export APP_HOME APP_LOGBACK_CONFIG_FILE HOST_NAME HOST_PORT
 cd $APP_HOME/bin
+# wersja serwera w konfiguracji węzła (excel.server.version): w plikach conf/nodeN.properties jest znacznik POI_SERVER_VERSION;
+# podstawienie po nazwie klucza działa też przy kolejnym starcie kontenera (plik jest już zmieniony)
+sed -i "s|^excel.server.version=.*|excel.server.version=${APP_VERSION}|" $APP_HOME/conf/$HGDB_NODE.properties
 # Source function library.
 #. /etc/init.d/functions
 

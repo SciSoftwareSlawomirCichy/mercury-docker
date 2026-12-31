@@ -61,6 +61,7 @@ Environment variables of the container `mercury-node1` (the main ones; the full 
 | HGDB_URL_HOST | node URL host name (with domain) |
 | HGDB_URL_PORT | node URL port number |
 | POI_SERVER_NAME | Iron - POI Excel Server host name, e.g. "poi-server-node1" |
+| HGDB_POI_SERVER_VERSION | Iron - POI Excel Server version (`excel.server.version`), e.g. "4.1.0.11" |
 | LDAP_CONNECTION | LDAP Server connection URL, e.g. "ldap://openldap:389" |
 | LDAP_USERS_DN | main LDAP tree with user entries, e.g. "ou=People,dc=scisoftware,dc=pl" |
 | LDAP_ROLES_DN | main LDAP tree with group entries, e.g. "ou=Groups,dc=scisoftware,dc=pl" |

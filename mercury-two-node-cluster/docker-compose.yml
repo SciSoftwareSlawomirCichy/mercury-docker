@@ -91,7 +91,7 @@ services:
         condition: service_healthy
       mercury-node2:
         condition: service_healthy
-    image: ${HGDB_REGISTRY:-}scisoftware/mercury-lb:mercury-hgdb-3.0
+    image: ${HGDB_REGISTRY:-}scisoftware/mercury-lb:mercury-hgdb-3.0-${HGDB_LB_VERSION:-latest}
     ulimits:
       nofile:
         soft: 65536
@@ -141,7 +141,7 @@ services:
       timeout: 5s
       retries: 60
       start_period: 10s
-    image: ${HGDB_REGISTRY:-}scisoftware/postgres:mercury-hgdb-3.0-17
+    image: ${HGDB_REGISTRY:-}scisoftware/postgres:mercury-hgdb-3.0-${HGDB_POSTGRES_VERSION:-17}
     ulimits:
       nofile:
         soft: 65536
@@ -169,7 +169,7 @@ services:
       timeout: 5s
       retries: 60
       start_period: 20s
-    image: ${HGDB_REGISTRY:-}scisoftware/activemq:mercury-hgdb-3.0-5.19.12
+    image: ${HGDB_REGISTRY:-}scisoftware/activemq:mercury-hgdb-3.0-${HGDB_ACTIVEMQ_VERSION:-5.19.12}
     ulimits:
       nofile:
         soft: 65536
@@ -196,7 +196,7 @@ services:
       timeout: 5s
       retries: 60
       start_period: 15s
-    image: ${HGDB_REGISTRY:-}scisoftware/openldap:2.6.13-ubuntu-26.04
+    image: ${HGDB_REGISTRY:-}scisoftware/openldap:${HGDB_OPENLDAP_VERSION:-2.6.13-ubuntu-26.04}
     ulimits:
       nofile:
         soft: 65536
@@ -232,7 +232,7 @@ services:
       start_period: 20s
     networks:
       - mercury-network
-    image: ${HGDB_REGISTRY:-}scisoftware/ehcache:mercury-hgdb-3.0-3.10.8
+    image: ${HGDB_REGISTRY:-}scisoftware/ehcache:mercury-hgdb-3.0-${HGDB_EHCACHE_VERSION:-3.10.8}
     ulimits:
       nofile:
         soft: 65536
@@ -252,7 +252,7 @@ services:
       start_period: 20s
     networks:
       - mercury-network
-    image: ${HGDB_REGISTRY:-}scisoftware/ehcache:mercury-hgdb-3.0-3.10.8
+    image: ${HGDB_REGISTRY:-}scisoftware/ehcache:mercury-hgdb-3.0-${HGDB_EHCACHE_VERSION:-3.10.8}
     ulimits:
       nofile:
         soft: 65536
@@ -272,7 +272,7 @@ services:
       timeout: 5s
       retries: 60
       start_period: 20s
-    image: ${HGDB_REGISTRY:-}scisoftware/poi-server:mercury-hgdb-3.0-4.1.0.5
+    image: ${HGDB_REGISTRY:-}scisoftware/poi-server:mercury-hgdb-3.0-${HGDB_POI_SERVER_VERSION:-4.1.0.11}
     user: "poiserver:1000" # grupa główna = gid użytkownika mercury: odczyt plików wgranych do importu (obserwacja 180)
     ulimits:
       nofile:
@@ -282,6 +282,9 @@ services:
       - mercury-network
     environment:
       - HGDB_NODE=${HGDB_NODE_1}
+      - POI_STOP_PASSWORD=${POI_STOP_PASSWORD}
+      - POI_HOST_NAME=${POI_HOST_NAME_1:-poi-server-node1}
+      - POI_SERVER_VERSION=${HGDB_POI_SERVER_VERSION:-4.1.0.11}
     depends_on:
       ehcache-node1:
         condition: service_healthy
@@ -291,7 +294,9 @@ services:
       - poi-server-1:/opt/poi-server/data:rw
     ports:
       - "${HGDB_PORT_PREFIX:-1}0090:10090"
-      - "${HGDB_PORT_PREFIX:-1}0091:10091"
+      - "${HGDB_PORT_PREFIX:-1}0091:10099"
+      - "${HGDB_PORT_PREFIX:-1}0092:10100"
+      - "${HGDB_PORT_PREFIX:-1}0093:10101"
 
   poi-server-node2:
     restart: unless-stopped
@@ -301,7 +306,7 @@ services:
       timeout: 5s
       retries: 60
       start_period: 20s
-    image: ${HGDB_REGISTRY:-}scisoftware/poi-server:mercury-hgdb-3.0-4.1.0.5
+    image: ${HGDB_REGISTRY:-}scisoftware/poi-server:mercury-hgdb-3.0-${HGDB_POI_SERVER_VERSION:-4.1.0.11}
     user: "poiserver:1000" # grupa główna = gid użytkownika mercury: odczyt plików wgranych do importu (obserwacja 180)
     ulimits:
       nofile:
@@ -311,6 +316,9 @@ services:
       - mercury-network
     environment:
       - HGDB_NODE=${HGDB_NODE_2}
+      - POI_STOP_PASSWORD=${POI_STOP_PASSWORD}
+      - POI_HOST_NAME=${POI_HOST_NAME_2:-poi-server-node2}
+      - POI_SERVER_VERSION=${HGDB_POI_SERVER_VERSION:-4.1.0.11}
     depends_on:
       ehcache-node1:
         condition: service_healthy
@@ -319,8 +327,10 @@ services:
     volumes: 
       - poi-server-2:/opt/poi-server/data:rw
     ports:
-      - "${HGDB_PORT_PREFIX:-1}0092:10090"
-      - "${HGDB_PORT_PREFIX:-1}0093:10091"
+      - "${HGDB_PORT_PREFIX:-1}0094:10090"
+      - "${HGDB_PORT_PREFIX:-1}0095:10099"
+      - "${HGDB_PORT_PREFIX:-1}0096:10100"
+      - "${HGDB_PORT_PREFIX:-1}0097:10101"
     
   mercury-node1:
     restart: unless-stopped
@@ -333,7 +343,7 @@ services:
       start_period: 90s
     networks:
       - mercury-network
-    image: ${HGDB_REGISTRY:-}scisoftware/mercury:mercury-hgdb-3.0.5.1
+    image: ${HGDB_REGISTRY:-}scisoftware/mercury:mercury-hgdb-3.0.${HGDB_MERCURY_VERSION:-5.1}
     ulimits:
       nofile:
         soft: 65536
@@ -350,6 +360,7 @@ services:
       - HGDB_URL_HOST=${HGDB_URL_HOST}
       - HGDB_URL_PORT=${HGDB_URL_PORT}
       - POI_SERVER_NAME=poi-server-node1
+      - HGDB_POI_SERVER_VERSION=${HGDB_POI_SERVER_VERSION:-4.1.0.11}
       - LDAP_CONNECTION_NAME=cn=${LDAP_TECHNICAL_USER_CN},ou=Technical,${LDAP_OLC_SUFFIX}
       - LDAP_CONNECTION_PASSWD=${LDAP_TECHNICAL_USER_PASSWD}
       - LDAP_CONNECTION=ldap://openldap:389
@@ -392,7 +403,7 @@ services:
       start_period: 90s
     networks:
       - mercury-network
-    image: ${HGDB_REGISTRY:-}scisoftware/mercury:mercury-hgdb-3.0.5.1
+    image: ${HGDB_REGISTRY:-}scisoftware/mercury:mercury-hgdb-3.0.${HGDB_MERCURY_VERSION:-5.1}
     ulimits:
       nofile:
         soft: 65536
@@ -409,6 +420,7 @@ services:
       - HGDB_URL_HOST=${HGDB_URL_HOST}
       - HGDB_URL_PORT=${HGDB_URL_PORT}
       - POI_SERVER_NAME=poi-server-node2
+      - HGDB_POI_SERVER_VERSION=${HGDB_POI_SERVER_VERSION:-4.1.0.11}
       - LDAP_CONNECTION_NAME=cn=${LDAP_TECHNICAL_USER_CN},ou=Technical,${LDAP_OLC_SUFFIX}
       - LDAP_CONNECTION_PASSWD=${LDAP_TECHNICAL_USER_PASSWD}
       - LDAP_CONNECTION=ldap://openldap:389

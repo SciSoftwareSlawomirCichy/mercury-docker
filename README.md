@@ -57,7 +57,7 @@ docker pull scisoftware/openldap:2.6.13-ubuntu-26.04
 ```
 - the [Iron - POI Excel Serwer](https://hub.docker.com/r/scisoftware/poi-server) container.
 ```
-docker pull scisoftware/poi-server:mercury-hgdb-3.0-4.1.0.5
+docker pull scisoftware/poi-server:mercury-hgdb-3.0-4.1.0.11
 ```
 - the [Clustered Cache](https://hub.docker.com/r/scisoftware/ehcache) container.
 ```
