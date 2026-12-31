@@ -8,55 +8,55 @@ volumes:
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury${HGDB_SOAP_VERSION:-}/nginx/conf
+      device: ${VOLUME_ROOT:-/d}/mercury${HGDB_SOAP_VERSION:-}/nginx/conf
   nginx-html:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury${HGDB_SOAP_VERSION:-}/nginx/html
+      device: ${VOLUME_ROOT:-/d}/mercury${HGDB_SOAP_VERSION:-}/nginx/html
   certificate_center:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury${HGDB_SOAP_VERSION:-}/certificate_center
+      device: ${VOLUME_ROOT:-/d}/mercury${HGDB_SOAP_VERSION:-}/certificate_center
   postgres-db:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury${HGDB_SOAP_VERSION:-}/postgres-db
+      device: ${VOLUME_ROOT:-/d}/mercury${HGDB_SOAP_VERSION:-}/postgres-db
   openldap:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury${HGDB_SOAP_VERSION:-}/openldap
+      device: ${VOLUME_ROOT:-/d}/mercury${HGDB_SOAP_VERSION:-}/openldap
   slapd-d:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury${HGDB_SOAP_VERSION:-}/slapd.d            
+      device: ${VOLUME_ROOT:-/d}/mercury${HGDB_SOAP_VERSION:-}/slapd.d            
   poi-server:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury${HGDB_SOAP_VERSION:-}/poi-server            
+      device: ${VOLUME_ROOT:-/d}/mercury${HGDB_SOAP_VERSION:-}/poi-server            
   mercury-upload:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury${HGDB_SOAP_VERSION:-}/mercury-upload            
+      device: ${VOLUME_ROOT:-/d}/mercury${HGDB_SOAP_VERSION:-}/mercury-upload            
   mercury-lucene:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury${HGDB_SOAP_VERSION:-}/mercury-lucene 
+      device: ${VOLUME_ROOT:-/d}/mercury${HGDB_SOAP_VERSION:-}/mercury-lucene 
  
 services:
   mercury:

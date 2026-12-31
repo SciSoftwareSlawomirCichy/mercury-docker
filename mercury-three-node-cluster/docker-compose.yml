@@ -8,91 +8,91 @@ volumes:
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury${HGDB_SOAP_VERSION:-}/nginx/conf
+      device: ${VOLUME_ROOT:-/d}/mercury${HGDB_SOAP_VERSION:-}/nginx/conf
   nginx-html:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury${HGDB_SOAP_VERSION:-}/nginx/html
+      device: ${VOLUME_ROOT:-/d}/mercury${HGDB_SOAP_VERSION:-}/nginx/html
   certificate_center:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury${HGDB_SOAP_VERSION:-}/certificate_center
+      device: ${VOLUME_ROOT:-/d}/mercury${HGDB_SOAP_VERSION:-}/certificate_center
   postgres-db:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury${HGDB_SOAP_VERSION:-}/postgres-db
+      device: ${VOLUME_ROOT:-/d}/mercury${HGDB_SOAP_VERSION:-}/postgres-db
   openldap:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury${HGDB_SOAP_VERSION:-}/openldap
+      device: ${VOLUME_ROOT:-/d}/mercury${HGDB_SOAP_VERSION:-}/openldap
   slapd-d:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury${HGDB_SOAP_VERSION:-}/slapd.d            
+      device: ${VOLUME_ROOT:-/d}/mercury${HGDB_SOAP_VERSION:-}/slapd.d            
   poi-server-1:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury${HGDB_SOAP_VERSION:-}/poi-server-1            
+      device: ${VOLUME_ROOT:-/d}/mercury${HGDB_SOAP_VERSION:-}/poi-server-1            
   poi-server-2:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury${HGDB_SOAP_VERSION:-}/poi-server-2          
+      device: ${VOLUME_ROOT:-/d}/mercury${HGDB_SOAP_VERSION:-}/poi-server-2          
   poi-server-3:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury${HGDB_SOAP_VERSION:-}/poi-server-3          
+      device: ${VOLUME_ROOT:-/d}/mercury${HGDB_SOAP_VERSION:-}/poi-server-3          
   mercury-upload-1:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury${HGDB_SOAP_VERSION:-}/mercury-upload-1            
+      device: ${VOLUME_ROOT:-/d}/mercury${HGDB_SOAP_VERSION:-}/mercury-upload-1            
   mercury-lucene-1:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury${HGDB_SOAP_VERSION:-}/mercury-lucene-1 
+      device: ${VOLUME_ROOT:-/d}/mercury${HGDB_SOAP_VERSION:-}/mercury-lucene-1 
   mercury-upload-2:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury${HGDB_SOAP_VERSION:-}/mercury-upload-2            
+      device: ${VOLUME_ROOT:-/d}/mercury${HGDB_SOAP_VERSION:-}/mercury-upload-2            
   mercury-lucene-2:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury${HGDB_SOAP_VERSION:-}/mercury-lucene-2 
+      device: ${VOLUME_ROOT:-/d}/mercury${HGDB_SOAP_VERSION:-}/mercury-lucene-2 
   mercury-upload-3:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury${HGDB_SOAP_VERSION:-}/mercury-upload-3            
+      device: ${VOLUME_ROOT:-/d}/mercury${HGDB_SOAP_VERSION:-}/mercury-upload-3            
   mercury-lucene-3:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /d/mercury${HGDB_SOAP_VERSION:-}/mercury-lucene-3 
+      device: ${VOLUME_ROOT:-/d}/mercury${HGDB_SOAP_VERSION:-}/mercury-lucene-3 
 
 services:
   mercury:
